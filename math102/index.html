@@ -79,6 +79,7 @@ const MODULES=[
   {g:'g2',num:'Midterm 2',file:'midterm2-gauntlet.html',key:'gauntlet-c2-m2',title:'Midterm 2 Gauntlet',desc:'29 items. Explain each idea in words, naming the theorem and its conditions (the tutor grades it), then solve the real problem: every problem from the Fall 2024 practice midterm and the Week 7 miniexam, plus the worked examples on the review sheet.'},
   {g:'g3',num:'Module 11',file:'11-power-taylor-series.html',key:'c2-taylor',title:'Power Series and Taylor Series',desc:'Radius and interval of convergence, functions as power series, Taylor and Maclaurin series, the table you must know, error bounds, and applications. Stewart 11.8 to 11.11.'},
   {g:'g3',num:'Module 12',file:'12-complex-numbers.html',key:'c2-complex',title:'Complex Numbers',desc:'Arithmetic in the complex plane, polar form and De Moivre, roots, and why Euler’s formula holds. Stewart Appendix H.'},
+  {g:'g3',num:'WebAssign',file:'13-webassign-review.html',key:'c2-wareview',title:'WebAssign Review: Power and Taylor Series',desc:'Your last six WebAssign sets re-entered as practice: general power series, properties of power series, Taylor series and applications (I and II), ODEs and Taylor series, and Taylor\'s inequality. Every problem has a worked solution.'},
 ];
 function progressOf(m){
   try{const raw=localStorage.getItem('sm-progress-'+m.key);const p=raw?JSON.parse(raw):{};const done=Object.values(p).filter(Boolean).length;

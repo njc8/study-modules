@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebAssign Review: Power and Taylor Series</title>
+<link rel="stylesheet" href="../assets/study.css">
+<link rel="stylesheet" href="../assets/mathquill/mathquill.css">
+<script src="../assets/jquery.min.js"></script>
+<script src="../assets/mathquill/mathquill.min.js"></script>
+<script src="../assets/study.js"></script>
+<script src="../assets/calc102.js"></script>
+<script src="../assets/m102-deck.js"></script>
+<script src="../assets/mathjax-tex-svg.js"></script>
+</head>
+<body>
+<div class="app">
+<nav class="side" id="nav"></nav>
+<main>
+
+<section data-id="gps" data-title="General Power Series" data-goal="4">
+  <p class="eyebrow">WebAssign · General Power Series (due Nov 15)</p>
+  <h2>General Power Series</h2>
+  <p class="lead">Your WebAssign problems from this set, re-entered so you can redo them. Every one reduces to the geometric series \(\frac{1}{1-r}=\sum r^n\), valid for \(|r|&lt;1\).</p>
+  <div id="memcard"></div>
+  <p class="hint">Type the general term that goes inside the sum. Use <code>n!</code> for factorials and <code>(-1)^n</code> for signs. Intervals look like <code>(-2, 2)</code> or <code>[-1, 1)</code>.</p>
+  <div id="drill-gps"></div>
+</section>
+
+<section data-id="props" data-title="Properties of Power Series" data-goal="5">
+  <p class="eyebrow">WebAssign · Properties of Power Series (due Nov 20)</p>
+  <h2>Properties of Power Series</h2>
+  <p class="lead">Build new series by differentiating, integrating, substituting into, and multiplying known ones. Differentiating and integrating keep the radius; only the endpoints can change.</p>
+  <div id="drill-props"></div>
+</section>
+
+<section data-id="tsa1" data-title="Taylor Series and Applications I" data-goal="5">
+  <p class="eyebrow">WebAssign · Taylor Series and Applications I (due Nov 11)</p>
+  <h2>Taylor Series and Applications I</h2>
+  <p class="lead">Substitute into the Maclaurin table, and recognize a numeric series as a table entry evaluated at a specific \(x\).</p>
+  <div id="drill-tsa1"></div>
+</section>
+
+<section data-id="tsa" data-title="Taylor Series and Applications" data-goal="5">
+  <p class="eyebrow">WebAssign · Taylor Series and Applications (due Nov 20)</p>
+  <h2>Taylor Series and Applications</h2>
+  <p class="lead">Series as a tool: integrals with no elementary antiderivative, limits without L'Hospital, and error guarantees. (Problem 1 of this set was the same \(\ln(11-x)\) problem as in Properties of Power Series, so it lives there.)</p>
+  <div id="drill-tsa"></div>
+</section>
+
+<section data-id="ode" data-title="ODEs and Taylor Series" data-goal="5">
+  <p class="eyebrow">WebAssign · ODEs and Taylor Series (due Nov 24)</p>
+  <h2>ODEs and Taylor Series</h2>
+  <p class="lead">Turn a sentence into a differential equation, check a candidate solution, and solve an ODE by assuming \(y=\sum c_nx^n\) and matching coefficients.</p>
+  <p class="hint">For \(c_0\), type the letter <code>c</code>.</p>
+  <div id="drill-ode"></div>
+</section>
+
+<section data-id="tsi" data-title="Bonus: Taylor's Inequality" data-goal="4">
+  <p class="eyebrow">WebAssign · Taylor's Series and Inequality (due Nov 11)</p>
+  <h2>Bonus: Taylor's Inequality</h2>
+  <p class="lead">One set older than the other five, included because error bounds cost you points on the Week 13 quiz. \(|R_n(x)|\le\frac{M}{(n+1)!}|x-a|^{n+1}\), where \(M\) bounds \(|f^{(n+1)}|\) on the whole interval.</p>
+  <div id="drill-tsi"></div>
+</section>
+
+<section data-id="quiz" data-title="Mixed quiz">
+  <p class="eyebrow">All six sets</p>
+  <h2>Mixed quiz</h2>
+  <p class="lead">Twelve problems drawn from every set above, no chapter labels to tip you off. Pass with 10.</p>
+  <div class="card" id="quizBox"></div>
+</section>
+
+</main>
+</div>
+<script>
+const R=String.raw;
+const G=(el,k,res)=>{gradeInput($(`[data-k=${k}]`,el),res);return res;};
+const Gall=(el,pairs)=>{let ok=true,err;pairs.forEach(([k,res])=>{gradeInput($(`[data-k=${k}]`,el),res);if(!res.ok)ok=false;if(res.err&&!err)err=res.err;});return {ok,err};};
+
+/* ---------- checkers ---------- */
+const term=(ref,start=0,xr=[0.5,1.2],extra=[])=>({check:v=>checkExprInt(v,ref,['n','x',...extra],{domain:{n:[start,start+6],x:xr,c:[1,3]}}),solve:ref,wide:true});
+const num=(val,solve,tol)=>({check:v=>checkNumber(v,val,tol!=null?{tol}:{}),solve:solve!=null?solve:String(val)});
+const ivl=(lo,hi,loIn,hiIn,solve,tol)=>({check:v=>checkInterval(v,{lo,hi,loIn,hiIn},tol?{tol}:{}),solve});
+const ex=(ref,vars,domain)=>({check:v=>checkExpr(v,ref,vars,{domain}),solve:ref,wide:true});
+
+/* ---------- one WebAssign problem = one question type ---------- */
+const ALL=[];
+function P(set,num,name,prompt,parts,solution){
+  const t={name,
+    gen(){return {};},
+    render(q,e){e.innerHTML=`<div class="wa-tag" title="Pulled from your WebAssign course"><span class="wa-dot"></span>From WebAssign: ${set} · Problem ${num}</div><div class="prompt">${prompt}</div>`;
+      parts.forEach(p=>e.appendChild(ansLine(p.label,p.k,{wide:!!p.c.wide,placeholder:p.ph})));},
+    check(q,e){return Gall(e,parts.map(p=>[p.k,p.c.check($(`[data-k=${p.k}]`,e).value)]));},
+    solution(){return solution;},
+  };
+  t.__solve=()=>{const o={};parts.forEach(p=>o[p.k]=p.c.solve);return o;};
+  ALL.push(t);return t;
+}
+const SUM0=R`\(\displaystyle\sum_{n=0}^{\infty}\)`, SUM1=R`\(\displaystyle\sum_{n=1}^{\infty}\)`, SUM2=R`\(\displaystyle\sum_{n=2}^{\infty}\)`;
+
+/* ============================================================ General Power Series */
+const GPS='General Power Series';
+const gps=[
+P(GPS,2,'5/(2-x) as a power series',R`Find a power series representation for \(f(x)=\dfrac{5}{2-x}\) and its interval of convergence.`,
+  [{k:'t',label:R`\(f(x)=\)`+SUM0,c:term('5x^n/2^(n+1)')},{k:'iv',label:'interval:',c:ivl(-2,2,false,false,'(-2,2)'),ph:'(a, b)'}],
+  R`Factor to get the form \(\frac{1}{1-r}\): \(\frac{5}{2-x}=\frac52\cdot\frac{1}{1-x/2}=\frac52\sum\left(\frac x2\right)^n=\sum\frac{5x^n}{2^{n+1}}\). It converges when \(|x/2|<1\), so \((-2,2)\). Geometric series diverge at both endpoints.`),
+P(GPS,3,'1/(3+x) as a power series',R`Find a power series representation for \(f(x)=\dfrac{1}{3+x}\), centered at 0, and its interval of convergence.`,
+  [{k:'t',label:R`\(f(x)=\)`+SUM0,c:term('(-1)^n x^n/3^(n+1)')},{k:'iv',label:'interval:',c:ivl(-3,3,false,false,'(-3,3)'),ph:'(a, b)'}],
+  R`\(\frac{1}{3+x}=\frac13\cdot\frac{1}{1-(-x/3)}=\frac13\sum\left(-\frac x3\right)^n=\sum\frac{(-1)^nx^n}{3^{n+1}}\), valid for \(|x/3|<1\): \((-3,3)\).`),
+P(GPS,4,'2/(1-x^2) as a power series',R`Find a power series representation for \(f(x)=\dfrac{2}{1-x^2}\), centered at 0, and its interval of convergence.`,
+  [{k:'t',label:R`\(f(x)=\)`+SUM0,c:term('2x^(2n)')},{k:'iv',label:'interval:',c:ivl(-1,1,false,false,'(-1,1)'),ph:'(a, b)'}],
+  R`Here \(r=x^2\): \(\frac{2}{1-x^2}=2\sum(x^2)^n=\sum 2x^{2n}\), valid for \(x^2<1\), so \((-1,1)\).`),
+P(GPS,5,'x^2/(1+x^6) and its integral',R`Find a power series for \(g(x)=\dfrac{x^2}{1+x^6}\), then use it to approximate \(I=\displaystyle\int_0^{0.3}\frac{x^2}{1+x^6}\,dx\) to six decimal places.`,
+  [{k:'t',label:R`\(g(x)=\)`+SUM0,c:term('(-1)^n x^(6n+2)')},{k:'I',label:R`\(I\approx\)`,c:num(0.008998,'0.008998',5e-7)}],
+  R`\(\frac{1}{1+x^6}=\sum(-x^6)^n\), times \(x^2\): \(\sum(-1)^nx^{6n+2}\). Integrate termwise: \(I=\sum\frac{(-1)^n(0.3)^{6n+3}}{6n+3}=\frac{0.027}{3}-\frac{0.3^9}{9}+\cdots=0.009-0.0000022=0.008998\). The next term is about \(10^{-10}\), far below the precision asked.`),
+];
+
+/* ============================================================ Properties of Power Series */
+const PPS='Properties of Power Series';
+const props=[
+P(PPS,'1(a)','1/(8+x)^2 by differentiation',R`Use differentiation to find a power series for \(f(x)=\dfrac{1}{(8+x)^2}\). Give the radius of convergence.`,
+  [{k:'t',label:R`\(f(x)=\)`+SUM0,c:term('(-1)^n (n+1) x^n/8^(n+2)')},{k:'R',label:R`\(R=\)`,c:num(8)}],
+  R`Start from \(\frac{1}{8+x}=\sum\frac{(-1)^nx^n}{8^{n+1}}\) and differentiate: \(-\frac{1}{(8+x)^2}=\sum_{n\ge1}\frac{(-1)^n n x^{n-1}}{8^{n+1}}\). Multiply by \(-1\) and shift \(n\to n+1\): \(\sum_{n\ge0}\frac{(-1)^n(n+1)x^n}{8^{n+2}}\). Differentiating keeps \(R=8\).`),
+P(PPS,'1(b)','1/(8+x)^3 from part (a)',R`Use the series for \(\dfrac{1}{(8+x)^2}=\sum_{n\ge0}\dfrac{(-1)^n(n+1)x^n}{8^{n+2}}\) to find a power series for \(f(x)=\dfrac{1}{(8+x)^3}\). Give the radius.`,
+  [{k:'t',label:R`\(f(x)=\)`+SUM0,c:term('(-1)^n (n+1)(n+2) x^n/(2*8^(n+3))')},{k:'R',label:R`\(R=\)`,c:num(8)}],
+  R`Differentiate again: \(\frac{d}{dx}(8+x)^{-2}=-2(8+x)^{-3}\), so \(\frac{1}{(8+x)^3}=-\frac12\sum_{n\ge1}\frac{(-1)^n n(n+1)x^{n-1}}{8^{n+2}}\). Shift \(n\to n+1\): \(\sum_{n\ge0}\frac{(-1)^n(n+1)(n+2)x^n}{2\cdot 8^{n+3}}\). Still \(R=8\).`),
+P(PPS,'1(c)','x^2/(8+x)^3 from part (b)',R`Use part (b) to find a power series for \(f(x)=\dfrac{x^2}{(8+x)^3}\), written as a sum starting at \(n=2\). Give the radius.`,
+  [{k:'t',label:R`\(f(x)=\)`+SUM2,c:term('(-1)^n n(n-1) x^n/(2*8^(n+1))',2)},{k:'R',label:R`\(R=\)`,c:num(8)}],
+  R`Multiply (b) by \(x^2\): \(\sum_{n\ge0}\frac{(-1)^n(n+1)(n+2)x^{n+2}}{2\cdot8^{n+3}}\). Re-index with \(m=n+2\): \((n+1)(n+2)\to(m-1)m\), \(8^{n+3}\to8^{m+1}\), \((-1)^{m-2}=(-1)^m\). Result \(\sum_{n\ge2}\frac{(-1)^n n(n-1)x^n}{2\cdot8^{n+1}}\), \(R=8\).`),
+P(PPS,2,'x/(1+6x)^2 as a power series',R`Find a power series representation for \(f(x)=\dfrac{x}{(1+6x)^2}\) and its radius of convergence.`,
+  [{k:'t',label:R`\(f(x)=\)`+SUM0,c:term('(-1)^n (n+1) 6^n x^(n+1)',0,[0.02,0.15])},{k:'R',label:R`\(R=\)`,c:num(1/6,'1/6')}],
+  R`Differentiate \(\frac{1}{1+6x}=\sum(-6x)^n\): \(\frac{-6}{(1+6x)^2}=\sum_{n\ge1}(-6)^n n x^{n-1}\), so \(\frac{1}{(1+6x)^2}=\sum_{n\ge0}(-1)^n(n+1)6^nx^n\). Multiply by \(x\): \(\sum(-1)^n(n+1)6^nx^{n+1}\). Needs \(|6x|<1\), so \(R=\tfrac16\).`),
+P(PPS,3,'ln(11-x) as a power series',R`Find a power series for \(f(x)=\ln(11-x)\), centered at 0, in the form \(\ln 11-\displaystyle\sum_{n=1}^\infty(\ \cdot\ )\). Give the radius.`,
+  [{k:'t',label:R`\(f(x)=\ln 11-\)`+SUM1,c:term('x^n/(n*11^n)',1)},{k:'R',label:R`\(R=\)`,c:num(11)}],
+  R`\(\ln(11-x)=\ln 11+\ln\!\left(1-\frac{x}{11}\right)\), and \(\ln(1-u)=-\sum_{n\ge1}\frac{u^n}{n}\) (integrate \(\frac{1}{1-u}\)). So \(\ln(11-x)=\ln11-\sum_{n\ge1}\frac{x^n}{n\,11^n}\), valid for \(|x/11|<1\): \(R=11\).`),
+P(PPS,4,'x^6 arctan(x^3) as a power series',R`Find a power series representation for \(f(x)=x^6\tan^{-1}(x^3)\) and its radius.`,
+  [{k:'t',label:R`\(f(x)=\)`+SUM0,c:term('(-1)^n x^(6n+9)/(2n+1)')},{k:'R',label:R`\(R=\)`,c:num(1)}],
+  R`\(\tan^{-1}u=\sum\frac{(-1)^nu^{2n+1}}{2n+1}\). Put \(u=x^3\): \(\sum\frac{(-1)^nx^{6n+3}}{2n+1}\). Multiply by \(x^6\): \(\sum\frac{(-1)^nx^{6n+9}}{2n+1}\). Needs \(|x^3|<1\), so \(R=1\).`),
+P(PPS,5,'ln((1+x)/(1-x)) as a power series',R`Find a power series for \(f(x)=\ln\!\left(\dfrac{1+x}{1-x}\right)\) centered at 0. On what interval do the partial sums \(s_n(x)\) approximate \(f\) better as \(n\) grows?`,
+  [{k:'t',label:R`\(f(x)=\)`+SUM0,c:term('2x^(2n+1)/(2n+1)',0,[0.2,0.8])},{k:'iv',label:'interval:',c:ivl(-1,1,false,false,'(-1,1)'),ph:'(a, b)'}],
+  R`\(\ln(1+x)-\ln(1-x)=\sum_{n\ge1}\frac{(-1)^{n+1}x^n}{n}+\sum_{n\ge1}\frac{x^n}{n}\). Even powers cancel, odd powers double: \(2\left(x+\frac{x^3}{3}+\frac{x^5}{5}+\cdots\right)=\sum\frac{2x^{2n+1}}{2n+1}\). Interval \((-1,1)\); \(f\) has vertical asymptotes at \(\pm1\) (that is the graph WebAssign showed as Figure B).`),
+];
+
+/* ============================================================ Taylor Series and Applications I */
+const TS1='Taylor Series and Applications I';
+const tsa1=[
+P(TS1,1,'Maclaurin series of 11x cos(x^2/15)',R`Use the Maclaurin table to find the Maclaurin series of \(f(x)=11x\cos\!\left(\tfrac{1}{15}x^2\right)\).`,
+  [{k:'t',label:R`\(f(x)=\)`+SUM0,c:term('(-1)^n*11*x^(4n+1)/(15^(2n)*(2n)!)')}],
+  R`\(\cos u=\sum\frac{(-1)^nu^{2n}}{(2n)!}\) with \(u=\frac{x^2}{15}\): \(u^{2n}=\frac{x^{4n}}{15^{2n}}=\frac{x^{4n}}{225^n}\). Multiply by \(11x\): \(\sum\frac{(-1)^n\,11\,x^{4n+1}}{15^{2n}(2n)!}\).`),
+P(TS1,2,'Function from a power series',R`Find the function represented by \(\displaystyle\sum_{n=0}^\infty\frac{(-1)^nx^{7n}}{n!}\).`,
+  [{k:'f',label:R`\(f(x)=\)`,c:ex('e^(-x^7)',['x'],{x:[-1,1]})}],
+  R`\((-1)^nx^{7n}=(-x^7)^n\), so this is \(\sum\frac{u^n}{n!}=e^u\) with \(u=-x^7\): \(e^{-x^7}\).`),
+P(TS1,3,'Sum to cos(pi/6)',R`Find the sum of \(\displaystyle\sum_{n=0}^\infty\frac{(-1)^n\pi^{2n}}{6^{2n}(2n)!}\). Exact value.`,
+  [{k:'v',label:'sum =',c:num(Math.sqrt(3)/2,'sqrt(3)/2')}],
+  R`Combine the powers: \(\frac{\pi^{2n}}{6^{2n}}=\left(\frac\pi6\right)^{2n}\). That is the cosine series at \(\frac\pi6\): \(\cos\frac\pi6=\frac{\sqrt3}{2}\).`),
+P(TS1,4,'Sum to e^(7/8)',R`Find the sum of \(\displaystyle\sum_{n=0}^\infty\frac{7^n}{8^n\,n!}\). Exact value.`,
+  [{k:'v',label:'sum =',c:num(Math.exp(7/8),'e^(7/8)')}],
+  R`\(\frac{7^n}{8^n}=\left(\frac78\right)^n\), so this is \(\sum\frac{u^n}{n!}\) at \(u=\frac78\): \(e^{7/8}\).`),
+P(TS1,5,'Sum to 7 sin(pi/2)',R`Find the sum of \(\displaystyle\sum_{n=0}^\infty\frac{7(-1)^n\pi^{2n+1}}{2^{2n+1}(2n+1)!}\).`,
+  [{k:'v',label:'sum =',c:num(7)}],
+  R`\(\frac{\pi^{2n+1}}{2^{2n+1}}=\left(\frac\pi2\right)^{2n+1}\), and odd powers over \((2n+1)!\) with alternating signs is sine. So the sum is \(7\sin\frac\pi2=7\).`),
+P(TS1,6,'Sum to e^5 - 1',R`Find the sum of \(5+\dfrac{25}{2!}+\dfrac{125}{3!}+\dfrac{625}{4!}+\cdots\). Exact value.`,
+  [{k:'v',label:'sum =',c:num(Math.exp(5)-1,'e^5-1')}],
+  R`This is \(\sum_{n\ge1}\frac{5^n}{n!}\): the \(e^5\) series with its \(n=0\) term (which is 1) missing. So \(e^5-1\).`),
+];
+
+/* ============================================================ Taylor Series and Applications */
+const TSA='Taylor Series and Applications';
+const tsa=[
+P(TSA,2,'x^8 arctan(x^3) as a power series',R`Find a power series representation for \(f(x)=x^8\tan^{-1}(x^3)\) and its radius.`,
+  [{k:'t',label:R`\(f(x)=\)`+SUM0,c:term('(-1)^n x^(6n+11)/(2n+1)')},{k:'R',label:R`\(R=\)`,c:num(1)}],
+  R`\(\tan^{-1}(x^3)=\sum\frac{(-1)^nx^{6n+3}}{2n+1}\). Multiply by \(x^8\): \(\sum\frac{(-1)^nx^{6n+11}}{2n+1}\). \(R=1\).`),
+P(TSA,3,'(cos x - 1)/x and its integral',R`Write \(\dfrac{\cos x-1}{x}\) as a power series, then evaluate \(\displaystyle\int\frac{\cos x-1}{x}\,dx\) as an infinite series.`,
+  [{k:'t',label:R`\(\dfrac{\cos x-1}{x}=\)`+SUM1,c:term('(-1)^n x^(2n-1)/(2n)!',1)},{k:'I',label:R`\(\displaystyle\int=\)`+SUM1,c:term('(-1)^n x^(2n)/(2n*(2n)!)',1),ph:'(then + C)'}],
+  R`\(\cos x-1=\sum_{n\ge1}\frac{(-1)^nx^{2n}}{(2n)!}\) (the \(n=0\) term is the 1 that cancels). Divide by \(x\): \(\sum_{n\ge1}\frac{(-1)^nx^{2n-1}}{(2n)!}\). Integrate: \(\sum_{n\ge1}\frac{(-1)^nx^{2n}}{2n\,(2n)!}+C\).`),
+P(TSA,4,'arctan(0.1) to five decimals',R`Use \(\arctan x=x-\dfrac{x^3}{3}+\dfrac{x^5}{5}-\dfrac{x^7}{7}+\cdots\) to compute \(\arctan(0.1)\) correct to five decimal places.`,
+  [{k:'v',label:R`\(\arctan(0.1)\approx\)`,c:num(0.09967,'0.09967',6e-6)}],
+  R`\(0.1-\frac{0.001}{3}+\frac{0.00001}{5}=0.1-0.000333+0.000002=0.099669\). The next term is \(\frac{10^{-7}}{7}\approx1.4\times10^{-8}\), and the series alternates, so the error is below that. Rounded: \(0.09967\).`),
+P(TSA,5,'Integral of x^2 e^(-x^2) by series',R`Use series to approximate \(I=\displaystyle\int_0^{0.5}x^2e^{-x^2}\,dx\) with \(|\text{error}|&lt;0.001\).`,
+  [{k:'v',label:R`\(I\approx\)`,c:num(0.035939,'0.0359',0.001)}],
+  R`\(x^2e^{-x^2}=\sum\frac{(-1)^nx^{2n+2}}{n!}\), so \(I=\sum\frac{(-1)^n(0.5)^{2n+3}}{n!\,(2n+3)}=0.041667-0.00625+0.000558-\cdots\). Alternating, so stop once the next term is under 0.001: \(0.041667-0.00625=0.0354\) already qualifies (next term 0.00056); adding it gives \(0.0360\). True value \(\approx0.03594\).`),
+P(TSA,6,'Limit with ln(1+x) by series',R`Use series to evaluate \(\displaystyle\lim_{x\to0}\frac{-\tfrac12x^2+x-\ln(1+x)}{x^3}\).`,
+  [{k:'v',label:'limit =',c:num(-1/3,'-1/3')}],
+  R`\(\ln(1+x)=x-\frac{x^2}{2}+\frac{x^3}{3}-\cdots\). The numerator is \(-\frac{x^2}{2}+x-x+\frac{x^2}{2}-\frac{x^3}{3}+\cdots=-\frac{x^3}{3}+O(x^4)\). Divide by \(x^3\): \(-\frac13\).`),
+P(TSA,7,'Limit with cos and e by series',R`Use series to evaluate \(\displaystyle\lim_{x\to0}\frac{1-\cos(5x)}{1+5x-e^{5x}}\).`,
+  [{k:'v',label:'limit =',c:num(-1)}],
+  R`\(1-\cos5x=\frac{25x^2}{2}-\cdots\) and \(1+5x-e^{5x}=1+5x-\left(1+5x+\frac{25x^2}{2}+\cdots\right)=-\frac{25x^2}{2}-\cdots\). Ratio of leading terms: \(-1\).`),
+P(TSA,8,'How many terms for ln(1.4)',R`How many nonzero terms of the Maclaurin series for \(\ln(1+x)\) do you need to estimate \(\ln(1.4)\) to within 0.001?`,
+  [{k:'v',label:'terms =',c:num(5)}],
+  R`\(\ln(1.4)=\sum_{n\ge1}\frac{(-1)^{n+1}(0.4)^n}{n}\) alternates, so the error is less than the first omitted term. Terms: 0.4, 0.08, 0.0213, 0.0064, 0.00205, 0.00068. The 6th is the first under 0.001, so 5 terms suffice.`),
+];
+
+/* ============================================================ ODEs and Taylor Series */
+const ODE='ODEs and Taylor Series';
+const ode=[
+P(ODE,1,'Model: tree trunk radius',R`Write a differential equation (use \(k\) for the constant): the rate of change of the radius \(r\) of a tree trunk is inversely proportional to the radius.`,
+  [{k:'f',label:R`\(\dfrac{dr}{dt}=\)`,c:ex('k/r',['k','r'],{k:[1,3],r:[1,3]})}],
+  R`"Inversely proportional to \(r\)" means \(k\cdot\frac1r\): \(\frac{dr}{dt}=\frac kr\).`),
+P(ODE,2,'Model: car approaching max velocity',R`Write a differential equation (use \(k\)): for a car with maximum velocity \(M\), the rate of change of the velocity \(v\) is proportional to the difference between \(M\) and \(v\).`,
+  [{k:'f',label:R`\(\dfrac{dv}{dt}=\)`,c:ex('k(M-v)',['k','M','v'],{k:[1,3],M:[2,5],v:[0,2]})}],
+  R`"Proportional to the difference between \(M\) and \(v\)": \(\frac{dv}{dt}=k(M-v)\).`),
+P(ODE,3,'Model: advertising spread',R`Write a differential equation (use \(k\)): in a city of fixed population \(N\), the rate of change of the number \(y\) who have heard about a product is proportional to the number who have not yet heard.`,
+  [{k:'f',label:R`\(\dfrac{dy}{dt}=\)`,c:ex('k(N-y)',['k','N','y'],{k:[1,3],N:[5,9],y:[0,4]})}],
+  R`Those who have not heard: \(N-y\). So \(\frac{dy}{dt}=k(N-y)\).`),
+P(ODE,4,"Newton's law of cooling",R`Coffee at 94°C sits in a room at \(R\)°C. Newton's law of cooling: the rate of cooling is proportional to the temperature difference with the surroundings. Write the ODE (use \(t\), \(y\), \(R\), \(k\)) and the initial condition.`,
+  [{k:'f',label:R`\(\dfrac{dy}{dt}=\)`,c:ex('k(R-y)',['k','R','y'],{k:[1,3],R:[1,3],y:[4,9]})},{k:'y0',label:R`\(y(0)=\)`,c:num(94)}],
+  R`\(\frac{dy}{dt}=k(R-y)\) with \(k&gt;0\) (when \(y&gt;R\) the right side is negative, so it cools), \(y(0)=94\). As \(y\to R\) the rate \(\to0\): fastest cooling at the start, leveling off at room temperature (the decaying curve from 94 toward the dashed line at 20).`),
+P(ODE,5,'Which function solves the ODE',R`Exactly one of \(9\sin x,\ 9\cos x,\ \tfrac92x\sin x,\ -\tfrac92x\cos x\) solves \(y''+y=9\sin x\). Type it.`,
+  [{k:'f',label:R`\(y=\)`,c:ex('-9/2 x cos(x)',['x'],{x:[0.3,2]})}],
+  R`\(9\sin x\) and \(9\cos x\) give \(y''+y=0\). For \(y=-\frac92x\cos x\): \(y'=-\frac92\cos x+\frac92x\sin x\), \(y''=9\sin x+\frac92x\cos x\), so \(y''+y=9\sin x\). (\(\frac92x\sin x\) gives \(9\cos x\) instead.)`),
+P(ODE,6,"Power series solution of y' = 5xy",R`Use power series to solve \(y'=5xy\). Use \(c\) for \(c_0\).`,
+  [{k:'t',label:R`\(y(x)=\)`+SUM0,c:term('c*5^n*x^(2n)/(2^n*n!)',0,[0.5,1.2],['c'])}],
+  R`Put \(y=\sum c_nx^n\): \(\sum (n+1)c_{n+1}x^n=5\sum c_{n-1}x^n\), so \(c_1=0\) and \(c_{n+1}=\frac{5c_{n-1}}{n+1}\). Odd coefficients vanish; \(c_{2n}=\frac{5^n c_0}{2^n n!}\). That is \(c_0e^{5x^2/2}\), which separation of variables confirms.`),
+P(ODE,7,"Power series solution of (x-9)y' + 2y = 0",R`Use power series to solve \((x-9)y'+2y=0\). Use \(c\) for \(c_0\).`,
+  [{k:'t',label:R`\(y(x)=\)`+SUM0,c:term('c*(n+1)*x^n/9^n',0,[0.5,1.2],['c'])}],
+  R`\(xy'=\sum nc_nx^n\), \(-9y'=-9\sum(n+1)c_{n+1}x^n\), \(2y=\sum2c_nx^n\). Matching: \(c_{n+1}=\frac{(n+2)c_n}{9(n+1)}\), giving \(c_n=\frac{(n+1)c_0}{9^n}\). Check: that is \(\frac{c_0}{(1-x/9)^2}\).`),
+];
+
+/* ============================================================ Taylor's Series and Inequality (bonus) */
+const TSI="Taylor's Series and Inequality";
+const tsi=[
+P(TSI,1,'1/e^(0.1) to five decimals',R`Use the Maclaurin series for \(e^x\) to calculate \(\dfrac{1}{e^{0.1}}\) correct to five decimal places.`,
+  [{k:'v',label:'value ≈',c:num(0.90484,'0.90484',6e-6)}],
+  R`\(e^{-0.1}=1-0.1+\frac{0.01}{2}-\frac{0.001}{6}+\frac{0.0001}{24}-\cdots=1-0.1+0.005-0.000167+0.000004=0.904837\). Alternating, next term \(\approx8\times10^{-8}\). Rounded: \(0.90484\).`),
+P(TSI,2,'sec x: T2 and Taylor bound',R`\(f(x)=\sec x\), \(a=0\), \(n=2\), \(-0.2\le x\le0.2\). Find \(T_2(x)\), then use Taylor's inequality to bound \(|R_2(x)|\) (six decimal places).`,
+  [{k:'T',label:R`\(T_2(x)=\)`,c:ex('1+x^2/2',['x'],{x:[-1,1]})},{k:'B',label:R`\(|R_2|\le\)`,c:num(0.001447,'0.001447',2e-5)}],
+  R`\(f(0)=1\), \(f'(0)=0\), \(f''=\sec x(2\sec^2x-1)\) gives \(f''(0)=1\): \(T_2=1+\frac{x^2}{2}\). \(f'''=\sec x\tan x(6\sec^2x-1)\) is largest at \(x=0.2\): \(M\approx1.0852\). Bound \(\frac{M}{3!}(0.2)^3\approx0.001447\).`),
+P(TSI,3,'x^(2/3): T3 and Taylor bound',R`\(f(x)=x^{2/3}\), \(a=1\), \(n=3\), \(0.8\le x\le1.2\). Find \(T_3(x)\), then bound \(|R_3(x)|\) (eight decimal places).`,
+  [{k:'T',label:R`\(T_3(x)=\)`,c:ex('1+2/3(x-1)-1/9(x-1)^2+4/81(x-1)^3',['x'],{x:[0.5,1.5]})},{k:'B',label:R`\(|R_3|\le\)`,c:num(0.00009697,'0.00009697',2e-6)}],
+  R`Derivatives at 1: \(f'=\frac23\), \(f''=-\frac29\), \(f'''=\frac{8}{27}\). Divide by \(n!\): \(T_3=1+\frac23(x-1)-\frac19(x-1)^2+\frac{4}{81}(x-1)^3\). \(|f^{(4)}|=\frac{56}{81}x^{-10/3}\) is largest at \(x=0.8\): \(M\approx1.4547\). Bound \(\frac{M}{4!}(0.2)^4\approx0.00009697\).`),
+P(TSI,4,'cos 81 degrees from T3 at pi/2',R`Given \(\cos x=-\left(x-\tfrac\pi2\right)+\tfrac16\left(x-\tfrac\pi2\right)^3+R_3(x)\), estimate \(\cos(81^\circ)\) to five decimal places.`,
+  [{k:'v',label:R`\(\cos81^\circ\approx\)`,c:num(0.15643,'0.15643',6e-6)}],
+  R`Work in radians: \(81^\circ-90^\circ=-9^\circ=-\frac{\pi}{20}\approx-0.15708\). Then \(0.15708+\frac16(-0.15708)^3=0.15708-0.000646=0.15643\).`),
+P(TSI,5,'Where is sin x ≈ x - x^3/6 good to 0.01',R`For which \(x\) is \(\sin x\approx x-\dfrac{x^3}{6}\) accurate to within 0.01? Interval, endpoints to three decimals.`,
+  [{k:'iv',label:'interval:',c:ivl(-1.037,1.037,false,false,'(-1.037,1.037)',0.002),ph:'(a, b)'}],
+  R`The sine series alternates, so the error is under the next term \(\frac{|x|^5}{120}\). Solve \(\frac{|x|^5}{120}&lt;0.01\): \(|x|^5&lt;1.2\), \(|x|&lt;1.2^{1/5}\approx1.037\).`),
+];
+
+/* ============================================================ drills and quiz */
+new Drill({mount:'#drill-gps',section:'gps',goal:4,...mixDrill(gps)});
+new Drill({mount:'#drill-props',section:'props',goal:5,...mixDrill(props)});
+new Drill({mount:'#drill-tsa1',section:'tsa1',goal:5,...mixDrill(tsa1)});
+new Drill({mount:'#drill-tsa',section:'tsa',goal:5,...mixDrill(tsa)});
+new Drill({mount:'#drill-ode',section:'ode',goal:5,...mixDrill(ode)});
+new Drill({mount:'#drill-tsi',section:'tsi',goal:4,...mixDrill(tsi)});
+makeQuiz('#quizBox',{n:12,pass:10,section:'quiz',types:ALL});
+
+$('#memcard').replaceWith(memoryCard('c2-taylor',[
+  R`\(\frac{1}{1-x}=\sum x^n\), \(e^x=\sum\frac{x^n}{n!}\), \(\sin x=\sum\frac{(-1)^nx^{2n+1}}{(2n+1)!}\), \(\cos x=\sum\frac{(-1)^nx^{2n}}{(2n)!}\), \(\tan^{-1}x=\sum\frac{(-1)^nx^{2n+1}}{2n+1}\), \(\ln(1+x)=\sum_{n\ge1}\frac{(-1)^{n+1}x^n}{n}\).`,
+  R`Taylor coefficients are numbers: \(c_n=\frac{f^{(n)}(a)}{n!}\).`,
+  R`Taylor's inequality: \(|R_n|\le\frac{M}{(n+1)!}|x-a|^{n+1}\), \(M\ge|f^{(n+1)}|\) on the interval.`,
+  R`Alternating series: error is less than the first term you drop.`,
+]));
+
+window.__solvers=Object.fromEntries(ALL.map(t=>[t.name,()=>t.__solve()]));
+initModule({key:'c2-wareview',title:'WebAssign Review: Power and Taylor Series',sub:'Your last six MATH 102 WebAssign sets, re-entered'});
+</script>
+</body>
+</html>
