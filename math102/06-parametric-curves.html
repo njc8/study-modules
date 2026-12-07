@@ -137,12 +137,17 @@
 
   <p>The area under a curve is \(\int y\,dx\). Substituting \(y=g(t)\) and \(dx=f'(t)\,dt\) turns it into an ordinary integral in \(t\):</p>
   <div class="formula">\(A=\int_{a}^{b} y\,dx=\int_{\alpha}^{\beta} g(t)\,f'(t)\,dt\)<span class="cap">The limits are the \(t\)-values that produce the \(x\)-limits. If the curve is traced left to right, take \(\alpha\) to \(\beta\) in that order and the answer is positive; traced right to left the integral comes out negative, and you take the absolute value.</span></div>
+  <p>Your final review writes this with the sign built in. With \(\alpha&lt;\beta\), \(g\ge 0\), and \(x=f(t)\) monotone on \([\alpha,\beta]\):</p>
+  <div class="formula">\(A=\displaystyle\int_{\alpha}^{\beta} g(t)\,f'(t)\,dt\ \text{ if } f \text{ increases},\qquad A=-\displaystyle\int_{\alpha}^{\beta} g(t)\,f'(t)\,dt\ \text{ if } f \text{ decreases}\)<span class="cap">The bounds are parameter values. For \(x=t^2\), \(y=1+t\) between the lines \(x=0\) and \(x=4\), solve \(t^2=0\) and \(t^2=4\) with \(t\ge 0\): the bounds are \(t=0\) and \(t=2\), not \(0\) and \(4\), so \(A=\int_0^2(1+t)(2t)\,dt\). If \(x\) turns around inside the interval, split it into monotone pieces first.</span></div>
   <p>The same substitution with the roles swapped gives the area between the curve and the \(y\)-axis:</p>
   <div class="formula">\(A=\int_{c}^{d} x\,dy=\int_{\alpha}^{\beta} f(t)\,g'(t)\,dt\)<span class="cap">Use this one when the region is bounded by the \(y\)-axis instead: the strips are horizontal, of length \(x\) and thickness \(dy\).</span></div>
-  <p>For a <b>closed</b> curve traced once, either formula gives the enclosed area up to sign. The ellipse \(x=a\cos t,\ y=b\sin t\) gives \(\left|\int_0^{2\pi} (b\sin t)(-a\sin t)\,dt\right|=\pi ab\), the formula you already know, and the astroid \(x=a\cos^3t,\ y=a\sin^3t\) gives \(\tfrac38\pi a^2\).</p>
+  <p>For a <b>simple closed curve</b>, one that starts and ends at the same point and does not cross itself in between, traced once for \(\alpha\le t\le\beta\), the sign of \(\int y\,dx\) records the direction of travel:</p>
+  <div class="formula">\(A=\displaystyle\int_{\alpha}^{\beta} y(t)\,x'(t)\,dt\ \text{ (clockwise)},\qquad A=-\displaystyle\int_{\alpha}^{\beta} y(t)\,x'(t)\,dt\ \text{ (counterclockwise)}\)<span class="cap">The ellipse \(x=2\cos t,\ y=\sin t,\ 0\le t\le 2\pi\) runs counterclockwise, so \(A=-\int_0^{2\pi}(\sin t)(-2\sin t)\,dt=2\int_0^{2\pi}\sin^2t\,dt=2\pi\), which is \(\pi ab\). Traced clockwise, the same integral comes out positive. The astroid \(x=a\cos^3t,\ y=a\sin^3t\) gives \(\tfrac38\pi a^2\).</span></div>
+  <p>For a <b>loop</b> inside a longer curve, find the two parameter values that land on the loop's crossing point, check the motion between them, and integrate between those values only. These are different hypotheses from the area under a curve: a closed loop cannot have \(x(t)\) increasing all the way around.</p>
 
   <div class="formula">\(L=\int_{\alpha}^{\beta}\sqrt{\left(\dfrac{dx}{dt}\right)^{2}+\left(\dfrac{dy}{dt}\right)^{2}}\;dt\)<span class="cap">The integrand is the speed. Distance is speed times time, so arc length is the integral of speed. Simplify what is under the radical <b>before</b> integrating: these problems are built so that it collapses to something like \(t+1\) or \(6t\sqrt{1+t^2}\).</span></div>
-  <div class="warn"><b>Traced once.</b> The arc length formula measures distance travelled, not the length of the picture. If the parametrization goes around twice, the integral is twice the length of the curve. Check the interval before you integrate.</div>
+  <div class="warn"><b>Distance traveled is not always arclength.</b> \(\int_a^b(\text{speed})\,dt\) is the <b>distance traveled</b> from \(t=a\) to \(t=b\), and repeated travel counts. It equals the <b>arclength</b> of the curve only when the parametrization traces the curve exactly once. \((R\cos t,R\sin t)\) for \(0\le t\le 4\pi\) travels \(4\pi R\), but the circle's length is \(2\pi R\): use a one-revolution interval for that. For a distance over a stated time interval, keep the whole interval.</div>
+  <p>When the endpoints are given as points, solve for the parameter values first. Your practice final asks for the length of \((t^3+1,\ t^2-3)\) from \((1,-3)\) to \((2,-2)\): \(t^3+1=1\) gives \(t=0\) and \(t^3+1=2\) gives \(t=1\), and the \(y\)-coordinates agree. Then take the root carefully: \(\sqrt{9t^4+4t^2}=|t|\sqrt{9t^2+4}\), so an interval that crosses \(t=0\) has to be split there.</p>
 
   <p>Rotating the curve gives a surface, and the band at parameter \(t\) has circumference \(2\pi\times(\text{distance to the axis})\) and width \(ds\):</p>
   <div class="formula">\(S=\int 2\pi y\,ds\ \ (\text{about the }x\text{-axis}),\qquad S=\int 2\pi x\,ds\ \ (\text{about the }y\text{-axis}),\qquad ds=\sqrt{\left(\dfrac{dx}{dt}\right)^{2}+\left(\dfrac{dy}{dt}\right)^{2}}\,dt\)<span class="cap">The same \(ds\) as arc length, with one radius factor in front. Rotating a half circle of radius \(a\) about the \(x\)-axis gives \(4\pi a^{2}\), the surface of a sphere.</span></div>
@@ -813,6 +818,244 @@ Q.surfaceArea={name:'surface area of revolution',
     D(q.setup)+`${q.note} The surface area is ${M(q.ST)}, about ${fmtDec(q.Sval,4)}.`;}
 };
 
+/* ============================================================ chapter 3: final review sections 10 to 12 */
+
+/* area under a parametric curve between two vertical lines: turn the x-lines into t-values, and flip
+   the sign when x decreases as t increases (final review section 10, Week 5 quiz) */
+const eTex=k=>k===0?'1':k===1?'e':k===-1?'\\tfrac{1}{e}':`e^{${k}}`;
+const ePow=k=>k===0?'1':k===1?'e':`e^{${k}}`;
+const VLINES=[
+  ()=>{const k=rint(1,3),[a,b]=pick([[0,1],[0,2],[1,2],[1,3]]);const An=3*(b*b-a*a)+2*k*(b*b*b-a*a*a);
+    return {xT:'t^2',yT:`1+${coefT(k,'t')}`,rng:R`t\ge 0`,xf:u=>u*u,yf:u=>1+k*u,incr:true,
+      xa:a*a,xb:b*b,ta:a,tb:b,taS:S(a),tbS:S(b),taT:S(a),tbT:S(b),
+      solveT:R`t^2=x\text{ with }t\ge 0,\text{ so }t=\sqrt{x}`,dxT:'2t',
+      prodT:`\\left(1+${coefT(k,'t')}\\right)(2t)`,expT:`2t+${coefT(2*k,'t^2')}`,antiT:`t^2+${fcoef(2*k,3)}t^3`,
+      A:An/3,aStr:frS(An,3),aT:texFrac(An,3)};},
+  ()=>{const c=rint(0,2),k=rint(1,3),m=pick([1,2]),[ea,eb]=pick([[0,1],[-1,0],[-1,1]]);
+    const yb=m===1?'t':'t^2';
+    return {xT:c===0?'\\ln t':`${c}+\\ln t`,yT:coefT(k,yb),rng:R`t>0`,xf:u=>c+Math.log(u),yf:u=>k*Math.pow(u,m),incr:true,
+      xa:c+ea,xb:c+eb,ta:Math.exp(ea),tb:Math.exp(eb),taS:`e^(${ea})`,tbS:`e^(${eb})`,taT:eTex(ea),tbT:eTex(eb),
+      solveT:`${c===0?'':c+'+'}\\ln t=x,\\text{ so }t=e^{x${c===0?'':'-'+c}}`,dxT:'\\tfrac{1}{t}',
+      prodT:`\\left(${coefT(k,yb)}\\right)\\cdot\\tfrac{1}{t}`,expT:m===1?S(k):coefT(k,'t'),antiT:m===1?coefT(k,'t'):`${fcoef(k,2)}t^2`,
+      A:k/m*(Math.exp(m*eb)-Math.exp(m*ea)),aStr:`${k}/${m}*(e^(${m*eb})-e^(${m*ea}))`,
+      aT:`${fcoef(k,m)}\\left(${ePow(m*eb)}-${ePow(m*ea)}\\right)`};},
+  ()=>{const c=pick([4,9]),k=rint(1,3),top=c===4?2:3,s=rint(0,top-1),b=rint(s+1,top);const An=2*k*(b*b*b-s*s*s);
+    return {xT:`${c}-t^2`,yT:coefT(k,'t'),rng:R`t\ge 0`,xf:u=>c-u*u,yf:u=>k*u,incr:false,
+      xa:c-b*b,xb:c-s*s,ta:b,tb:s,taS:S(b),tbS:S(s),taT:S(b),tbT:S(s),
+      solveT:`${c}-t^2=x\\text{ with }t\\ge 0,\\text{ so }t=\\sqrt{${c}-x}`,dxT:'-2t',
+      prodT:`\\left(${coefT(k,'t')}\\right)(-2t)`,expT:coefT(-2*k,'t^2'),antiT:`${texFrac(-2*k,3)}t^3`,
+      A:An/3,aStr:frS(An,3),aT:texFrac(An,3)};},
+  ()=>{const a=rint(1,4),b=rint(1,4),half=Math.random()<0.5;const [p,q]=fr(a*b,half?2:4);
+    return {xT:coefT(a,'\\cos t'),yT:coefT(b,'\\sin t'),rng:R`0\le t\le\pi`,xf:u=>a*Math.cos(u),yf:u=>b*Math.sin(u),incr:false,
+      xa:half?-a:0,xb:a,ta:half?PI:PI/2,tb:0,taS:half?'pi':'pi/2',tbS:'0',taT:half?'\\pi':'\\tfrac{\\pi}{2}',tbT:'0',
+      solveT:`${coefT(a,'\\cos t')}=x\\text{ with }0\\le t\\le\\pi,\\text{ so }t=\\arccos ${a===1?'x':`\\tfrac{x}{${a}}`}`,dxT:coefT(-a,'\\sin t'),
+      prodT:`\\left(${coefT(b,'\\sin t')}\\right)\\left(${coefT(-a,'\\sin t')}\\right)`,expT:coefT(-a*b,'\\sin^2 t'),
+      antiT:`${texFrac(-a*b,2)}\\left(t-\\tfrac{\\sin 2t}{2}\\right)`,
+      A:PI*a*b/(half?2:4),aStr:`pi*${a*b}/${half?2:4}`,aT:q===1?`${p===1?'':p}\\pi`:`\\tfrac{${p===1?'':p}\\pi}{${q}}`};}
+];
+Q.areaVertLines={name:'area under the curve between two vertical lines',
+  gen(){const c=pick(VLINES)();
+    vfy(vnear(c.xf(c.ta),c.xa,1e-9)&&vnear(c.xf(c.tb),c.xb,1e-9),'the t-values land on the lines');
+    const lo=Math.min(c.ta,c.tb),hi=Math.max(c.ta,c.tb);
+    for(let i=1;i<20;i++){const u=lo+(hi-lo)*i/20;vfy(c.yf(u)>=0,'y is nonnegative');vfy((ddt(c.xf,u)>0)===c.incr,'x is monotone as stated');}
+    const J=simpson(u=>c.yf(u)*ddt(c.xf,u),lo,hi,800);
+    vfy(vnear(c.incr?J:-J,c.A,1e-4),'area by Simpson');
+    vfy(vnear(Expr.evalNumber(c.aStr),c.A,1e-9),'area string');
+    const first=c.ta<c.tb;
+    return {...c,lo,hi,J,loT:first?c.taT:c.tbT,hiT:first?c.tbT:c.taT};},
+  render(q,el){
+    el.innerHTML=`<p class="prompt">The curve ${M(`x=${q.xT}`)}, ${M(`y=${q.yT}`)}, ${M(q.rng)}, lies on or above the ${M('x')}-axis. Find the parameter values where it meets the lines ${M(`x=${q.xa}`)} and ${M(`x=${q.xb}`)}, then the exact area of the region under the curve and above the ${M('x')}-axis between those two lines.</p>`;
+    numIn(el,'ta',M(`t\\text{ at }x=${q.xa}:`),{wide:true});
+    numIn(el,'tb',M(`t\\text{ at }x=${q.xb}:`),{wide:true});
+    numIn(el,'a','Area =',{wide:true});},
+  check(q,el){return Gall(el,[
+    ['ta',checkNumber($('[data-k=ta]',el).value,q.ta)],
+    ['tb',checkNumber($('[data-k=tb]',el).value,q.tb)],
+    ['a',checkNumber($('[data-k=a]',el).value,q.A,{rel:1e-6})]]);},
+  hint(q,el){let h=$('.hintbox',el);if(!h){h=el.appendChild(document.createElement('div'));h.className='hintbox expr';}
+    h.innerHTML=`${M(q.solveT)}. Then check the sign of ${M(`x'(t)=${q.dxT}`)}: integrate ${M(R`y\,x'(t)`)} from the smaller ${M('t')} to the larger, and put a minus sign in front if ${M('x')} decreases as ${M('t')} increases.`;},
+  solution(q){const sg=q.incr?'':'-';
+    return `Solve for the parameter: ${M(q.solveT)}. The line ${M(`x=${q.xa}`)} gives ${M(`t=${q.taT}`)} and ${M(`x=${q.xb}`)} gives ${M(`t=${q.tbT}`)}; these ${M('t')}-values, not the ${M('x')}-values, are the bounds. `+
+      `Here ${M(`x'(t)=${q.dxT}`)}, which is ${q.incr?'positive':'negative'} for ${M(`${q.loT}\\lt t\\lt ${q.hiT}`)}, so ${M('x')} ${q.incr?'increases':'decreases'} as ${M('t')} increases${q.incr?'':' and the curve is traced right to left. That calls for the minus sign; without it the integral comes out negative'}:`+
+      D(`A=${sg}\\int_{${q.loT}}^{${q.hiT}}${q.prodT}\\,dt=${sg}\\int_{${q.loT}}^{${q.hiT}}\\left(${q.expT}\\right)dt=${sg}\\Big[\\,${q.antiT}\\,\\Big]_{${q.loT}}^{${q.hiT}}=${q.aT}\\approx ${fmtDec(q.A,4)}`);}
+};
+
+/* area of a loop or a closed curve with the orientation sign (final review section 11):
+   A = +int y x' dt clockwise, -int y x' dt counterclockwise */
+const LOOPPOOL=[
+  ()=>{const k=rint(1,2),m=pick([1,-1,2,-2]),h=rint(-1,2),v=rint(-1,1);const k2=k*k,k5=Math.pow(k,5);
+    return {kind:'loop',xc:[1,0,h-k2],yc:[m,0,-m*k2,v],xf:u=>u*u+h-k2,yf:u=>m*(u*u*u-k2*u)+v,t1:-k,t2:k,P:[h,v],Jn:-8*m*k5,Jd:15,
+      whyT:R`\(x(t_1)=x(t_2)\) forces \(t_1^2=t_2^2\), so \(t_2=-t_1\); then \(y(t_1)=y(t_2)\) forces \(t^3-${k2===1?'':k2}t=0\), so \(t=\pm${k}\) (the root \(t=0\) would make \(t_1=t_2\)).`,
+      expC:[2*m,0,-2*m*k2,2*v,0]};},
+  ()=>{const k=rint(1,2),m=pick([1,-1,2,-2]),h=rint(-1,1),v=rint(-1,2);const k2=k*k,k5=Math.pow(k,5),w=v-k2;
+    return {kind:'loop',xc:[m,0,-m*k2,h],yc:[1,0,w],xf:u=>m*(u*u*u-k2*u)+h,yf:u=>u*u+w,t1:-k,t2:k,P:[h,v],Jn:8*m*k5,Jd:15,
+      whyT:R`\(y(t_1)=y(t_2)\) forces \(t_1^2=t_2^2\), so \(t_2=-t_1\); then \(x(t_1)=x(t_2)\) forces \(t^3-${k2===1?'':k2}t=0\), so \(t=\pm${k}\) (the root \(t=0\) would make \(t_1=t_2\)).`,
+      expC:[3*m,0,m*(3*w-k2),0,-m*k2*w]};},
+  ()=>{const a=rint(1,4),b=rint(1,4),form=pick(['cs','sc','cn']);
+    const f={cs:[coefT(a,'\\cos t'),coefT(b,'\\sin t'),u=>a*Math.cos(u),u=>b*Math.sin(u),-1],
+             sc:[coefT(a,'\\sin t'),coefT(b,'\\cos t'),u=>a*Math.sin(u),u=>b*Math.cos(u),1],
+             cn:[coefT(a,'\\cos t'),coefT(-b,'\\sin t'),u=>a*Math.cos(u),u=>-b*Math.sin(u),1]}[form];
+    return {kind:'ellipse',xT:f[0],yT:f[1],xf:f[2],yf:f[3],t1:0,t2:TAU,sgn:f[4],ab:a*b}}
+];
+Q.loopArea={name:'area of a closed curve, with the orientation sign',
+  gen(){const c=pick(LOOPPOOL)();
+    if(c.kind==='loop'){
+      c.xT=texPoly(c.xc,'t');c.yT=texPoly(c.yc,'t');
+      vfy(vnear(c.xf(c.t1),c.xf(c.t2),1e-12)&&vnear(c.yf(c.t1),c.yf(c.t2),1e-12)&&vnear(c.xf(c.t1),c.P[0],1e-12)&&vnear(c.yf(c.t1),c.P[1],1e-12),'loop endpoints meet at P');
+      c.J=c.Jn/c.Jd;c.jStr=frS(c.Jn,c.Jd);c.JT=texFrac(c.Jn,c.Jd);c.A=Math.abs(c.J);c.aStr=frS(Math.abs(c.Jn),c.Jd);c.aT=texFrac(Math.abs(c.Jn),c.Jd);
+      c.tsT=[S(c.t1),S(c.t2)];
+      c.path=[c.t1,c.t1/2,0,c.t2/2].map(u=>[c.xf(u),c.yf(u)]);
+    }else{
+      c.J=c.sgn*PI*c.ab;c.jStr=`${c.sgn<0?'-':''}pi*${c.ab}`;c.JT=`${c.sgn<0?'-':''}${c.ab===1?'':c.ab}\\pi`;
+      c.A=PI*c.ab;c.aStr=`pi*${c.ab}`;c.aT=`${c.ab===1?'':c.ab}\\pi`;c.tsT=['0','2\\pi'];
+      c.path=[0,PI/2,PI,3*PI/2].map(u=>[c.xf(u),c.yf(u)]);
+    }
+    c.path=c.path.map(p=>p.map(v=>Math.round(v*1e9)/1e9+0));
+    /* orientation from the shoelace sum of the traced polygon, independent of the formula */
+    let sh=0;const N=2000;for(let i=0;i<N;i++){const u=c.t1+(c.t2-c.t1)*i/N,w=c.t1+(c.t2-c.t1)*(i+1)/N;sh+=c.xf(u)*c.yf(w)-c.xf(w)*c.yf(u);}
+    c.orient=sh>0?'ccw':'cw';
+    const J=simpson(u=>c.yf(u)*ddt(c.xf,u),c.t1,c.t2,2000);
+    vfy(vnear(J,c.J,1e-4),'J by Simpson');
+    vfy(vnear(c.orient==='cw'?J:-J,c.A,1e-4),'orientation rule gives the area');
+    vfy(vnear(Math.abs(sh)/2,c.A,1e-3),'shoelace area');
+    return c;},
+  render(q,el){
+    el.innerHTML=q.kind==='loop'
+      ?`<p class="prompt">The curve ${M(`x=${q.xT}`)}, ${M(`y=${q.yT}`)} crosses itself at ${M(ptT(q.P[0],q.P[1]))} and closes up a loop. Find the two parameter values at which it passes through that point, the value of ${M(R`J=\int_{t_1}^{t_2}y(t)\,x'(t)\,dt`)} with ${M('t_1\\lt t_2')}, the direction in which the loop is traced, and the area of the loop. Fractions like <code>8/15</code> are fine.</p>`
+      :`<p class="prompt">The curve ${M(`x=${q.xT}`)}, ${M(`y=${q.yT}`)}, ${M('0\\le t\\le 2\\pi')}, traces an ellipse once. Find ${M(R`J=\int_0^{2\pi}y(t)\,x'(t)\,dt`)}, the direction of travel, and the enclosed area.</p>`;
+    if(q.kind==='loop')numIn(el,'ts',M('t')+'-values:',{wide:true,placeholder:'comma separated'});
+    numIn(el,'J',M('J='),{wide:true});
+    q.get=choiceButtons(el,[{label:'clockwise',value:'cw'},{label:'counterclockwise',value:'ccw'}]);
+    numIn(el,'a','Area =',{wide:true});},
+  check(q,el){
+    const pairs=[];
+    if(q.kind==='loop')pairs.push(['ts',checkNumberList($('[data-k=ts]',el).value,[q.t1,q.t2])]);
+    pairs.push(['J',checkNumber($('[data-k=J]',el).value,q.J,{rel:1e-6})]);
+    pairs.push(['a',checkNumber($('[data-k=a]',el).value,q.A,{rel:1e-6})]);
+    const r=Gall(el,pairs),v=q.get();
+    if(v===null)return {ok:false,msg:'Fill in the numbers and pick the direction.'};
+    if(!r.ok)return r;
+    if(v!==q.orient)return {ok:false,msg:`Follow the points in order of increasing ${M('t')}: ${M(q.path.map(p=>ptT(p[0],p[1])).join('\\to'))}. Which way does that go around?`};
+    return {ok:true};},
+  hint(q,el){let h=$('.hintbox',el);if(!h){h=el.appendChild(document.createElement('div'));h.className='hintbox expr';}
+    h.innerHTML=`Plot a few points in order of increasing ${M('t')}: ${M(q.path.map(p=>ptT(p[0],p[1])).join('\\to'))}. Then the area is ${M('+J')} for a clockwise trip and ${M('-J')} for a counterclockwise one.`;},
+  solution(q){
+    const dir=q.orient==='cw'?'clockwise':'counterclockwise';
+    const head=q.kind==='loop'
+      ?`The loop starts and ends at the crossing point. ${q.whyT} So ${M(`t_1=${q.t1},\\ t_2=${q.t2}`)}. Expand ${M(R`y\,x'`)} and integrate; odd powers drop out over the symmetric interval:`+
+        D(R`J=\int_{${q.t1}}^{${q.t2}}\left(${texPoly(q.expC,'t')}\right)dt=${q.JT}`)
+      :`With ${M(`x'(t)`)} from ${M(`x=${q.xT}`)}, ${M(R`J=\int_0^{2\pi}y\,x'\,dt=${q.JT}`)}, using ${M(R`\int_0^{2\pi}\sin^2t\,dt=\int_0^{2\pi}\cos^2t\,dt=\pi`)}. `;
+    return head+`Follow the motion: ${M(q.path.map(p=>ptT(p[0],p[1])).join('\\to'))} and back, which goes around ${dir}. The final review's rule is ${M(R`A=+\int y\,x'\,dt`)} for clockwise and ${M(R`A=-\int y\,x'\,dt`)} for counterclockwise, so`+
+      D(`A=${q.orient==='cw'?'':'-'}J=${q.aT}\\approx ${fmtDec(q.A,4)}`)+
+      `The sign of ${M('J')} agrees with the direction; a wrong sign means a wrong bound or a misread motion.`;}
+};
+
+/* arclength between two given points: solve for t first (practice final Q5) */
+const ARCPTS=[
+  ()=>{const c1=rint(-2,2),c2=rint(-3,3),[t0,t1]=pick([[0,1],[0,1],[0,2],[-1,0],[-2,0],[-1,1]]);
+    const K=T=>9*T*T+4,piece=T=>(Math.pow(K(T),1.5)-8)/27;
+    const parts=[];if(t0<0)parts.push(-t0);if(t1>0)parts.push(t1);
+    const L=parts.reduce((s,T)=>s+piece(T),0);
+    const LStr=parts.map(T=>`((${K(T)})^(3/2)-8)/27`).join('+');
+    const LT=parts.length===2?`\\tfrac{2\\left(${K(1)}^{3/2}-8\\right)}{27}`:`\\tfrac{${K(parts[0])}^{3/2}-8}{27}`;
+    return {xT:`t^3${texTerm(c1,'')}`,yT:`t^2${texTerm(c2,'')}`,xf:u=>u*u*u+c1,yf:u=>u*u+c2,t0,t1,L,LStr,LT,
+      spT:R`|t|\sqrt{9t^2+4}`,sqT:R`9t^4+4t^2=t^2\left(9t^2+4\right)`,antiT:R`\tfrac{1}{27}\left(9t^2+4\right)^{3/2}`,
+      solveT:`x=t^3${texTerm(c1,'')}\\text{ is one-to-one, so }t=\\sqrt[3]{x${texTerm(-c1,'')}}`,split:t0<0&&t1>0};},
+  ()=>{const c1=rint(-2,2),c2=rint(-2,2),[t0,t1]=pick([[0,1],[0,2],[-1,0],[-1,1]]);
+    const K=T=>1+T*T,piece=T=>2*Math.pow(K(T),1.5)-2;
+    const parts=[];if(t0<0)parts.push(-t0);if(t1>0)parts.push(t1);
+    const L=parts.reduce((s,T)=>s+piece(T),0);
+    const LStr=parts.map(T=>`(2*(${K(T)})^(3/2)-2)`).join('+');
+    const LT=parts.length===2?`2\\left(4\\sqrt{2}-2\\right)`:(parts[0]===1?`4\\sqrt{2}-2`:`10\\sqrt{5}-2`);
+    return {xT:`3t^2${texTerm(c1,'')}`,yT:`2t^3${texTerm(c2,'')}`,xf:u=>3*u*u+c1,yf:u=>2*u*u*u+c2,t0,t1,L,LStr,LT,
+      spT:R`6|t|\sqrt{1+t^2}`,sqT:R`36t^2+36t^4=36t^2\left(1+t^2\right)`,antiT:R`2\left(1+t^2\right)^{3/2}`,
+      solveT:`x\\text{ gives }t^2=\\tfrac{x${texTerm(-c1,'')}}{3}\\text{, and the sign of }t\\text{ comes from }y=2t^3${texTerm(c2,'')}`,split:t0<0&&t1>0};},
+  ()=>{const Rr=rint(2,4);let d0,d1;do{d0=pick(ANGD);d1=pick(ANGD);}while(d1<=d0||d1-d0>270);
+    const [n,d]=fr(d1-d0,180);
+    return {xT:coefT(Rr,'\\cos t'),yT:coefT(Rr,'\\sin t'),rng:R`0\le t\lt 2\pi`,xf:u=>Rr*Math.cos(u),yf:u=>Rr*Math.sin(u),
+      t0:rad(d0),t1:rad(d1),t0S:ANGLE_STR[d0],t1S:ANGLE_STR[d1],t0T:ANGLE_TEX[d0],t1T:ANGLE_TEX[d1],
+      L:Rr*rad(d1-d0),LStr:`${Rr}*${n}*pi/${d}`,LT:`${texFrac(Rr*n,d,{tf:true})}\\pi`.replace(/^1\\pi/,'\\pi'),
+      spT:S(Rr),sqT:`${Rr*Rr}\\sin^2t+${Rr*Rr}\\cos^2t=${Rr*Rr}`,antiT:`${Rr===1?'':Rr}t`,
+      solveT:`\\cos t=\\tfrac{x}{${Rr}}\\text{ and }\\sin t=\\tfrac{y}{${Rr}}\\text{ together fix the angle}`,circle:true}}
+];
+/* exact TeX for a coordinate that is rational or a rational multiple of sqrt 2 or sqrt 3 */
+function radTex(v){
+  const rat=x=>{for(let d=1;d<=12;d++){const n=x*d;if(Math.abs(n-Math.round(n))<1e-9)return [Math.round(n),d];}return null;};
+  const r=rat(v);if(r)return texFrac(r[0],r[1],{tf:true});
+  for(const k of [2,3]){const m=rat(v/Math.sqrt(k));if(m){const [n,d]=fr(m[0],m[1]),a=Math.abs(n),body=(a===1?'':a)+`\\sqrt{${k}}`;
+    return (n<0?'-':'')+(d===1?body:`\\tfrac{${body}}{${d}}`);}}
+  throw new Error('radTex: '+v+' is not exact');
+}
+Q.arcBetweenPoints={name:'arc length between two given points',
+  gen(){const c=pick(ARCPTS)();
+    c.P=[c.xf(c.t0),c.yf(c.t0)];c.Q=[c.xf(c.t1),c.yf(c.t1)];
+    if(!c.circle){c.t0S=S(c.t0);c.t1S=S(c.t1);c.t0T=S(c.t0);c.t1T=S(c.t1);}
+    c.PT=`\\left(${radTex(c.P[0])},\\;${radTex(c.P[1])}\\right)`;c.QT=`\\left(${radTex(c.Q[0])},\\;${radTex(c.Q[1])}\\right)`;
+    vfy(vnear(simpson(spd(c.xf,c.yf),c.t0,c.t1,2000),c.L,1e-4),'arc length by Simpson');
+    vfy(vnear(Expr.evalNumber(c.LStr),c.L,1e-9),'length string');
+    return c;},
+  render(q,el){
+    el.innerHTML=`<p class="prompt">Find the arc length of the curve ${M(`x=${q.xT}`)}, ${M(`y=${q.yT}`)}${q.rng?', '+M(q.rng):''} from the point ${M(q.PT)} to the point ${M(q.QT)}${q.circle?`, moving in the direction of increasing ${M('t')}`:''}. First find the parameter value at each point.</p>`;
+    numIn(el,'t0',M('t')+' at the first point:',{wide:true});
+    numIn(el,'t1',M('t')+' at the second point:',{wide:true});
+    numIn(el,'L',M('L='),{wide:true});},
+  check(q,el){return Gall(el,[
+    ['t0',checkNumber($('[data-k=t0]',el).value,q.t0,{tol:1e-6})],
+    ['t1',checkNumber($('[data-k=t1]',el).value,q.t1,{tol:1e-6})],
+    ['L',checkNumber($('[data-k=L]',el).value,q.L,{rel:1e-6})]]);},
+  hint(q,el){let h=$('.hintbox',el);if(!h){h=el.appendChild(document.createElement('div'));h.className='hintbox expr';}
+    h.innerHTML=`${M(q.solveT)}. Check that the same ${M('t')} also gives the other coordinate. Then ${M(`x'^2+y'^2=${q.sqT}`)}.`;},
+  solution(q){
+    return `${M(q.solveT)}: the first point has ${M(`t=${q.t0T}`)} and the second has ${M(`t=${q.t1T}`)}, and both coordinates check. `+
+      `Then ${M(`x'^2+y'^2=${q.sqT}`)}, so the speed is ${M(q.spT)}. `+
+      (q.split?`The interval crosses ${M('t=0')}, where ${M('|t|')} changes formula, so split there; by symmetry the two pieces are equal:`+
+        D(`L=2\\int_0^{1}${q.spT.replace('|t|','t')}\\,dt=2\\Big[\\,${q.antiT}\\,\\Big]_0^{1}=${q.LT}\\approx ${fmtDec(q.L,4)}`)
+       :(q.t0<0&&!q.circle?`On this interval ${M('t\\le 0')}, so ${M('|t|=-t')}; by symmetry it equals the length from ${M('0')} to ${M(S(-q.t0))}:`+
+        D(`L=\\int_{${q.t0T}}^{0}${q.spT}\\,dt=\\int_0^{${-q.t0}}${q.spT.replace('|t|','t')}\\,dt=\\Big[\\,${q.antiT}\\,\\Big]_0^{${-q.t0}}=${q.LT}\\approx ${fmtDec(q.L,4)}`)
+       :D(`L=\\int_{${q.t0T}}^{${q.t1T}}${q.spT.replace('|t|','t')}\\,dt=\\Big[\\,${q.antiT}\\,\\Big]_{${q.t0T}}^{${q.t1T}}=${q.LT}\\approx ${fmtDec(q.L,4)}`)));}
+};
+
+/* distance traveled versus the arclength of the traced curve (final review section 12) */
+const DISTPOOL=[
+  ()=>{const Rr=rint(1,4),w=pick([1,2,3]),tw=pick([3,4,6]);   /* tw = twice the number of turns */
+    const [n,d]=fr(tw,w),nT=n===1?'':n;
+    const TT=d===1?`${nT}\\pi`:`\\tfrac{${nT}\\pi}{${d}}`;
+    return {xT:coefT(Rr,w===1?'\\cos t':`\\cos ${w}t`),yT:coefT(Rr,w===1?'\\sin t':`\\sin ${w}t`),TT,T:n*PI/d,
+      D:PI*Rr*tw,dStr:`pi*${Rr*tw}`,dT:`${Rr*tw}\\pi`,L:2*PI*Rr,lStr:`2*pi*${Rr}`,lT:`${2*Rr}\\pi`,
+      spT:S(Rr*w),spWork:`x'^2+y'^2=${Rr*Rr*w*w}\\sin^2 ${w===1?'':w}t+${Rr*Rr*w*w}\\cos^2 ${w===1?'':w}t=${Rr*Rr*w*w}`,
+      xf:u=>Rr*Math.cos(w*u),yf:u=>Rr*Math.sin(w*u),
+      dWork:`D=\\int_0^{${TT}}${Rr*w}\\,dt=${Rr*w}\\cdot ${TT}=${Rr*tw}\\pi`,
+      path:`the circle of radius ${Rr} about the origin, and the particle goes around it ${tw===3?'one and a half':tw/2} times (one turn takes ${M(w===1?'2\\pi':w===2?'\\pi':`\\tfrac{2\\pi}{${w}}`)})`,
+      lWork:`one revolution has length ${M(`2\\pi\\cdot ${Rr}=${2*Rr}\\pi`)}`};},
+  ()=>{const [p,q]=pick([[3,4],[4,3],[6,8],[8,6],[5,12]]),h=Math.round(Math.hypot(p,q)),k=pick([2,3,4]);
+    const TT=k===2?'\\pi':k===4?'2\\pi':'\\tfrac{3\\pi}{2}';
+    return {xT:`${p}\\cos^2 t`,yT:`${q}\\sin^2 t`,TT,T:k*PI/2,
+      D:k*h,dStr:S(k*h),dT:S(k*h),L:h,lStr:S(h),lT:S(h),
+      spT:`${h}\\left|\\sin 2t\\right|`,spWork:`x'=-${p}\\sin 2t,\\ y'=${q}\\sin 2t,\\ x'^2+y'^2=${h*h}\\sin^2 2t`,
+      xf:u=>p*Math.cos(u)**2,yf:u=>q*Math.sin(u)**2,
+      dWork:`D=\\int_0^{${TT}}${h}\\left|\\sin 2t\\right|dt=${h}\\cdot${k}=${k*h}`,
+      path:`the segment from ${M(`(${p},0)`)} to ${M(`(0,${q})`)}, since ${M(`\\tfrac{x}{${p}}+\\tfrac{y}{${q}}=\\cos^2t+\\sin^2t=1`)} with ${M(`0\\le x\\le ${p}`)}. The particle runs along it ${k} times, back and forth`,
+      lWork:`the segment has length ${M(`\\sqrt{${p}^2+${q}^2}=${h}`)}`,absNote:true};}
+];
+Q.distanceVsLength={name:'distance traveled versus arclength',
+  gen(){const c=pick(DISTPOOL)();
+    vfy(vnear(simpson(spd(c.xf,c.yf),0,c.T,4000),c.D,1e-3),'distance by Simpson');
+    vfy(vnear(Expr.evalNumber(c.dStr),c.D,1e-9)&&vnear(Expr.evalNumber(c.lStr),c.L,1e-9),'answer strings');
+    return c;},
+  render(q,el){
+    el.innerHTML=`<p class="prompt">A particle moves along ${M(`x=${q.xT}`)}, ${M(`y=${q.yT}`)} for ${M(`0\\le t\\le ${q.TT}`)}. Find the total distance it travels, and the arc length of the curve it traces, with each point of the curve counted once.</p>`;
+    numIn(el,'D','distance traveled =',{wide:true});
+    numIn(el,'L','arc length of the curve =',{wide:true});},
+  check(q,el){return Gall(el,[
+    ['D',checkNumber($('[data-k=D]',el).value,q.D,{rel:1e-6})],
+    ['L',checkNumber($('[data-k=L]',el).value,q.L,{rel:1e-6})]]);},
+  hint(q,el){let h=$('.hintbox',el);if(!h){h=el.appendChild(document.createElement('div'));h.className='hintbox expr';}
+    h.innerHTML=`The speed is ${M(q.spT)}. Distance integrates it over the whole time interval. For the curve's length, find what curve this is and how many times it is covered.`;},
+  solution(q){
+    return `${M(q.spWork)}, so the speed is ${M(q.spT)}. Distance traveled integrates the speed over the whole interval, ${M(`T=${q.TT}`)}${q.absNote?`, and ${M(R`|\sin 2t|`)} contributes ${M('1')} on each stretch of length ${M(R`\tfrac{\pi}{2}`)}`:''}:`+
+      D(q.dWork)+`The curve itself is ${q.path}. Repeated travel counts in the distance but not in the arc length: ${q.lWork}, so the arc length is ${M(q.lT)} while the particle covers ${M(q.dT)}.`;}
+};
+
 /* ============================================================ chapter 1 widgets */
 (function(){
   const P=[
@@ -1072,14 +1315,14 @@ Q.surfaceArea={name:'surface area of revolution',
   newW();
 
   new Drill({mount:'#drill-areas',section:'areas',goal:6,
-    ...mixDrill([Q.areaUnder,Q.areaBesideY,Q.ellipseArea,Q.arcLength,Q.arcLength,Q.surfaceArea])});
+    ...mixDrill([Q.areaUnder,Q.areaBesideY,Q.areaVertLines,Q.areaVertLines,Q.ellipseArea,Q.loopArea,Q.loopArea,Q.arcLength,Q.arcBetweenPoints,Q.arcBetweenPoints,Q.distanceVsLength,Q.surfaceArea])});
 })();
 
 /* ============================================================ quiz */
 makeQuiz('#quizBox',{n:12,pass:10,section:'quiz',types:[
   Q.eliminate,Q.pointAt,Q.circleAsDescribed,Q.segment,Q.collision,
   Q.slope,Q.tangentLine,Q.secondDerivative,Q.horizVert,
-  Q.areaUnder,Q.areaBesideY,Q.ellipseArea,Q.arcLength,Q.surfaceArea]});
+  Q.areaUnder,Q.areaBesideY,Q.areaVertLines,Q.ellipseArea,Q.loopArea,Q.arcLength,Q.arcBetweenPoints,Q.distanceVsLength,Q.surfaceArea]});
 
 /* ============================================================ memory card + test hook */
 $('#memcard').replaceWith(memoryCard('c2-param',[
@@ -1088,8 +1331,8 @@ $('#memcard').replaceWith(memoryCard('c2-param',[
   R`\(\dfrac{dy}{dx}=\dfrac{dy/dt}{dx/dt}\) when \(dx/dt\neq0\).`,
   R`\(\dfrac{d^2y}{dx^2}=\dfrac{\frac{d}{dt}\left(dy/dx\right)}{dx/dt}\), never \(\dfrac{d^2y/dt^2}{d^2x/dt^2}\).`,
   R`Horizontal tangent: \(dy/dt=0,\ dx/dt\neq0\). Vertical tangent: \(dx/dt=0,\ dy/dt\neq0\).`,
-  R`Area: \(A=\displaystyle\int y\,dx=\int_\alpha^\beta g(t)f'(t)\,dt\), and \(\int x\,dy\) beside the \(y\)-axis.`,
-  R`Arc length: \(L=\displaystyle\int_\alpha^\beta\sqrt{(dx/dt)^2+(dy/dt)^2}\,dt\), curve traversed once.`,
+  R`Area: \(A=\pm\displaystyle\int_\alpha^\beta g(t)f'(t)\,dt\), \(+\) if \(x=f(t)\) increases, \(-\) if it decreases. Simple closed curve: \(+\int y\,x'\,dt\) clockwise, \(-\int y\,x'\,dt\) counterclockwise.`,
+  R`Arc length: \(L=\displaystyle\int_\alpha^\beta\sqrt{(dx/dt)^2+(dy/dt)^2}\,dt\), curve traversed once. Distance traveled is the same integral over the whole time interval, repeats included.`,
   R`Surface of revolution: \(S=\displaystyle\int 2\pi y\,ds\) about the \(x\)-axis, \(\int 2\pi x\,ds\) about the \(y\)-axis.`,
   R`Cycloid: \(x=r(\theta-\sin\theta),\ y=r(1-\cos\theta)\); one arch has length \(8r\) and encloses \(3\pi r^2\).`,
   R`Ellipse \(x=a\cos t,\ y=b\sin t\) encloses \(\pi ab\); astroid \(x=a\cos^3t,\ y=a\sin^3t\) encloses \(\tfrac38\pi a^2\).`
@@ -1109,7 +1352,11 @@ window.__solvers={
   'area between the curve and the y-axis':q=>({ts:q.tsStr,a:q.aStr}),
   'area enclosed by a closed curve':q=>({a:q.aStr}),
   'arc length':q=>({sp:q.spStr,L:q.LStr}),
-  'surface area of revolution':q=>({s:q.SStr})
+  'surface area of revolution':q=>({s:q.SStr}),
+  'area under the curve between two vertical lines':q=>({ta:q.taS,tb:q.tbS,a:q.aStr}),
+  'area of a closed curve, with the orientation sign':q=>Object.assign(q.kind==='loop'?{ts:`${q.t1}, ${q.t2}`}:{},{J:q.jStr,a:q.aStr,_btn:q.orient==='cw'?0:1}),
+  'arc length between two given points':q=>({t0:q.t0S,t1:q.t1S,L:q.LStr}),
+  'distance traveled versus arclength':q=>({D:q.dStr,L:q.lStr})
 };
 
 initModule({key:'c2-param',title:'Parametric Curves',sub:'Module 6 · Stewart 10.1 to 10.2'});
