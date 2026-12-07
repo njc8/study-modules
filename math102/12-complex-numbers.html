@@ -36,6 +36,7 @@
   <div class="formula">\(|z|=\sqrt{a^2+b^2}\qquad\qquad z\bar z=(a+bi)(a-bi)=a^2+b^2=|z|^2\)<span class="cap">Multiplying by the conjugate kills the \(i\): the cross terms \(+abi\) and \(-abi\) cancel and \(-b^2i^2=+b^2\). So \(z\bar z\) is always a nonnegative real number.</span></div>
   <p>That identity is the whole trick for division. To divide, multiply the top and the bottom by the conjugate of the bottom, which turns the denominator into a real number:</p>
   <div class="formula">\(\dfrac{z}{w}=\dfrac{z}{w}\cdot\dfrac{\bar w}{\bar w}=\dfrac{z\bar w}{|w|^2}\qquad\text{so}\qquad \dfrac{1}{z}=\dfrac{\bar z}{|z|^2}\)<span class="cap">The same move as rationalizing \(\frac{1}{2+\sqrt3}\) in algebra. You are clearing the \(i\) out of the denominator.</span></div>
+  <p>Conjugation respects the arithmetic: \(\overline{z+w}=\bar z+\bar w\) and \(\overline{zw}=\bar z\,\bar w\), so you may conjugate before or after you add. Your Nov 30 worksheet checks this with \(z_1=2+2i\) and \(z_2=\frac{2-6i}{3}=\frac23-2i\): the sum \(z_1+z_2=\frac83\) is real, so \(\overline{z_1+z_2}=\frac83\) as well.</p>
 
   <div class="card">
     <h4>Explore: drag z and watch its relatives</h4>
@@ -341,20 +342,27 @@ const Q={};
 /* ============================================================ chapter 1 question types */
 Q.addMult={name:'add, subtract, multiply',
   gen(){
-    let a,b,c,d,op,z,ok=false;
+    let a,b,c,d,m,op,z,ok=false;
     while(!ok){
-      a=rnz(-5,5);b=rnz(-5,5);c=rnz(-5,5);d=rnz(-5,5);op=pick(['+','-','*','*','sq']);
-      const z1=CX(a,b),z2=CX(c,d);
-      z=op==='+'?Cx.add(z1,z2):op==='-'?Cx.sub(z1,z2):op==='*'?Cx.mul(z1,z2):Cx.mul(z1,z1);
+      a=rnz(-5,5);b=rnz(-5,5);c=rnz(-5,5);d=rnz(-5,5);op=pick(['+','-','*','*','sq','cs']);
+      /* 'cs' is the Nov 30 worksheet: the conjugate of z1 + (c+di)/m, with a genuine fraction in z2 */
+      m=op==='cs'?pick([2,3]):1;
+      if(op==='cs'&&c%m===0&&d%m===0)continue;
+      const z1=CX(a,b),z2=CX(c/m,d/m);
+      z=op==='+'?Cx.add(z1,z2):op==='-'?Cx.sub(z1,z2):op==='*'?Cx.mul(z1,z2):op==='sq'?Cx.mul(z1,z1):(s=>CX(s.re,-s.im))(Cx.add(z1,z2));
       /* verify the stored answer against the component formulas */
-      const re=op==='+'?a+c:op==='-'?a-c:op==='*'?a*c-b*d:a*a-b*b;
-      const im=op==='+'?b+d:op==='-'?b-d:op==='*'?a*d+b*c:2*a*b;
+      const re=op==='+'?a+c:op==='-'?a-c:op==='*'?a*c-b*d:op==='sq'?a*a-b*b:a+c/m;
+      const im=op==='+'?b+d:op==='-'?b-d:op==='*'?a*d+b*c:op==='sq'?2*a*b:-(b+d/m);
       ok=cxOk(z,re,im)&&(Math.abs(z.re)+Math.abs(z.im)>0);
     }
-    return {a,b,c,d,op,re:z.re,im:z.im};
+    return {a,b,c,d,m,op,re:z.re,im:z.im};
   },
   render(q,el){
     const z1=exactCxTex(q.a,q.b),z2=exactCxTex(q.c,q.d);
+    if(q.op==='cs'){
+      el.innerHTML=`<p class="prompt">Let ${M('z_1='+z1)} and ${M(R`z_2=\dfrac{${z2}}{${q.m}}`)}. Write ${M(R`\overline{z_1+z_2}`)} in the form ${M('a+bi')}. Fractions like <code>8/3</code> are fine.</p>`;
+      numIn(el,'z','=',{wide:true,placeholder:'a + bi'});return;
+    }
     const body=q.op==='sq'?R`\left(${z1}\right)^2`:R`\left(${z1}\right) ${q.op==='*'?R`\left(${z2}\right)`:q.op+' \\left('+z2+R`\right)`}`;
     q.body=body;
     el.innerHTML=`<p class="prompt">Write ${M(body)} in the form ${M('a+bi')}.</p>`;
@@ -362,6 +370,10 @@ Q.addMult={name:'add, subtract, multiply',
   },
   check(q,el){return G(el,'z',checkComplex($('[data-k=z]',el).value,[q.re,q.im]));},
   solution(q){
+    if(q.op==='cs'){
+      const sum=exactCxTex(q.a+q.c/q.m,q.b+q.d/q.m);
+      return `Split ${M(R`z_2=${exactCxTex(q.c/q.m,q.d/q.m)}`)} and add parts: ${M(R`z_1+z_2=${sum}`)}. The conjugate flips the sign of the imaginary part, so ${M(R`\overline{z_1+z_2}=${exactCxTex(q.re,q.im)}`)}. Conjugating each first gives the same thing, since ${M(R`\overline{z_1+z_2}=\bar z_1+\bar z_2`)}.`;
+    }
     if(q.op==='+'||q.op==='-'){
       return `Combine the real parts and the imaginary parts separately: ${M(R`(${q.a} ${q.op} ${q.c}) + (${q.b} ${q.op} ${q.d})i = ${exactCxTex(q.re,q.im)}`)}.`;
     }
