@@ -169,6 +169,7 @@
   <p>Almost every Maclaurin series you are asked for is one of these seven with a substitution and a multiplication:</p>
   <div class="formula">\(\displaystyle e^{-x^2}=\sum_{n=0}^{\infty}\frac{(-x^2)^n}{n!}=\sum_{n=0}^{\infty}\frac{(-1)^nx^{2n}}{n!}\qquad x\cos x=\sum_{n=0}^{\infty}\frac{(-1)^nx^{2n+1}}{(2n)!}\qquad \sin(x^2)=\sum_{n=0}^{\infty}\frac{(-1)^nx^{4n+2}}{(2n+1)!}\)<span class="cap">Substitute into the table entry, then push the outside factor into the exponent. Never differentiate \(e^{-x^2}\) nine times to get its ninth coefficient.</span></div>
   <p><b>Where a built series converges.</b> When you substitute \(u=g(x)\) into a table series, take the table's interval for \(u\), rewrite it as a condition on \(x\), and check any endpoints that result. For example \(\ln(1-x)=-\sum_{n\ge1}\frac{x^n}{n}\) comes from \(u=-x\) with \(-1\lt u\le 1\), so it holds for \(-1\le x\lt 1\). And \(\ln(1+x^2)\) needs \(-1\lt x^2\le 1\), which is \(-1\le x\le 1\): both ends are in, because \(x=\pm1\) both give \(u=1\). Multiplying by a power of \(x\) never changes the interval.</p>
+  <p><b>Reading a series backwards.</b> To sum a numerical series, or to name the function a power series represents, match the summand to a table entry at an allowed input, then adjust for the starting index, any missing first terms, and constant factors (review sheet, section 21). From the Week 13 quiz: \(2+\frac{4}{2!}+\frac{8}{3!}+\frac{16}{4!}+\cdots=\sum_{n\ge1}\frac{2^n}{n!}=e^2-1\), because it is the exponential series \(\sum_{n\ge0}\frac{2^n}{n!}=e^2\) with its \(n=0\) term, 1, missing. From the Nov 11 worksheet: \(\sum_{n\ge0}\frac{(-1)^nx^{4n+1}}{2^{2n}(2n)!}=x\sum_{n\ge0}\frac{(-1)^n(x^2/2)^{2n}}{(2n)!}=x\cos\frac{x^2}{2}\), since \(\frac{x^{4n}}{2^{2n}}=\left(\frac{x^2}{2}\right)^{2n}\).</p>
 
   <h3>Multiplying two series</h3>
   <p>Two power series with the same center multiply like polynomials: collect the products by total power.</p>
@@ -821,15 +822,65 @@ const SFT=[
   ()=>({tex:texSum('\\frac{(-1)^{n+1}}{n\\,2^n}','n=1'),term:n=>(n%2?1:-1)/(n*Math.pow(2,n)),start:1,val:Math.log(1.5),ans:'\\ln\\tfrac32',
     why:'the \\(\\ln(1+x)\\) series at \\(x=\\tfrac12\\)'}),
 ];
+/* sums with a missing first term, a shifted start, or a constant factor (Week 13 quiz, WebAssign Taylor Series and Applications I) */
+SFT.push(
+  ()=>{const a=pick([2,3,5]);return {tex:`${a}+\\frac{${a*a}}{2!}+\\frac{${a**3}}{3!}+\\frac{${a**4}}{4!}+\\cdots`,term:n=>Math.pow(a,n)/fact(n),start:1,
+    val:Math.exp(a)-1,ans:`e^{${a}}-1`,why:`\\(\\sum_{n\\ge1}\\frac{${a}^n}{n!}\\): the exponential series at \\(x=${a}\\), which sums to \\(e^{${a}}\\), with its \\(n=0\\) term (which is 1) missing`};},
+  ()=>{const a=pick([2,3]);return {tex:texSum(`\\frac{${a}^n}{n!}`,'n=2'),term:n=>Math.pow(a,n)/fact(n),start:2,
+    val:Math.exp(a)-1-a,ans:`e^{${a}}-1-${a}=e^{${a}}-${a+1}`,why:`the exponential series at \\(x=${a}\\) with its first two terms, \\(1\\) and \\(${a}\\), missing`};},
+  ()=>{const c=pick([3,5,7]);return {tex:texSum(`\\frac{${c}(-1)^n\\pi^{2n+1}}{2^{2n+1}(2n+1)!}`,'n=0'),term:n=>c*(n%2?-1:1)*Math.pow(Math.PI/2,2*n+1)/fact(2*n+1),start:0,
+    val:c,ans:`${c}\\sin\\tfrac{\\pi}{2}=${c}`,why:`\\(${c}\\) times the sine series at \\(x=\\frac{\\pi}{2}\\), since \\(\\frac{\\pi^{2n+1}}{2^{2n+1}}=\\left(\\frac{\\pi}{2}\\right)^{2n+1}\\)`};},
+  ()=>{const [a,b]=pick([[7,8],[2,3],[3,4]]);return {tex:texSum(`\\frac{${a}^n}{${b}^n\\,n!}`,'n=0'),term:n=>Math.pow(a/b,n)/fact(n),start:0,
+    val:Math.exp(a/b),ans:`e^{${a}/${b}}`,why:`the exponential series at \\(x=\\frac{${a}}{${b}}\\)`};},
+  ()=>({tex:texSum('\\frac{(-1)^n\\pi^{2n}}{3^{2n}(2n)!}','n=1'),term:n=>(n%2?-1:1)*Math.pow(Math.PI/3,2*n)/fact(2*n),start:1,
+    val:-0.5,ans:'\\cos\\tfrac{\\pi}{3}-1=-\\tfrac12',why:'the cosine series at \\(x=\\frac{\\pi}{3}\\) with its \\(n=0\\) term (which is 1) missing'}),
+  ()=>{const a=pick([2,3]);return {tex:`1-\\ln ${a}+\\frac{(\\ln ${a})^2}{2!}-\\frac{(\\ln ${a})^3}{3!}+\\cdots`,term:n=>Math.pow(-Math.log(a),n)/fact(n),start:0,
+    val:1/a,ans:`e^{-\\ln ${a}}=\\tfrac{1}{${a}}`,why:`the exponential series at \\(x=-\\ln ${a}\\)`};},
+  ()=>({tex:texSum('\\frac{(-1)^{n+1}2^n}{n\\,3^n}','n=1'),term:n=>(n%2?1:-1)*Math.pow(2/3,n)/n,start:1,
+    val:Math.log(5/3),ans:'\\ln\\tfrac53',why:'the \\(\\ln(1+x)\\) series at \\(x=\\frac23\\)'}),
+);
 Q.sumFromTable={name:'recognize a series as a value',
   gen(){let q;for(let i=0;i<30;i++){q=SFT[rint(0,SFT.length-1)]();if(verifySum(q.term,q.start,q.val,{N:4000,tol:1e-6}))break;q=null;}return q;},
-  render(q,el){el.innerHTML=`<p class="prompt">Each of these is a series from the table with a specific number substituted for ${M('x')}. Find the exact sum.</p>${D(q.tex)}
+  render(q,el){el.innerHTML=`<p class="prompt">This is a series from the table with a specific number substituted for ${M('x')}, possibly with its first terms missing or a constant factor. Find the exact sum.</p>${D(q.tex)}
     <p class="small muted">Exact value: <code>sqrt(3)/2</code>, <code>e^3</code>, <code>ln(3/2)</code> and the like.</p>`;
     numIn(el,'v','Sum =');},
   check(q,el){return G(el,'v',checkNumber($('[data-k=v]',el).value,q.val));},
   solution(q){return `This is ${q.why}, so the sum is ${M(q.ans)} ${M('\\approx '+fmtDec(q.val,5))}.`;}
 };
 
+/* ---------- chapter 3: name the function a power series represents (Nov 11 worksheet) ---------- */
+const NF_POOL=[
+  ()=>{const k=pick([2,3]);return {tex:texSum(`\\frac{(-1)^nx^{4n+1}}{${k}^{2n}(2n)!}`,'n=0'),start:0,t:`(-1)^n x^(4n+1)/(${k}^(2n)(2n)!)`,
+    f:x=>x*Math.cos(x*x/k),fs:`x*cos(x^2/${k})`,ftex:`x\\cos\\frac{x^2}{${k}}`,
+    how:`\\(\\frac{x^{4n}}{${k}^{2n}}=\\left(\\frac{x^2}{${k}}\\right)^{2n}\\), so this is \\(x\\) times the cosine series at \\(u=\\frac{x^2}{${k}}\\)`};},
+  ()=>{const m=pick([1,2]);return {tex:texSum(`\\frac{x^{n+${m}}}{n!}`,'n=0'),start:0,t:`x^(n+${m})/n!`,
+    f:x=>Math.pow(x,m)*Math.exp(x),fs:`x^${m}*e^x`,ftex:`x^{${m}}e^x`,how:`pull out \\(x^{${m}}\\): what remains is the exponential series`};},
+  ()=>{const k=pick([1,2,3]);return {tex:texSum(k===1?'\\frac{(-1)^nx^{2n}}{n!}':`\\frac{(-1)^nx^{2n}}{${k}^n\\,n!}`,'n=0'),start:0,t:`(-1)^n x^(2n)/(${k}^n n!)`,
+    f:x=>Math.exp(-x*x/k),fs:`e^(-x^2/${k})`,ftex:k===1?'e^{-x^2}':`e^{-x^2/${k}}`,
+    how:`it is \\(\\sum\\frac{u^n}{n!}\\) with \\(u=-\\frac{x^2}{${k}}\\)`.replace('\\frac{x^2}{1}','x^2')};},
+  ()=>{const k=pick([2,3]);return {tex:texSum(`\\frac{(-1)^nx^{2n+1}}{${k}^{2n+1}(2n+1)!}`,'n=0'),start:0,t:`(-1)^n x^(2n+1)/(${k}^(2n+1)(2n+1)!)`,
+    f:x=>Math.sin(x/k),fs:`sin(x/${k})`,ftex:`\\sin\\frac{x}{${k}}`,how:`\\(\\frac{x^{2n+1}}{${k}^{2n+1}}=\\left(\\frac{x}{${k}}\\right)^{2n+1}\\): the sine series at \\(u=\\frac{x}{${k}}\\)`};},
+  ()=>({tex:texSum('\\frac{x^{2n}}{n}','n=1'),start:1,t:'x^(2n)/n',f:x=>-Math.log(1-x*x),fs:'-ln(1-x^2)',ftex:'-\\ln(1-x^2)',
+    how:'\\(-\\ln(1-u)=\\sum_{n\\ge1}\\frac{u^n}{n}\\), here with \\(u=x^2\\)'}),
+  ()=>({tex:texSum('\\frac{(-1)^nx^{2n+3}}{2n+1}','n=0'),start:0,t:'(-1)^n x^(2n+3)/(2n+1)',f:x=>x*x*Math.atan(x),fs:'x^2*arctan(x)',ftex:'x^2\\arctan x',
+    how:'pull out \\(x^2\\): what remains, \\(\\sum\\frac{(-1)^nx^{2n+1}}{2n+1}\\), is the arctangent series'}),
+  ()=>{const k=pick([2,3]);return {tex:texSum(`(-1)^n${k}^nx^n`,'n=0'),start:0,t:`(-1)^n ${k}^n x^n`,f:x=>1/(1+k*x),fs:`1/(1+${k}x)`,ftex:`\\frac{1}{1+${k}x}`,
+    how:`it is geometric with ratio \\(-${k}x\\), so it sums to \\(\\frac{1}{1-(-${k}x)}\\) (for \\(|x|\\lt\\frac{1}{${k}}\\))`};},
+  ()=>({tex:texSum('\\frac{x^n}{n!}','n=1'),start:1,t:'x^n/n!',f:x=>Math.exp(x)-1,fs:'e^x-1',ftex:'e^x-1',
+    how:'it is the exponential series with its \\(n=0\\) term, 1, missing'}),
+  ()=>({tex:texSum('(n+1)x^n','n=0'),start:0,t:'(n+1)x^n',f:x=>1/((1-x)*(1-x)),fs:'1/(1-x)^2',ftex:'\\frac{1}{(1-x)^2}',
+    how:'it is the derivative of \\(\\sum x^{n+1}=\\frac{x}{1-x}\\), or equally of \\(\\frac{1}{1-x}=\\sum x^n\\) re-indexed'}),
+];
+Q.nameFunction={name:'name the function a series represents',
+  gen(){let q;for(let i=0;i<30;i++){q=pick(NF_POOL)();if(verifyTerm(q.t,q.f,{start:q.start,xs:[0.3,-0.25]}))break;q=null;}return q;},
+  render(q,el){el.innerHTML=`<p class="prompt">Find the function ${M('f(x)')} that this power series represents, as a closed form.</p>${D('f(x)='+q.tex)}
+    <p class="small muted">Something like <code>x cos(x^2/2)</code> or <code>1/(1+3x)</code>.</p>`;
+    numIn(el,'f',M('f(x)='),{wide:true,placeholder:'a function of x'});},
+  check(q,el){return G(el,'f',checkExpr($('[data-k=f]',el).value,q.fs,['x'],{domain:{x:[-0.3,0.3]}}));},
+  hint(q,el){let h=$('.hintbox',el);if(!h){h=document.createElement('div');h.className='hintbox note';el.appendChild(h);}
+    h.innerHTML='Look for a factor you can pull out, and for a power you can write as (something)<sup>n</sup> or (something)<sup>2n+1</sup>. Then match the table.';},
+  solution(q){const how=q.how.charAt(0).toUpperCase()+q.how.slice(1);return `${how}. So ${M('f(x)='+q.ftex)}.`;}
+};
 /* ---------- chapter 3: intervals of series built from the table (the formula sheet gives radii only) ---------- */
 const ALL_R={lo:-Infinity,hi:Infinity,loIn:false,hiIn:false};
 const BI_POOL=[
@@ -1492,7 +1543,7 @@ Q.taylorIneqCenter={name:"Taylor's inequality away from 0",
   $('#tayPlay').onclick=()=>{anim.toggle();$('#tayPlay').textContent=anim.running?'❚❚ Pause':'▶ Play';};
   redrawOnShow('taylor',draw);draw();
   new Drill({mount:'#drill-taylor',section:'taylor',goal:8,
-    ...mixDrill([Q.maclaurinFromTable,Q.maclaurinFromTable,Q.taylorDef,Q.taylorDef,Q.taylorPoly,Q.taylorPoly,Q.builtInterval,Q.builtInterval,Q.productPoly,Q.productPoly,Q.derivFromCoef,Q.derivFromCoef,Q.binomial,Q.sumFromTable])});
+    ...mixDrill([Q.maclaurinFromTable,Q.maclaurinFromTable,Q.taylorDef,Q.taylorDef,Q.taylorPoly,Q.taylorPoly,Q.builtInterval,Q.builtInterval,Q.productPoly,Q.productPoly,Q.derivFromCoef,Q.derivFromCoef,Q.nameFunction,Q.binomial,Q.sumFromTable,Q.sumFromTable])});
 })();
 
 /* ============================================================ chapter 4: the remainder and its bound */
@@ -1532,7 +1583,7 @@ Q.taylorIneqCenter={name:"Taylor's inequality away from 0",
 makeQuiz('#quizBox',{n:14,pass:11,section:'quiz',types:[
   Q.radius,Q.interval,Q.endpointTest,Q.geometricRewrite,Q.differentiateIntegrate,Q.coefficient,Q.seriesIntegral,Q.sumSeries,
   Q.maclaurinFromTable,Q.taylorDef,Q.taylorPoly,Q.binomial,Q.sumFromTable,Q.taylorBound,Q.termsForAccuracy,Q.seriesLimit,
-  Q.integralBySeries,Q.derivativeFromSeries,Q.lagrangeSign,Q.taylorIneqCenter,Q.deltaInterval,Q.builtInterval,Q.opInterval,Q.productPoly,Q.derivFromCoef,Q.antiderivSeries]});
+  Q.integralBySeries,Q.derivativeFromSeries,Q.lagrangeSign,Q.taylorIneqCenter,Q.deltaInterval,Q.builtInterval,Q.opInterval,Q.productPoly,Q.derivFromCoef,Q.antiderivSeries,Q.nameFunction]});
 
 /* ============================================================ memory card */
 $('#memcard').replaceWith(memoryCard('c2-taylor',[
@@ -1574,6 +1625,7 @@ window.__solvers=(()=>{const S=v=>String(v);return {
   'Maclaurin polynomial of a product':q=>q.withInt?{p:q.str,I:String(q.I)}:{p:q.str},
   'derivative at the center from the coefficients':q=>({d:String(q.d)}),
   'antiderivative as a power series':q=>({t:q.t}),
+  'name the function a series represents':q=>({f:q.fs}),
 };})();
 
 initModule({key:'c2-taylor',title:'Power Series and Taylor Series',sub:'Module 11 · Stewart 11.8 to 11.11'});
