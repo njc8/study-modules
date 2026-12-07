@@ -77,6 +77,11 @@
   <p>The list is ordered by how much differentiating helps and how easy the leftovers are to integrate. Logs and inverse trig turn into algebraic fractions, which is a huge win, and neither is pleasant to integrate anyway, so they go first. Exponentials integrate to themselves, so they make ideal \(dv\) and come last.</p>
   <div class="note"><b>The sanity check.</b> After you write \(uv-\int v\,du\), look at the new integral. Is it simpler than the one you started with? If it is worse, back up and swap the choice. One glance saves a page of algebra.</div>
 
+  <h3>When the leftover integral is a fraction</h3>
+  <p>With an inverse trig \(u\), the new integral is usually a rational function, and it may need one more tool. Your practice final asks for \(\int x\arctan x\,dx\). Take \(u=\arctan x\), \(dv=x\,dx\), so \(du=\dfrac{dx}{1+x^2}\) and \(v=\dfrac{x^2}{2}\):</p>
+  <div class="formula">\(\displaystyle\int x\arctan x\,dx=\frac{x^2}{2}\arctan x-\frac12\int\frac{x^2}{1+x^2}\,dx\)<span class="cap">The leftover fraction has numerator degree equal to denominator degree, so divide first (module 3): \(\dfrac{x^2}{1+x^2}=1-\dfrac{1}{1+x^2}\). Then \(\int x\arctan x\,dx=\dfrac{x^2}{2}\arctan x-\dfrac{x}{2}+\dfrac12\arctan x+C\).</span></div>
+  <p>The Week 3 quiz used \(\int\arctan\!\left(\tfrac1x\right)dx\), with \(u=\arctan\!\left(\tfrac1x\right)\) and \(dv=dx\). The only new step is the chain rule in \(du\): \(du=\dfrac{1}{1+1/x^2}\cdot\left(-\dfrac{1}{x^2}\right)dx=-\dfrac{dx}{x^2+1}\). So the answer is \(x\arctan\!\left(\tfrac1x\right)+\tfrac12\ln\left(1+x^2\right)+C\).</p>
+
   <div class="card">
     <h4>Explore: what each choice does</h4>
     <p class="small muted">The same integral, split two ways. The left column follows LIATE; the right column swaps \(u\) and \(dv\).</p>
@@ -291,6 +296,18 @@ const ONCE=[
     uT:'\\arctan x',dvT:'dx',duT:'\\dfrac{dx}{1+x^2}',vT:'x',uvT:'x\\arctan x',vduT:'\\dfrac{x}{1+x^2}\\,dx',
     uStr:'arctan(x)',dvStr:'1',duStr:'1/(1+x^2)',vStr:'x',
     ansStr:'x*arctan(x)-ln(1+x^2)/2',ansT:'x\\arctan x-\\tfrac12\\ln\\left(1+x^2\\right)'}),
+  /* practice final Q4: the leftover integral needs a division */
+  ()=>({key:'xarctan',fT:'x\\arctan x',fStr:'x*arctan(x)',dom:[-2,2],
+    uT:'\\arctan x',dvT:'x\\,dx',duT:'\\dfrac{dx}{1+x^2}',vT:'\\dfrac{x^2}{2}',uvT:'\\dfrac{x^2}{2}\\arctan x',vduT:'\\dfrac{x^2}{2\\left(1+x^2\\right)}\\,dx',
+    uStr:'arctan(x)',dvStr:'x',duStr:'1/(1+x^2)',vStr:'x^2/2',
+    stepT:R`The leftover fraction is improper, so divide first: \(\dfrac{x^2}{1+x^2}=1-\dfrac{1}{1+x^2}\), which gives \(\tfrac12\int\dfrac{x^2}{1+x^2}\,dx=\tfrac{x}{2}-\tfrac12\arctan x\).`,
+    ansStr:'x^2*arctan(x)/2-x/2+arctan(x)/2',ansT:'\\dfrac{x^2}{2}\\arctan x-\\dfrac{x}{2}+\\dfrac12\\arctan x'}),
+  /* Week 3 quiz: the chain rule inside du */
+  ()=>({key:'arctaninv',fT:'\\arctan\\left(\\tfrac{1}{x}\\right)',fStr:'arctan(1/x)',dom:[0.3,2.5],
+    uT:'\\arctan\\left(\\tfrac{1}{x}\\right)',dvT:'dx',duT:'-\\dfrac{dx}{1+x^2}',vT:'x',uvT:'x\\arctan\\left(\\tfrac{1}{x}\\right)',vduT:'\\left(-\\dfrac{x}{1+x^2}\\right)dx',
+    uStr:'arctan(1/x)',dvStr:'1',duStr:'-1/(1+x^2)',vStr:'x',
+    stepT:R`The chain rule gives \(du=\dfrac{1}{1+1/x^2}\cdot\left(-\dfrac{1}{x^2}\right)dx=-\dfrac{dx}{x^2+1}\), and \(\int\dfrac{x}{1+x^2}\,dx=\tfrac12\ln\left(1+x^2\right)\) by the substitution \(w=1+x^2\).`,
+    ansStr:'x*arctan(1/x)+ln(1+x^2)/2',ansT:'x\\arctan\\left(\\tfrac{1}{x}\\right)+\\tfrac12\\ln\\left(1+x^2\\right)'}),
   ()=>({key:'arcsin',fT:'\\arcsin x',fStr:'arcsin(x)',dom:[-0.8,0.8],
     uT:'\\arcsin x',dvT:'dx',duT:'\\dfrac{dx}{\\sqrt{1-x^2}}',vT:'x',uvT:'x\\arcsin x',vduT:'\\dfrac{x}{\\sqrt{1-x^2}}\\,dx',
     uStr:'arcsin(x)',dvStr:'1',duStr:'1/sqrt(1-x^2)',vStr:'x',
@@ -334,7 +351,8 @@ Q.partsOnce={name:'one round of parts',
   hint(q,el){hintBox(el).innerHTML=`Take ${M('u='+q.uT)} and ${M('dv='+q.dvT)}, so ${M('du='+q.duT)} and ${M('v='+q.vT)}.`;},
   solution(q){
     return `With ${M('u='+q.uT)} and ${M('dv='+q.dvT)} you get ${M('du='+q.duT)} and ${M('v='+q.vT)}, so`+
-      D(R`${intT(q.fT,null)}=${q.uvT}-\int ${q.vduT}=${q.ansT}+C`)+
+      (q.stepT?D(R`${intT(q.fT,null)}=${q.uvT}-\int ${q.vduT}`)+q.stepT+D(R`${intT(q.fT,null)}=${q.ansT}+C`)
+        :D(R`${intT(q.fT,null)}=${q.uvT}-\int ${q.vduT}=${q.ansT}+C`))+
       `Check it by differentiating: the product rule on ${M(q.uvT)} regenerates the integrand plus exactly the piece you subtracted.`;}
 };
 
@@ -356,6 +374,8 @@ const DEFS=[
    uT:'\\ln x',dvT:'x\\,dx',workT:R`\Big[\tfrac{x^2}{2}\ln x-\tfrac{x^2}{4}\Big]_1^{e}=\tfrac{e^2}{4}+\tfrac14=\tfrac{e^2+1}{4}`},
   {bT:'\\arctan x',fStr:'arctan(x)',lo:0,hi:1,loT:'0',hiT:'1',valStr:'pi/4-ln(2)/2',val:PI/4-Math.LN2/2,
    uT:'\\arctan x',dvT:'dx',workT:R`\Big[x\arctan x-\tfrac12\ln(1+x^2)\Big]_0^{1}=\tfrac{\pi}{4}-\tfrac{\ln 2}{2}`},
+  {bT:'x\\arctan x',fStr:'x*arctan(x)',lo:0,hi:1,loT:'0',hiT:'1',valStr:'pi/4-1/2',val:PI/4-0.5,
+   uT:'\\arctan x',dvT:'x\\,dx',workT:R`\Big[\tfrac{x^2+1}{2}\arctan x-\tfrac{x}{2}\Big]_0^{1}=\tfrac{\pi}{4}-\tfrac12`},
   {bT:'\\arcsin x',fStr:'arcsin(x)',lo:0,hi:0.5,loT:'0',hiT:'\\tfrac12',valStr:'pi/12+sqrt(3)/2-1',val:PI/12+Math.sqrt(3)/2-1,
    uT:'\\arcsin x',dvT:'dx',workT:R`\Big[x\arcsin x+\sqrt{1-x^2}\Big]_0^{1/2}=\left(\tfrac{\pi}{12}+\tfrac{\sqrt3}{2}\right)-1`},
   {bT:'xe^{-x}',fStr:'x*e^(-x)',lo:0,hi:1,loT:'0',hiT:'1',valStr:'1-2/e',val:1-2/Math.E,
