@@ -32,7 +32,7 @@
   <h3>When to reach for it</h3>
   <ul>
     <li>The boundary is made of several pieces (three sides of a triangle, an arc plus a segment) but the region is a single easy double integral.</li>
-    <li>\(Q_x-P_y\) collapses to something simple: a constant, or \(x^2+y^2\), which polar coordinates eat instantly.</li>
+    <li>\(Q_x-P_y\) collapses to something simple: a constant, or \(x^2+y^2\), which polar coordinates eat instantly. The class example: \(\oint_C\langle e^{x^2}-y^3,\;x^3\rangle\cdot d\mathbf r\) around the upper half of the unit disk. The \(e^{x^2}\) has no \(y\) in it, so \(Q_x-P_y=3x^2+3y^2\), and \(\int_0^{\pi}\!\int_0^1 3r^2\cdot r\,dr\,d\theta=\tfrac{3\pi}{4}\). A half-disk is \(0\le\theta\le\pi\); a quarter-disk is \(0\le\theta\le\tfrac{\pi}{2}\).</li>
     <li>You want an <b>area</b> and you only know the boundary curve.</li>
   </ul>
 
@@ -340,27 +340,40 @@ Q.greenRect={name:'Green over a rectangle',
 };
 
 /* ---- (b) Green over a disk ---- */
+const DISK_REG={
+  full:{f:1,th:R`2\pi`,desc:a=>`the circle ${M(`x^2+y^2=${a*a}`)} traversed counterclockwise`,name:'disk'},
+  half:{f:1/2,th:R`\pi`,desc:a=>`the boundary of the upper half-disk ${M(R`x^2+y^2\le ${a*a},\ y\ge 0`)} (the semicircle and the diameter), traversed counterclockwise`,name:'upper half-disk'},
+  quarter:{f:1/4,th:R`\tfrac{\pi}{2}`,desc:a=>`the boundary of the quarter-disk ${M(R`x^2+y^2\le ${a*a},\ x\ge 0,\ y\ge 0`)}, traversed counterclockwise`,name:'quarter-disk'}
+};
+const JUNK_P=[R`e^{x^{2}}`,R`\cos(x^{3})`,R`\sqrt{1+x^{4}}`],JUNK_Q=[R`e^{y^{3}}`,R`\sin(y^{2})`,R`\ln(1+y^{2})`];
 Q.greenDisk={name:'Green over a disk',
-  gen(){
+  gen(){const reg=pick(['full','full','half','quarter']);const R0=DISK_REG[reg];
+    const junk=reg!=='full'&&Math.random()<0.6?{p:pick(JUNK_P),q:pick(JUNK_Q)}:null;
     if(Math.random()<0.5){
       const a=rint(1,3);const k1=rint(-4,4),k2=rint(-4,4),m1=rint(-4,4),m2=rint(-4,4);
       const kk=m1-k1;
       const P=P2.clean([[k1,0,1],[k2,1,0]]),Qp=P2.clean([[m1,1,0],[m2,0,1]]);
-      return {mode:'lin',a,P,Q:Qp,g:P2.clean([[kk,0,0]]),kk,val:kk*Math.PI*a*a};
+      return {mode:'lin',reg,junk,a,P,Q:Qp,g:P2.clean([[kk,0,0]]),kk,val:kk*Math.PI*a*a*R0.f};
     }
     const a=pick([1,2,2]);const c=rnz(-3,3),d=rnz(-3,3),e=rint(-3,3),f=rint(-3,3);
     const P=P2.clean([[-c,0,3],[e,2,0]]),Qp=P2.clean([[d,3,0],[f,0,2]]);
     const g=P2.clean([[3*d,2,0],[3*c,0,2]]);
-    return {mode:'quad',a,c,d,P,Q:Qp,g,kc:3*(c+d)*Math.pow(a,4)/4,val:3*(c+d)*Math.PI*Math.pow(a,4)/4};},
-  render(q,el){el.innerHTML=`<p class="prompt">Use Green's theorem to evaluate ${M(R`\oint_C \left(${P2.tex(q.P)}\right)dx+\left(${P2.tex(q.Q)}\right)dy`)}, where ${M('C')} is the circle ${M(R`x^2+y^2=${q.a*q.a}`)} traversed counterclockwise. Give an exact value such as <code>8pi</code> or <code>9pi/4</code>.</p>`;
+    return {mode:'quad',reg,junk,a,c,d,P,Q:Qp,g,kc:3*(c+d)*Math.pow(a,4)/4*R0.f,val:3*(c+d)*Math.PI*Math.pow(a,4)/4*R0.f};},
+  render(q,el){const Pt=P2.tex(q.P)+(q.junk?' + '+q.junk.p:''),Qt=P2.tex(q.Q)+(q.junk?' + '+q.junk.q:'');
+    el.innerHTML=`<p class="prompt">Use Green's theorem to evaluate ${M(R`\oint_C \left(${Pt}\right)dx+\left(${Qt}\right)dy`)}, where ${M('C')} is ${DISK_REG[q.reg].desc(q.a)}. Give an exact value such as <code>8pi</code> or <code>9pi/4</code>.</p>`;
     numIn(el,'v',M(R`\oint_C \mathbf{F}\cdot d\mathbf{r}=`));},
   check(q,el){return G(el,'v',checkNumber($('[data-k=v]',el).value,q.val));},
   hint(q,el){let h=$('.hintbox',el);if(!h){h=el.appendChild(document.createElement('div'));h.className='hintbox expr';}
     h.innerHTML=M(R`Q_x-P_y=${P2.tex(q.g)}`)+(q.mode==='lin'?' (a constant, so multiply by the area)':' (use polar, or the symmetry facts below)');},
-  solution(q){const head=`${M(R`Q_x=${P2.tex(P2.dx(q.Q))}`)} and ${M(R`P_y=${P2.tex(P2.dy(q.P))}`)}, so ${M(R`Q_x-P_y=${P2.tex(q.g)}`)}. `;
-    if(q.mode==='lin')return head+`The integrand is the constant ${M(texNum(q.kk))}, so the double integral is that constant times the area of the disk: `+D(R`${texNum(q.kk)}\cdot\pi(${q.a})^2=${texPi(q.kk*q.a*q.a)}`);
-    return head+`Over a disk of radius ${M(String(q.a))}, polar coordinates give ${M(R`\iint_D (x^2+y^2)\,dA=\int_0^{2\pi}\!\!\int_0^{${q.a}} r^2\cdot r\,dr\,d\theta=\frac{\pi(${q.a})^4}{2}`)}, and by symmetry ${M(R`\iint_D x^2\,dA=\iint_D y^2\,dA=\frac{\pi(${q.a})^4}{4}=${texPi(Math.pow(q.a,4)/4)}`)}. So `
-      +D(R`\iint_D\left(${P2.tex(q.g)}\right)dA=(${3*q.d})\cdot${texPi(Math.pow(q.a,4)/4)}+(${3*q.c})\cdot${texPi(Math.pow(q.a,4)/4)}=${texPi(q.kc)}`);}
+  solution(q){const R0=DISK_REG[q.reg];
+    const head=`${M(R`Q_x=${P2.tex(P2.dx(q.Q))}`)} and ${M(R`P_y=${P2.tex(P2.dy(q.P))}`)}, so ${M(R`Q_x-P_y=${P2.tex(q.g)}`)}. `
+      +(q.junk?`The ${M(q.junk.p)} term has no ${M('y')} and the ${M(q.junk.q)} term has no ${M('x')}, so neither survives: Green's theorem throws away exactly the parts you could not integrate. `:'')
+      +(q.reg==='full'?'':`The region is the ${R0.name}, so in polar coordinates ${M(R`\theta`)} runs over an interval of length ${M(R0.th)}. `);
+    const area=R0.f===1?R`\pi(${q.a})^2`:R`${texNum(R0.f)}\pi(${q.a})^2`;
+    if(q.mode==='lin')return head+`The integrand is the constant ${M(texNum(q.kk))}, so the double integral is that constant times the area of the ${R0.name}: `+D(R`${texNum(q.kk)}\cdot ${area}=${texPi(q.kk*q.a*q.a*R0.f)}`);
+    const sx=Math.pow(q.a,4)/4*R0.f;
+    return head+`Over the ${R0.name} of radius ${M(String(q.a))}, polar coordinates give ${M(R`\iint_D (x^2+y^2)\,dA=\int_0^{${R0.th}}\!\!\int_0^{${q.a}} r^2\cdot r\,dr\,d\theta=${R0.th}\cdot\frac{(${q.a})^4}{4}`)}, and by symmetry ${M(R`\iint_D x^2\,dA=\iint_D y^2\,dA=${texPi(sx)}`)}, half of that. So `
+      +D(R`\iint_D\left(${P2.tex(q.g)}\right)dA=(${3*q.d})\cdot${texPi(sx)}+(${3*q.c})\cdot${texPi(sx)}=${texPi(q.kc)}`);}
 };
 
 /* ---- (c) Green over a triangle ---- */
