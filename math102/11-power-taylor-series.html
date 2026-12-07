@@ -295,6 +295,16 @@
   <div class="formula">\(\displaystyle\lim_{x\to 0}\frac{\sin x-x}{x^3}=\lim_{x\to 0}\frac{\left(x-\frac{x^3}{6}+\frac{x^5}{120}-\cdots\right)-x}{x^3}=\lim_{x\to 0}\left(-\frac16+\frac{x^2}{120}-\cdots\right)=-\frac16\)<span class="cap">Keep terms up to the power in the denominator; everything above it goes to zero. The lowest surviving power gives you the answer immediately.</span></div>
   <p><b>Integrals with no elementary antiderivative.</b> The motivating question of this course:</p>
   <div class="formula">\(\displaystyle\int_0^1 e^{-x^2}dx=\int_0^1\sum_{n=0}^{\infty}\frac{(-1)^nx^{2n}}{n!}dx=\sum_{n=0}^{\infty}\frac{(-1)^n}{n!(2n+1)}=1-\frac13+\frac{1}{10}-\frac{1}{42}+\frac{1}{216}-\cdots\)<span class="cap">Alternating with decreasing terms, so the alternating estimate applies: stopping after \(1/216\) guarantees an error below the next term, \(1/1320\approx 0.00076\). Carry it to \(n=9\) and the guarantee is under \(10^{-6}\), giving \(0.746824\).</span></div>
+  <div class="card tint">
+    <h4>Worked example: Practice Final (Fall 2025), Question 9</h4>
+    <p>(a) Find the Maclaurin series of \(\int\sin(x^2)\,dx\). (b) What is the first partial sum that approximates \(\int_0^1\sin(x^2)\,dx\) with error at most \(\frac{1}{1000}\)?</p>
+    <ol class="steps">
+      <li>\(\sin(x^2)=\sum_{n=0}^{\infty}\frac{(-1)^nx^{4n+2}}{(2n+1)!}\), so integrating term by term, \(\displaystyle\int\sin(x^2)\,dx=C+\sum_{n=0}^{\infty}\frac{(-1)^nx^{4n+3}}{(4n+3)(2n+1)!}\). An indefinite integral keeps its \(+C\).</li>
+      <li>From 0 to 1: \(\int_0^1\sin(x^2)\,dx=\frac13-\frac{1}{42}+\frac{1}{1320}-\frac{1}{75600}+\cdots\) (the \(n\)th term is \(\frac{1}{(4n+3)(2n+1)!}\)).</li>
+      <li>The terms alternate and decrease to 0, so by the Alternating Series Remainder Theorem the error is at most the first omitted term. Stopping after \(\frac13\) leaves up to \(\frac{1}{42}\): too much. Stopping after \(\frac13-\frac{1}{42}\) leaves at most \(\frac{1}{1320}\le\frac{1}{1000}\). So the answer is \(\frac13-\frac{1}{42}\).</li>
+      <li>The traps among the choices: \(1-\frac16+\frac{1}{120}\) is \(\sin 1\) (nothing integrated), \(\frac12-\frac{1}{24}+\frac{1}{720}\) is \(\int_0^1\sin x\,dx\) (the \(x^2\) never substituted), and \(\frac13-\frac{1}{42}+\frac{1}{1320}\) is accurate enough but not the first such partial sum.</li>
+    </ol>
+  </div>
   <p><b>Physics one-liners.</b> Einstein's kinetic energy \(K=mc^2\big[(1-v^2/c^2)^{-1/2}-1\big]\) has binomial series \(K=\tfrac12mv^2+\tfrac38 mv^4/c^2+\cdots\), so Newton's \(\tfrac12mv^2\) is simply the first term of the relativistic one, and at everyday speeds the rest is invisible.</p>
 
   <div class="note"><b>Which bound do I use?</b> If the series at your \(x\) alternates with terms decreasing to zero, use the alternating estimate: error is less than the first omitted term. If it does not alternate (\(e^x\) at \(x&gt;0\), for instance), use Taylor's inequality with an honest \(M\).</div>
@@ -1201,6 +1211,37 @@ Q.derivativeFromSeries={name:'read off a derivative from the series',
   solution(q){return `${q.why}. The coefficient of ${M('x^{'+q.k+'}')} is ${M('c_{'+q.k+'}='+ratTex(q.ck))}, and ${M('f^{(k)}(0)=k!\\,c_k')}, so ${M('f^{('+q.k+')}(0)='+q.k+'!\\cdot '+ratTex(q.ck)+'='+ratTex(q.d))}.`;}
 };
 
+/* ---------- chapter 4: an antiderivative as a power series (Practice Final Q9a) ---------- */
+const AD_POOL=[
+  {itex:'\\sin(x^2)',g:x=>Math.sin(x*x),t:'(-1)^n x^(4n+3)/((4n+3)(2n+1)!)',tTex:'\\frac{(-1)^nx^{4n+3}}{(4n+3)(2n+1)!}',start:0,
+   how:'\\(\\sin(x^2)=\\sum_{n\\ge0}\\frac{(-1)^nx^{4n+2}}{(2n+1)!}\\)'},
+  {itex:'\\cos(x^2)',g:x=>Math.cos(x*x),t:'(-1)^n x^(4n+1)/((4n+1)(2n)!)',tTex:'\\frac{(-1)^nx^{4n+1}}{(4n+1)(2n)!}',start:0,
+   how:'\\(\\cos(x^2)=\\sum_{n\\ge0}\\frac{(-1)^nx^{4n}}{(2n)!}\\)'},
+  {itex:'e^{-x^2}',g:x=>Math.exp(-x*x),t:'(-1)^n x^(2n+1)/((2n+1)n!)',tTex:'\\frac{(-1)^nx^{2n+1}}{(2n+1)\\,n!}',start:0,
+   how:'\\(e^{-x^2}=\\sum_{n\\ge0}\\frac{(-1)^nx^{2n}}{n!}\\)'},
+  {itex:'e^{x^3}',g:x=>Math.exp(x*x*x),t:'x^(3n+1)/((3n+1)n!)',tTex:'\\frac{x^{3n+1}}{(3n+1)\\,n!}',start:0,
+   how:'\\(e^{x^3}=\\sum_{n\\ge0}\\frac{x^{3n}}{n!}\\)'},
+  {itex:'x^2e^{-x^2}',g:x=>x*x*Math.exp(-x*x),t:'(-1)^n x^(2n+3)/((2n+3)n!)',tTex:'\\frac{(-1)^nx^{2n+3}}{(2n+3)\\,n!}',start:0,
+   how:'\\(x^2e^{-x^2}=\\sum_{n\\ge0}\\frac{(-1)^nx^{2n+2}}{n!}\\)'},
+  {itex:'\\frac{\\sin x}{x}',g:x=>x===0?1:Math.sin(x)/x,t:'(-1)^n x^(2n+1)/((2n+1)(2n+1)!)',tTex:'\\frac{(-1)^nx^{2n+1}}{(2n+1)(2n+1)!}',start:0,
+   how:'\\(\\frac{\\sin x}{x}=\\sum_{n\\ge0}\\frac{(-1)^nx^{2n}}{(2n+1)!}\\)'},
+  {itex:'\\frac{\\cos x-1}{x}',g:x=>x===0?0:(Math.cos(x)-1)/x,t:'(-1)^n x^(2n)/(2n(2n)!)',tTex:'\\frac{(-1)^nx^{2n}}{2n\\,(2n)!}',start:1,
+   how:'\\(\\cos x-1=\\sum_{n\\ge1}\\frac{(-1)^nx^{2n}}{(2n)!}\\) (the constant term cancels), so \\(\\frac{\\cos x-1}{x}=\\sum_{n\\ge1}\\frac{(-1)^nx^{2n-1}}{(2n)!}\\)'},
+  {itex:'\\frac{e^x-1}{x}',g:x=>x===0?1:(Math.exp(x)-1)/x,t:'x^n/(n*n!)',tTex:'\\frac{x^n}{n\\cdot n!}',start:1,
+   how:'\\(e^x-1=\\sum_{n\\ge1}\\frac{x^n}{n!}\\), so \\(\\frac{e^x-1}{x}=\\sum_{n\\ge1}\\frac{x^{n-1}}{n!}\\)'},
+  {itex:'x\\cos(x^3)',g:x=>x*Math.cos(x*x*x),t:'(-1)^n x^(6n+2)/((6n+2)(2n)!)',tTex:'\\frac{(-1)^nx^{6n+2}}{(6n+2)(2n)!}',start:0,
+   how:'\\(x\\cos(x^3)=\\sum_{n\\ge0}\\frac{(-1)^nx^{6n+1}}{(2n)!}\\)'},
+];
+Q.antiderivSeries={name:'antiderivative as a power series',
+  gen(){let q;for(let i=0;i<30;i++){q=pick(AD_POOL);const F=x=>simpson(q.g,0,x,400);
+      if(verifyTerm(q.t,F,{start:q.start,xs:[0.3,-0.25],tol:1e-7}))break;q=null;}return q;},
+  render(q,el){el.innerHTML=`<p class="prompt">Find the Maclaurin series of the indefinite integral ${M(R`\int `+q.itex+R`\,dx`)}. Write it as ${M('C+'+texSum('a_n(x)','n='+q.start))} and give ${M('a_n(x)')}.</p>
+    <p class="small muted">The sum starts at ${M('n='+q.start)}. A formula in ${M('n')} and ${M('x')}, like <code>(-1)^n x^(2n+1)/((2n+1) n!)</code>.</p>`;
+    numIn(el,'t',M('a_n(x)='),{wide:true,placeholder:'in terms of n and x'});},
+  check(q,el){return G(el,'t',checkExprInt($('[data-k=t]',el).value,q.t,['n','x'],{domain:{n:[q.start,q.start+6],x:[-0.6,0.6]}}));},
+  hint(q,el){let h=$('.hintbox',el);if(!h){h=document.createElement('div');h.className='hintbox note';el.appendChild(h);}h.innerHTML=`${q.how}. Now integrate each power: ${M(R`\int x^m\,dx=\frac{x^{m+1}}{m+1}`)}.`;},
+  solution(q){return `${q.how}. Integrate term by term, raising each power by one and dividing by the new power: ${M(R`\int `+q.itex+R`\,dx=C+`+texSum(q.tTex,'n='+q.start))}.`;}
+};
 /* ---------- chapter 4: the remainder away from the center 0 (Lagrange sign, Taylor's inequality with M on [a, b]) ---------- */
 const powD=(p,k)=>{let c=1;for(let j=0;j<k;j++)c*=(p-j);return c;};   /* the k-th derivative of t^p is powD(p,k) t^(p-k) */
 const coefTex=c=>c===1?'':c===-1?'-':ratTex(c);
@@ -1484,14 +1525,14 @@ Q.taylorIneqCenter={name:"Taylor's inequality away from 0",
   }
   redrawOnShow('error',draw);draw();
   new Drill({mount:'#drill-error',section:'error',goal:7,
-    ...mixDrill([Q.taylorBound,Q.taylorIneqCenter,Q.taylorIneqCenter,Q.lagrangeSign,Q.lagrangeSign,Q.termsForAccuracy,Q.termsForAccuracy,Q.deltaInterval,Q.seriesLimit,Q.integralBySeries,Q.derivativeFromSeries])});
+    ...mixDrill([Q.taylorBound,Q.taylorIneqCenter,Q.taylorIneqCenter,Q.lagrangeSign,Q.lagrangeSign,Q.termsForAccuracy,Q.termsForAccuracy,Q.deltaInterval,Q.seriesLimit,Q.antiderivSeries,Q.integralBySeries,Q.derivativeFromSeries])});
 })();
 
 /* ============================================================ quiz */
 makeQuiz('#quizBox',{n:14,pass:11,section:'quiz',types:[
   Q.radius,Q.interval,Q.endpointTest,Q.geometricRewrite,Q.differentiateIntegrate,Q.coefficient,Q.seriesIntegral,Q.sumSeries,
   Q.maclaurinFromTable,Q.taylorDef,Q.taylorPoly,Q.binomial,Q.sumFromTable,Q.taylorBound,Q.termsForAccuracy,Q.seriesLimit,
-  Q.integralBySeries,Q.derivativeFromSeries,Q.lagrangeSign,Q.taylorIneqCenter,Q.deltaInterval,Q.builtInterval,Q.opInterval,Q.productPoly,Q.derivFromCoef]});
+  Q.integralBySeries,Q.derivativeFromSeries,Q.lagrangeSign,Q.taylorIneqCenter,Q.deltaInterval,Q.builtInterval,Q.opInterval,Q.productPoly,Q.derivFromCoef,Q.antiderivSeries]});
 
 /* ============================================================ memory card */
 $('#memcard').replaceWith(memoryCard('c2-taylor',[
@@ -1532,6 +1573,7 @@ window.__solvers=(()=>{const S=v=>String(v);return {
   'interval after differentiating or integrating':q=>({iv:q.ans}),
   'Maclaurin polynomial of a product':q=>q.withInt?{p:q.str,I:String(q.I)}:{p:q.str},
   'derivative at the center from the coefficients':q=>({d:String(q.d)}),
+  'antiderivative as a power series':q=>({t:q.t}),
 };})();
 
 initModule({key:'c2-taylor',title:'Power Series and Taylor Series',sub:'Module 11 · Stewart 11.8 to 11.11'});
