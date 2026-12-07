@@ -126,6 +126,7 @@
   <p>Suppose \(f(x)=\sum c_n(x-a)^n\) on some interval around \(a\). Differentiate \(k\) times and set \(x=a\): every term dies except one, and it leaves \(f^{(k)}(a)=k!\,c_k\). So the coefficients are not a choice.</p>
   <div class="formula">\(\displaystyle c_n=\frac{f^{(n)}(a)}{n!}\qquad\Longrightarrow\qquad f(x)=\sum_{n=0}^{\infty}\frac{f^{(n)}(a)}{n!}(x-a)^n\)<span class="cap">The <b>Taylor series of \(f\) at \(a\)</b>. When \(a=0\) it is called the <b>Maclaurin series</b>. The partial sum through degree \(n\) is the <b>Taylor polynomial</b> \(T_n(x)\).</span></div>
   <div class="formula">\(\displaystyle T_n(x)=\sum_{k=0}^{n}\frac{f^{(k)}(a)}{k!}(x-a)^k = f(a)+f'(a)(x-a)+\frac{f''(a)}{2}(x-a)^2+\cdots+\frac{f^{(n)}(a)}{n!}(x-a)^n\)<span class="cap">\(T_1\) is the tangent line. \(T_2\) adds the curvature. Each new term matches one more derivative at the center, which is why the fit is so good near \(a\) and can be so bad far away.</span></div>
+  <p>The <b>degree-\(n\) Taylor polynomial</b> includes every power \((x-a)^k\) with \(k\le n\), even when its coefficient is 0. It is not "the first \(n\) nonzero terms": for \(\sin x\), \(T_4(x)=0+x+0x^2-\tfrac{x^3}{3!}+0x^4=x-\tfrac{x^3}{3!}\), the same as \(T_3\). When a problem wants nonzero terms it says so.</p>
 
   <h3>The table you should know cold</h3>
   <div class="card tint">
@@ -587,6 +588,7 @@ Q.maclaurinFromTable={name:'Maclaurin series by substitution',
   solution(q){return `${q.how} That gives ${M(q.ftex+'='+texSum(q.tTex,'n='+q.start))}.`;}
 };
 const PI2={v:Math.PI/2,tex:'\\tfrac{\\pi}{2}',str:'pi/2'},PIC={v:Math.PI,tex:'\\pi',str:'pi'};
+const PI6={v:Math.PI/6,tex:'\\tfrac{\\pi}{6}',str:'pi/6'},PI4={v:Math.PI/4,tex:'\\tfrac{\\pi}{4}',str:'pi/4'},PI3={v:Math.PI/3,tex:'\\tfrac{\\pi}{3}',str:'pi/3'};
 const TD_POOL=[
   ()=>{const a=pick([1,2,-1]);return {ftex:'e^x',f:Math.exp,a,start:0,t:`e^(${a})*${xaS(a)}^n/n!`,tTex:`\\frac{e^{${a}}${xaT(a)}^n}{n!}`,
     how:`Every derivative of \\(e^x\\) is \\(e^x\\), so \\(f^{(n)}(${a})=e^{${a}}\\) and \\(c_n=e^{${a}}/n!\\).`};},
@@ -610,6 +612,14 @@ Q.taylorDef={name:'Taylor series from the definition',
   hint(q,el){let h=$('.hintbox',el);if(!h){h=document.createElement('div');h.className='hintbox note';el.appendChild(h);}h.innerHTML=q.how;},
   solution(q){return `${q.how} So ${M(q.ftex+'='+texSum(q.tTex,'n='+q.start))}.`;}
 };
+/* Taylor data for sin or cos at a special angle, kept exact: f^(k)(a) is a unit-circle value */
+const TRIG_VAL=[[0.5,'1','1',2],[Math.SQRT1_2,'sqrt(2)','\\sqrt2',2],[Math.sqrt(3)/2,'sqrt(3)','\\sqrt3',2],[1,'1','1',1]];
+function trigTP(fn,cen,ns){
+  const g=fn==='sin'?Math.sin:Math.cos,val=k=>g(cen.v+k*Math.PI/2),look=x=>TRIG_VAL.find(r=>Math.abs(Math.abs(x)-r[0])<1e-12);
+  return {ftex:`\\${fn} x`,f:g,a:cen,ns,c:k=>{const x=val(k);return Math.abs(x)<1e-12?0:x/fact(k);},
+    cs:k=>{const x=val(k),r=look(x);return r?`${x<0?'-':''}${r[1]}/${r[3]*fact(k)}`:'0';},
+    ct:k=>{const x=val(k),r=look(x);if(!r)return '0';const d=r[3]*fact(k);return d===1?r[2]:`\\tfrac{${r[2]}}{${d}}`;}};
+}
 const TP_POOL=[
   {ftex:'e^x',f:Math.exp,c:MAC.exp,a:0,ns:[2,3,4,5]},
   {ftex:'\\sin x',f:Math.sin,c:MAC.sin,a:0,ns:[3,4,5]},
@@ -627,6 +637,14 @@ const TP_POOL=[
   {ftex:'\\sqrt{x}',f:Math.sqrt,a:9,ns:[2],c:k=>binom(0.5,k)*Math.pow(9,0.5-k)},
   {ftex:'\\frac{1}{x}',f:x=>1/x,a:2,ns:[2,3],c:k=>(k%2?-1:1)/Math.pow(2,k+1)},
   {ftex:'\\sin x',f:Math.sin,a:PI2,ns:[2,3],c:k=>k%2?0:((k/2)%2?-1:1)/fact(k)},
+  /* centers whose coefficients are not rational: e, the unit-circle values, pi/4 */
+  {ftex:'e^x',f:Math.exp,a:1,ns:[2,3],c:k=>Math.E/fact(k),cs:k=>k<2?'e':`e/${fact(k)}`,ct:k=>k<2?'e':`\\tfrac{e}{${fact(k)}}`},
+  {ftex:'e^x',f:Math.exp,a:1,ns:[3],c:k=>Math.E/fact(k),cs:k=>k<2?'e':`e/${fact(k)}`,ct:k=>k<2?'e':`\\tfrac{e}{${fact(k)}}`},
+  {ftex:'e^x',f:Math.exp,a:2,ns:[2,3],c:k=>Math.E*Math.E/fact(k),cs:k=>k<2?'e^2':`e^2/${fact(k)}`,ct:k=>k<2?'e^{2}':`\\tfrac{e^{2}}{${fact(k)}}`},
+  trigTP('cos',PI6,[2,3]),trigTP('sin',PI6,[2,3]),trigTP('cos',PI4,[2,3]),trigTP('sin',PI3,[2,3]),trigTP('cos',PI3,[2,3]),trigTP('cos',PI2,[3]),
+  {ftex:'\\arctan x',f:Math.atan,a:1,ns:[2,3],c:k=>[Math.PI/4,0.5,-0.25,1/12][k],cs:k=>k===0?'pi/4':null,ct:k=>k===0?'\\tfrac{\\pi}{4}':null},
+  {ftex:'x^{2/3}',f:x=>Math.cbrt(x*x),a:1,ns:[2,3],c:k=>binom(2/3,k)},
+  {ftex:'\\sec x',f:x=>1/Math.cos(x),a:0,ns:[2,4],c:k=>[1,0,0.5,0,5/24][k]},
 ];
 function polyStr(cs,a,n){let out='';for(let k=0;k<=n;k++){const c=cs[k];if(Math.abs(c.v)<1e-14)continue;
   const base=k===0?'':(k===1?xaS(a):`${xaS(a)}^${k}`);out+=(out?'+':'')+'('+c.s+')'+(base?'*'+base:'');}
@@ -652,7 +670,8 @@ Q.taylorPoly={name:'Taylor polynomial',
     numIn(el,'p',M('T_{'+q.n+'}(x)='),{xwide:true,placeholder:'a polynomial in x'});},
   check(q,el){return G(el,'p',checkExpr($('[data-k=p]',el).value,env=>q.T(env.x),['x'],{domain:{x:[q.av-0.5,q.av+0.5]}}));},
   hint(q,el){let h=$('.hintbox',el);if(!h){h=document.createElement('div');h.className='hintbox note';el.appendChild(h);}
-    h.innerHTML=`The coefficients are ${M('c_k=f^{(k)}('+cenT(q.a)+')/k!')}. Here ${M('c_0='+q.cs[0].s.replace('ln(2)','\\ln 2'))} and ${M('c_1='+ratTex(q.cs[1].v))}.`;},
+    const cT=k=>(q.cs[k].v<0?'-':'')+q.cs[k].t;
+    h.innerHTML=`The coefficients are ${M('c_k=f^{(k)}('+cenT(q.a)+')/k!')}. Here ${M('c_0='+cT(0))} and ${M('c_1='+cT(1))}.`;},
   solution(q){return `Take derivatives at ${M('x='+cenT(q.a))} and divide by ${M('k!')}: ${M('T_{'+q.n+'}(x)='+q.tex)}.`;}
 };
 Q.binomial={name:'binomial series coefficients',
