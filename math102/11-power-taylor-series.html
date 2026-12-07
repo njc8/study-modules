@@ -70,6 +70,19 @@
 
   <div class="warn"><b>Endpoints are two separate problems.</b> \(\sum (x-3)^n/n\) converges at \(x=2\) (alternating harmonic) and diverges at \(x=4\) (harmonic), so the interval is \([2,4)\). Writing \((2,4)\) or \([2,4]\) throws away half the work. Test each end on its own and record the bracket you earned.</div>
 
+  <p><b>Powers like \((x-a)^{2n+1}\).</b> Keep the powers exactly as they are when you form the ratio; do not assume it contains \(|x-a|\) to the first power. And when you substitute an endpoint, an odd power of \(-1\) is always \(-1\), so a series that looks alternating may not be.</p>
+  <div class="card tint">
+    <h4>Worked example: Practice Final (Fall 2025), Question 1</h4>
+    <p>Find the radius and the interval of convergence of \(\displaystyle\sum_{n=1}^{\infty}\frac{(x-2)^{2n+1}}{3n+1}\).</p>
+    <ol class="steps">
+      <li>Ratio Test: \(\left|\dfrac{a_{n+1}}{a_n}\right|=\dfrac{|x-2|^{2n+3}}{3n+4}\cdot\dfrac{3n+1}{|x-2|^{2n+1}}=\dfrac{3n+1}{3n+4}\,|x-2|^2\to|x-2|^2\).</li>
+      <li>\(|x-2|^2&lt;1\iff|x-2|&lt;1\), so \(R=1\) and the open interval is \((1,3)\).</li>
+      <li>\(x=3\): \(\sum\frac{1}{3n+1}\) diverges by limit comparison with \(\sum\frac1n\).</li>
+      <li>\(x=1\): \((-1)^{2n+1}=-1\) for every \(n\), so the series is \(-\sum\frac{1}{3n+1}\). It is not alternating, and it diverges.</li>
+      <li>Interval of convergence \(I=(1,3)\).</li>
+    </ol>
+  </div>
+
   <h3>Practice</h3>
   <div class="card" id="drill-power"></div>
 </section>
@@ -93,6 +106,7 @@
   <div class="formula">\(\displaystyle\frac{1}{(1-x)^2}=\frac{d}{dx}\frac{1}{1-x}=\sum_{n=1}^{\infty}n x^{n-1}=\sum_{n=0}^{\infty}(n+1)x^n\)<span class="cap">Differentiating kills the constant term, so the sum starts at \(n=1\); re-indexing to start at \(n=0\) turns \(n x^{n-1}\) into \((n+1)x^n\). Both forms are the same series.</span></div>
   <div class="formula">\(\displaystyle\ln(1+x)=\int\frac{dx}{1+x}=\sum_{n=0}^{\infty}\frac{(-1)^n x^{n+1}}{n+1}=\sum_{n=1}^{\infty}\frac{(-1)^{n+1}x^n}{n},\qquad -1&lt;x\le 1\)<span class="cap">Integrate \(\sum(-1)^nx^n\) term by term and fix the constant by plugging in \(x=0\): \(\ln 1 = 0\), so \(C=0\). The radius is still 1, but now the right endpoint \(x=1\) is included: that is the alternating harmonic series, and its sum is \(\ln 2\).</span></div>
   <div class="formula">\(\displaystyle\arctan x=\int\frac{dx}{1+x^2}=\sum_{n=0}^{\infty}\frac{(-1)^n x^{2n+1}}{2n+1},\qquad |x|\le 1\)<span class="cap">Same move on \(1/(1+x^2)\). At \(x=1\) it gives \(1-\tfrac13+\tfrac15-\cdots=\tfrac{\pi}{4}\), one of the oldest formulas for \(\pi\) and a famously slow one.</span></div>
+  <div class="formula">\(\displaystyle F(x)=\sum_{n=1}^{\infty}\frac{x^n}{n^2}\ \text{on }[-1,1],\qquad F'(x)=\sum_{n=1}^{\infty}\frac{x^{n-1}}{n}\ \text{on }[-1,1),\qquad F''(x)=\sum_{n=2}^{\infty}\frac{(n-1)x^{n-2}}{n}\ \text{on }(-1,1)\)<span class="cap">Week 13 HW. All three have \(R=1\). Each derivative multiplies the \(n\)th term by about \(n\), which can turn a convergent endpoint into a divergent one; integrating divides by about \(n\) and can bring an endpoint in. So after either operation, substitute both endpoints into the <b>new</b> series and test again.</span></div>
   <div class="note"><b>Always find the constant.</b> Term-by-term integration produces \(f(x)=C+\sum\cdots\). Plug in \(x=0\), where every term of the series vanishes, and \(C=f(0)\) falls out. For \(\ln(1+x)\) and \(\arctan x\) that constant is 0, which is why it is easy to forget it exists.</div>
 
   <div class="card">
@@ -366,6 +380,11 @@ const RADIUS_POOL=[
   ()=>{const b=pick([2,3,4]);return {tex:texSum(`\\frac{(${b}x+1)^n}{n}`,'n=1'),a:-1/b,R:1/b,
     ratio:`\\frac{n}{n+1}\\,${b}\\left|x+\\tfrac{1}{${b}}\\right|\\to ${b}\\left|x+\\tfrac{1}{${b}}\\right|`};},
   ()=>({tex:texSum('n^n x^n','n=1'),a:0,R:0,ratio:'\\frac{(n+1)^{n+1}}{n^n}|x|\\to\\infty\\ \\text{unless }x=0'}),
+  /* odd and even powers (Practice Final Q1): the ratio carries |x-a|^2 */
+  ()=>{const a=rint(-3,3),b=pick([2,3,5]);return {tex:texSum(`\\frac{${xaT(a)}^{2n+1}}{${b}n+1}`,'n=1'),a,R:1,
+    ratio:`\\frac{${b}n+1}{${b}n+${b+1}}\\,${absT(a)}^2\\to ${absT(a)}^2`};},
+  ()=>{const a=rint(-2,2),c=pick([4,9]);return {tex:texSum(`\\frac{${xaT(a)}^{2n}}{n\\,${c}^n}`,'n=1'),a,R:Math.sqrt(c),
+    ratio:`\\frac{n}{n+1}\\cdot\\frac{${absT(a)}^2}{${c}}\\to\\frac{${absT(a)}^2}{${c}}`};},
 ];
 Q.radius={name:'radius of convergence',
   gen(){const q=pick(RADIUS_POOL)();q.inf=!Number.isFinite(q.R);return q;},
@@ -391,6 +410,14 @@ const INTERVAL_POOL=[
   ()=>{const a=rint(-2,3);return {tex:texSum(`n!\\,${xaT(a)}^n`,'n=0'),iv:{lo:a,hi:a,loIn:true,hiIn:true},R:0,a,left:'',right:''};},
   ()=>{const a=rint(-3,3),c=pick([2,3,4]);return {tex:texSum(`\\frac{${xaT(a)}^n}{\\sqrt{n}\\,${c}^n}`,'n=1'),iv:{lo:a-c,hi:a+c,loIn:true,hiIn:false},
     R:c,a,left:'alternating, converges',right:'p-series with p=1/2, diverges'};},
+  /* odd and even powers: substituting an endpoint into an odd power gives a fixed sign, not an alternating series */
+  ()=>{const a=rint(-3,3),b=pick([2,3,5]);return {tex:texSum(`\\frac{${xaT(a)}^{2n+1}}{${b}n+1}`,'n=1'),iv:{lo:a-1,hi:a+1,loIn:false,hiIn:false},
+    R:1,a,left:`\\((-1)^{2n+1}=-1\\) for every \\(n\\), so the series is \\(-\\sum\\frac{1}{${b}n+1}\\): not alternating, and divergent by limit comparison with \\(\\sum\\frac1n\\)`,
+    right:`\\(\\sum\\frac{1}{${b}n+1}\\), divergent by limit comparison with \\(\\sum\\frac1n\\)`};},
+  ()=>{const a=rint(-3,3),c=pick([2,3]);return {tex:texSum(`\\frac{${xaT(a)}^{2n+1}}{n^2\\,${c*c}^n}`,'n=1'),iv:{lo:a-c,hi:a+c,loIn:true,hiIn:true},
+    R:c,a,left:`every term is \\(-\\frac{${c}}{n^2}\\), so the series is \\(-${c}\\sum\\frac{1}{n^2}\\), a convergent p-series`,right:`\\(${c}\\sum\\frac{1}{n^2}\\), a convergent p-series`};},
+  ()=>{const a=rint(-2,2),c=pick([4,9]),r=Math.sqrt(c);return {tex:texSum(`\\frac{${xaT(a)}^{2n}}{n\\,${c}^n}`,'n=1'),iv:{lo:a-r,hi:a+r,loIn:false,hiIn:false},
+    R:r,a,left:'the even power makes every term \\(\\frac1n\\): the harmonic series, which diverges',right:'the harmonic series again, which diverges'};},
 ];
 Q.interval={name:'interval of convergence',
   gen(){const q=pick(INTERVAL_POOL)();q.ans=ivStr(q.iv);return q;},
@@ -558,6 +585,50 @@ Q.sumSeries={name:'identify the sum',
   solution(q){return `Recognize it as ${q.why}. The sum is ${M(q.ans)} ${M('\\approx '+fmtDec(q.val,5))}.`;}
 };
 
+/* intervals after differentiating or integrating (Week 13 HW): same radius, endpoints re-tested */
+Q.opInterval={name:'interval after differentiating or integrating',
+  gen(){
+    for(let g=0;g<40;g++){
+      const a=rint(-2,2),c=pick([1,2,3]),p=pick([0,1,2]),alt=Math.random()<0.4,op=pick(['F','dF','dF','iF','iF']);
+      /* the term of each series as a function of n and u=x-a */
+      const sgn=n=>alt?(n%2?-1:1):1,den=n=>Math.pow(n,p)*Math.pow(c,n);
+      const term={F:(n,u)=>sgn(n)*Math.pow(u,n)/den(n),dF:(n,u)=>sgn(n)*n*Math.pow(u,n-1)/den(n),iF:(n,u)=>sgn(n)*Math.pow(u,n+1)/((n+1)*den(n))};
+      /* check the derived series against F at an interior point: F' by a central difference, the integral by Simpson */
+      const S=(op2,u)=>{let s=0;for(let n=1;n<=400;n++)s+=term[op2](n,u);return s;};
+      const u0=0.4*c,h=1e-4;
+      if(op==='dF'&&Math.abs((S('F',u0+h)-S('F',u0-h))/(2*h)-S('dF',u0))>1e-5*Math.max(1,Math.abs(S('dF',u0))))continue;
+      if(op==='iF'&&Math.abs(simpson(u=>S('F',u),0,u0,200)-S('iF',u0))>1e-7)continue;
+      const q_=op==='F'?p:op==='dF'?p-1:p+1, d=op==='F'?0:op==='dF'?-1:1;
+      /* endpoint s=+1 or -1: alternating exactly when alt (s=+1) or when !alt (s=-1); fixed overall sign (-1)^d at s=-1 */
+      const end=s=>{const A=s>0?alt:!alt;const g2=s>0?1:(d===0?1:-1);
+        const conv=A?q_>0:q_>1;
+        const why=A?(q_>0?'converges by the alternating series test (the terms shrink to 0)':'diverges by the test for divergence (the terms do not go to 0)')
+          :(q_>1?'converges by comparison with a p-series with p > 1':q_===1?'diverges by limit comparison with the harmonic series':'diverges by the test for divergence (the terms do not go to 0)');
+        return {A,g:g2,conv,why};};
+      const L=end(-1),Rt=end(1);
+      const B={F:['1','\\frac{1}{n}','\\frac{1}{n^2}'],dF:['n','1','\\frac{1}{n}'],iF:['\\frac{1}{n+1}','\\frac{1}{n(n+1)}','\\frac{1}{n^2(n+1)}']}[op][p];
+      const K={F:1,dF:1/c,iF:c}[op];
+      const endTex=e=>`${e.g<0?'-':''}${K===1?'':texNum(K)}\\sum_{n\\ge1}${e.A?'(-1)^n':''}${e.A&&B==='1'?'':B}`;
+      const num=(alt?'(-1)^n':'')+xaT(a)+'^n',denT=[p===1?'n':p===2?'n^2':'',c===1?'':c+'^n'].filter(Boolean).join('\\,');
+      const Ftex=texSum(denT?`\\frac{${num}}{${denT}}`:num,'n=1');
+      const dDen=[p===2?'n':'',c===1?'':c+'^n'].filter(Boolean).join('\\,');
+      const dNum=(alt?'(-1)^n':'')+(p===0?'n\\,':'')+xaT(a)+'^{n-1}';
+      const iDen=['(n+1)',p===1?'n':p===2?'n^2':'',c===1?'':c+'^n'].filter(Boolean).join('\\,');
+      const derived={F:Ftex,dF:texSum(dDen?`\\frac{${dNum}}{${dDen}}`:dNum,'n=1'),iF:texSum(`\\frac{${(alt?'(-1)^n':'')+xaT(a)+'^{n+1}'}}{${iDen}}`,'n=1')}[op];
+      const iv={lo:a-c,hi:a+c,loIn:L.conv,hiIn:Rt.conv};
+      return {a,c,p,alt,op,Ftex,derived,L,Rt,iv,ans:ivStr(iv),Lt:endTex(L),Rtt:endTex(Rt)};}
+  },
+  render(q,el){const what={F:M('F(x)'),dF:M("F'(x)"),iF:M(`\\int_{${q.a}}^{x}F(t)\\,dt`)}[q.op];
+    el.innerHTML=`<p class="prompt">Let</p>${D('F(x)='+q.Ftex)}<p class="prompt">Find the interval of convergence of ${what}.</p>
+    <p class="small muted">Type an interval like <code>[-1, 1)</code>.</p>`;
+    numIn(el,'iv','Interval =',{wide:true,placeholder:'[a, b)'});},
+  check(q,el){return G(el,'iv',checkInterval($('[data-k=iv]',el).value,q.iv));},
+  hint(q,el){let h=$('.hintbox',el);if(!h){h=document.createElement('div');h.className='hintbox note';el.appendChild(h);}
+    h.innerHTML=`The radius is ${M('R='+q.c)} for ${M('F')}, ${M("F'")} and ${M('\\int F')} alike. Write out the series for the one you are asked about, ${q.op==='F'?'':M(q.derived)+', '}and substitute each endpoint into it.`;},
+  solution(q){const name={F:M('F'),dF:M("F'"),iF:'the integral'}[q.op];
+    return `${q.op==='F'?'':`Term-by-term ${q.op==='dF'?'differentiation':'integration'} keeps the radius, so ${name} has the same ${M('R='+q.c)} as ${M('F')}. `}The ratio test on ${M('F')} gives ${M(absT(q.a)+'\\lt '+q.c)}. ${q.op==='F'?'':`Now test the endpoints in ${name} itself, ${M(q.derived)}. `}`+
+      `At ${M('x='+(q.a-q.c))} it becomes ${M(q.Lt)}, which ${q.L.why}. At ${M('x='+(q.a+q.c))} it becomes ${M(q.Rtt)}, which ${q.Rt.why}. Interval: ${M(ivTex(q.iv))}.`;}
+};
 /* ---------- chapter 3: Taylor and Maclaurin ---------- */
 const MT_POOL=[
   {ftex:'xe^{-x}',f:x=>x*Math.exp(-x),t:'(-1)^n x^(n+1)/n!',tTex:'\\frac{(-1)^nx^{n+1}}{n!}',start:0,
@@ -1204,7 +1275,7 @@ Q.taylorIneqCenter={name:"Taylor's inequality away from 0",
   }
   redrawOnShow('represent',draw);draw();
   new Drill({mount:'#drill-represent',section:'represent',goal:7,
-    ...mixDrill([Q.geometricRewrite,Q.geometricRewrite,Q.differentiateIntegrate,Q.differentiateIntegrate,Q.coefficient,Q.seriesIntegral,Q.sumSeries,Q.sumSeries])});
+    ...mixDrill([Q.geometricRewrite,Q.geometricRewrite,Q.differentiateIntegrate,Q.differentiateIntegrate,Q.opInterval,Q.opInterval,Q.coefficient,Q.seriesIntegral,Q.sumSeries,Q.sumSeries])});
 })();
 
 /* ============================================================ chapter 3: Taylor polynomials */
@@ -1285,7 +1356,7 @@ Q.taylorIneqCenter={name:"Taylor's inequality away from 0",
 makeQuiz('#quizBox',{n:14,pass:11,section:'quiz',types:[
   Q.radius,Q.interval,Q.endpointTest,Q.geometricRewrite,Q.differentiateIntegrate,Q.coefficient,Q.seriesIntegral,Q.sumSeries,
   Q.maclaurinFromTable,Q.taylorDef,Q.taylorPoly,Q.binomial,Q.sumFromTable,Q.taylorBound,Q.termsForAccuracy,Q.seriesLimit,
-  Q.integralBySeries,Q.derivativeFromSeries,Q.lagrangeSign,Q.taylorIneqCenter,Q.deltaInterval,Q.builtInterval]});
+  Q.integralBySeries,Q.derivativeFromSeries,Q.lagrangeSign,Q.taylorIneqCenter,Q.deltaInterval,Q.builtInterval,Q.opInterval]});
 
 /* ============================================================ memory card */
 $('#memcard').replaceWith(memoryCard('c2-taylor',[
@@ -1323,6 +1394,7 @@ window.__solvers=(()=>{const S=v=>String(v);return {
   "Taylor's inequality away from 0":q=>({M:S(q.Mv),B:S(q.B)}),
   'largest interval for a tolerance':q=>({d:q.dStr}),
   'interval of a series built from the table':q=>({iv:q.ans}),
+  'interval after differentiating or integrating':q=>({iv:q.ans}),
 };})();
 
 initModule({key:'c2-taylor',title:'Power Series and Taylor Series',sub:'Module 11 · Stewart 11.8 to 11.11'});
