@@ -216,12 +216,15 @@
   </div>
   <p>For a general complex exponent, split it into real and imaginary parts:</p>
   <div class="formula">\(e^{a+bi}=e^ae^{bi}=e^a(\cos b+i\sin b)\)<span class="cap">The real part of the exponent sets the modulus \(e^a\); the imaginary part sets the angle \(b\). So \(e^{\ln 2+i\pi/3}=2\left(\tfrac12+\tfrac{\sqrt3}{2}i\right)=1+\sqrt3\,i\).</span></div>
+  <div class="warn"><b>\(e^{i\theta}\) is never zero and never large.</b> It sits on the unit circle for every real \(\theta\), so \(|e^{i\theta}|=1\) always. If a computation hands you \(|e^{i\theta}|\ne1\), you multiplied a modulus somewhere you should have added an angle.</div>
+
+  <h3>Beyond your review sheet</h3>
+  <p class="small muted">The rest of this chapter comes from Stewart Appendix H: cosine and sine as exponentials, multiple-angle identities, and the complex logarithm. None of it appears on your Final Review, the worksheets, or the homework, so the mastery quiz leaves it out. Read it if you have time; skip it if you are short.</p>
   <p>Adding and subtracting \(e^{i\theta}=\cos\theta+i\sin\theta\) and \(e^{-i\theta}=\cos\theta-i\sin\theta\) solves for the two trigonometric functions:</p>
   <div class="formula">\(\cos\theta=\dfrac{e^{i\theta}+e^{-i\theta}}{2}\qquad\qquad \sin\theta=\dfrac{e^{i\theta}-e^{-i\theta}}{2i}\)<span class="cap">Sine and cosine are combinations of two exponentials. This is how you turn a trigonometric identity into an algebra problem about exponents.</span></div>
   <p>That is the practical payoff. Squaring \(e^{i\theta}\) two different ways gives the double angle formulas in one line:</p>
   <div class="formula">\(\cos 2\theta+i\sin 2\theta=e^{2i\theta}=\big(e^{i\theta}\big)^2=(\cos\theta+i\sin\theta)^2=(\cos^2\theta-\sin^2\theta)+i(2\sin\theta\cos\theta)\)<span class="cap">Match real parts: \(\cos2\theta=\cos^2\theta-\sin^2\theta\). Match imaginary parts: \(\sin2\theta=2\sin\theta\cos\theta\). Cubing gives the triple angle formulas the same way.</span></div>
-  <p>Products of exponentials give the product to sum formulas, and \(\ln\) can be extended too: since \(-1=e^{i\pi}\), the principal logarithm is \(\ln(-1)=i\pi\), and in general \(\ln z=\ln|z|+i\arg z\).</p>
-  <div class="warn"><b>\(e^{i\theta}\) is never zero and never large.</b> It sits on the unit circle for every real \(\theta\), so \(|e^{i\theta}|=1\) always. If a computation hands you \(|e^{i\theta}|\ne1\), you multiplied a modulus somewhere you should have added an angle.</div>
+  <p>Products of exponentials give the product to sum formulas, and \(\ln\) can be extended too: since \(-1=e^{i\pi}\), the principal logarithm is \(\ln(-1)=i\pi\), and in general \(\ln z=\ln|z|+i\theta\) where \(\theta\) is the principal argument, \(-\pi\lt\theta\le\pi\). This is the one place the other interval is the standard choice.</p>
 
   <h3>Practice</h3>
   <div class="card" id="drill-euler"></div>
@@ -1245,12 +1248,13 @@ Q.logAndPower={name:'complex logarithm and powers',
   $('#euReset').onclick=()=>{estep=0;drawEu();};
   drawEu();
 
-  new Drill({mount:'#drill-euler',section:'euler',goal:6,...mixDrill([Q.eulerEval,Q.eulerEval,Q.expForm,Q.eulerSeries,Q.eulerSeries,Q.bigPower,Q.bigPower,Q.eulerIdentity,Q.eulerIdentity,Q.cosSinExp,Q.logAndPower])});
+  new Drill({mount:'#drill-euler',section:'euler',goal:6,...mixDrill([Q.eulerEval,Q.eulerEval,Q.expForm,Q.eulerSeries,Q.eulerSeries,Q.bigPower,Q.bigPower,Q.eulerIdentity,Q.cosSinExp,Q.logAndPower])});
 })();
 
-/* ============================================================ quiz */
+/* ============================================================ quiz: what the review sheet, worksheets, HW and practice final test
+   (the Stewart-only identities and complex logarithm stay in the chapter 3 drill) */
 makeQuiz('#quizBox',{n:12,pass:10,section:'quiz',types:[Q.addMult,Q.divide,Q.modulusConj,Q.conjProduct,Q.quadratic,Q.powersOfI,
-  Q.toPolar,Q.arctanArg,Q.fromPolar,Q.productPolar,Q.polarOps,Q.deMoivre,Q.nthRoots,Q.rootsPolar,Q.argument,Q.eulerEval,Q.expForm,Q.eulerSeries,Q.bigPower,Q.eulerIdentity,Q.cosSinExp,Q.logAndPower]});
+  Q.toPolar,Q.arctanArg,Q.fromPolar,Q.productPolar,Q.polarOps,Q.deMoivre,Q.nthRoots,Q.rootsPolar,Q.argument,Q.eulerEval,Q.expForm,Q.eulerSeries,Q.bigPower]});
 
 /* ============================================================ memory card */
 $('#memcard').replaceWith(memoryCard('c2-complex',[
@@ -1261,8 +1265,8 @@ $('#memcard').replaceWith(memoryCard('c2-complex',[
   R`De Moivre: \((\cos\theta+i\sin\theta)^n=\cos n\theta+i\sin n\theta\).`,
   R`The \(n\)th roots of \(re^{i\theta}\) are \(w_k=r^{1/n}e^{i(\theta+2k\pi)/n}\) for \(k=0,\dots,n-1\): keep the \(2k\pi\) before dividing. \(n\) points, equally spaced.`,
   R`Euler: \(e^{i\theta}=\cos\theta+i\sin\theta\), so \(e^{i\pi}+1=0\) and \(|e^{i\theta}|=1\).`,
-  R`\(\cos\theta=\dfrac{e^{i\theta}+e^{-i\theta}}{2}\) and \(\sin\theta=\dfrac{e^{i\theta}-e^{-i\theta}}{2i}\).`,
-  R`\(e^{a+bi}=e^a(\cos b+i\sin b)\), and \(\ln z=\ln|z|+i\arg z\).`,
+  R`\(e^z=\sum\frac{z^n}{n!}\) converges absolutely for every complex \(z\), and absolute convergence is what permits splitting \(e^{i\theta}\) into its even (cosine) and odd (\(i\) sine) terms.`,
+  R`\(e^{a+bi}=e^a(\cos b+i\sin b)\): the real part of the exponent sets the modulus, the imaginary part sets the angle.`,
   R`A real quadratic with negative discriminant has conjugate roots \(-\tfrac{b}{2}\pm\tfrac{\sqrt{4c-b^2}}{2}i\).`
 ]));
 
