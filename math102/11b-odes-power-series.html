@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ODEs and Power Series</title>
+<link rel="stylesheet" href="../assets/study.css">
+<link rel="stylesheet" href="../assets/mathquill/mathquill.css">
+<script src="../assets/jquery.min.js"></script>
+<script src="../assets/mathquill/mathquill.min.js"></script>
+<script src="../assets/study.js"></script>
+<script src="../assets/calc102.js"></script>
+<script src="../assets/m102-deck.js"></script>
+<script src="../assets/mathjax-tex-svg.js"></script>
+</head>
+<body>
+<div class="app">
+<nav class="side" id="nav"></nav>
+<main>
+
+<!-- ============================================================ 1 MODELS -->
+<section data-id="models" data-title="ODEs and the model equations" data-goal="6">
+  <p class="eyebrow">Chapter 1 · Final Review section 22 · Lecture notes Nov 12</p>
+  <h2>What a differential equation says</h2>
+  <p class="lead">An ordinary differential equation ties an unknown function to its own derivatives. Before you solve one, learn to read it: what the function is, what each term does, and what the initial conditions pin down.</p>
+  <div id="memcard"></div>
+
+  <p>An <b>ordinary differential equation (ODE)</b> relates an unknown function to its derivatives. A <b>solution</b> is a function that makes the equation true for every value of the variable. <b>Initial conditions</b> such as \(y(0)\) or \(y'(0)\) pick one solution out of the whole family.</p>
+  <div class="formula">\(\dfrac{dy}{dt}=ky,\quad y(0)=102\qquad\Longrightarrow\qquad y(t)=102\,e^{kt}\)<span class="cap">The lecture's warm-up. "The rate of change of \(y\) is proportional to \(y\)" becomes \(dy/dt=ky\). Here \(t\) is time, \(y(t)\) the population, \(k\) the proportionality constant, and \(y(0)=102\) the starting population. \(k&gt;0\) gives growth, \(k\lt 0\) decay.</span></div>
+
+  <h3>Checking a solution</h3>
+  <p>To check a candidate, differentiate it, substitute it into both sides, and compare. Then check the initial condition on its own. They are two separate facts, and a function can pass one and fail the other.</p>
+  <div class="formula">\(y=102e^{kt}:\qquad y'=102k\,e^{kt}=k\cdot y\ \checkmark,\qquad y(0)=102e^{0}=102\ \checkmark\)<span class="cap">Every \(Ce^{kt}\) passes the first check. Only \(C=102\) passes the second. That is what "the initial condition selects a particular solution" means.</span></div>
+  <p>The same check works on harder ones. Lecture Activity 1 says \(y=\dfrac{e^t}{1+e^t}\) solves \(y'=y(1-y)\). Differentiate: \(y'=\dfrac{e^t}{(1+e^t)^2}\). And \(y(1-y)=\dfrac{e^t}{1+e^t}\cdot\dfrac{1}{1+e^t}\), the same thing. At \(t=0\) it gives \(y=\tfrac12\), the stated starting value.</p>
+  <p>For a second order equation with constant coefficients, try an exponential. Put \(y=e^{rt}\) into \(y''-5y'+6y=0\): every term carries the factor \(e^{rt}\), which is never zero, so you need \(r^2-5r+6=0\), that is \(r=2\) or \(r=3\). Both \(e^{2t}\) and \(e^{3t}\) are solutions.</p>
+
+  <h3>The model equations (review section 22)</h3>
+  <div class="card tint">
+    <table class="simple">
+      <tr><td><b>Exponential growth or decay</b></td><td>\(\dfrac{dy}{dt}=ky\)</td><td>Rate proportional to \(y\). For a positive population, \(k&gt;0\) is growth and \(k\lt 0\) is decay.</td></tr>
+      <tr><td><b>Logistic growth</b></td><td>\(\dfrac{dy}{dt}=ky(M-y),\ k&gt;0\)</td><td>\(M\) is the carrying capacity and \(M-y\) the room left. For \(0\lt y\lt M\), \(y'&gt;0\). For \(y&gt;M\), \(y'\lt 0\). \(y=0\) and \(y=M\) are constant solutions.</td></tr>
+      <tr><td><b>Simple harmonic motion</b></td><td>\(h''+\omega h=0,\ \omega=\dfrac km&gt;0\)</td><td>\(h\) is displacement, \(h'\) velocity, \(h''\) acceleration, \(k\) the spring stiffness, \(m\) the mass.</td></tr>
+      <tr><td><b>Damped motion</b></td><td>\(h''+2\lambda h'+\omega h=0,\ \lambda=\dfrac{b}{2m}\)</td><td>\(b\) is the damping coefficient. The \(h'\) term resists motion, so the swings shrink.</td></tr>
+      <tr><td><b>Circuit</b></td><td>\(RC+L\dfrac{dC}{dt}=E(t)\)</td><td>\(C(t)\) is the current, \(R\) the resistance, \(L\) the inductance, \(E\) the applied voltage.</td></tr>
+    </table>
+  </div>
+  <p>Where the spring equations come from: Newton's second law and Hooke's law give \(mh''=-kh\), so \(h''+\frac km h=0\), and the notes name \(\omega=k/m\). A friction force \(-bh'\) gives \(mh''=-bh'-kh\). Divide by \(m\) and write \(2\lambda=b/m\). The circuit equation is Ohm's law \(V_R=RC\) plus the inductor's \(V_L=L\,dC/dt\), which together must add up to the applied voltage.</p>
+  <div class="warn"><b>Course notation for springs.</b> Your notes write \(h''+\omega h=0\) with \(\omega=k/m\), so the frequency inside the cosine is \(\sqrt\omega\), not \(\omega\). Stewart and most physics books write \(y''+\omega^2y=0\) instead. Same equation, different name for the constant. On this exam, read it the course's way: \(h''=-\omega h\), acceleration proportional to displacement with the opposite sign.</div>
+
+  <p>The logistic model also shows up as \(\dfrac{dP}{dt}=rP\left(1-\dfrac{P}{M}\right)\). Multiply it out and it is \(\dfrac rM P(M-P)\), the course form with \(k=r/M\). To see where the population rises or falls, read the sign of the right side.</p>
+  <div class="card">
+    <h4>Worked example: Week 15 HW, problem 2(a) and 2(b)</h4>
+    <p>A population \(P\) is modeled by the differential equation \(\dfrac{dP}{dt}=2P\left(1-\dfrac{P}{3500}\right)\). (a) For what values of \(P\) is the population increasing? (b) For what values of \(P\) is the population decreasing?</p>
+    <ol class="steps">
+      <li>Increasing means \(dP/dt&gt;0\). For \(P&gt;0\) the factor \(2P\) is positive, so you need \(1-\frac{P}{3500}&gt;0\). Answer (a): <b>\(0\lt P\lt 3500\)</b>.</li>
+      <li>Decreasing means \(dP/dt\lt 0\). Answer (b): <b>\(P&gt;3500\)</b>. Above the carrying capacity the population shrinks back toward it. A negative \(P\) would also make the right side negative, but a population is never negative, so say why you leave it out.</li>
+      <li>At \(P=0\) and \(P=3500\) the right side is zero. Those are the two constant solutions.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h4>Explore: what each model does</h4>
+    <div class="xf">
+      <div><canvas class="scene wide" id="modPlot"></canvas><p class="plotcap">Purple: the solution with your initial values. Gray (first order models): neighbors that start elsewhere. Green dashed: constant solutions.</p></div>
+      <div>
+        <div class="presets" id="modPresets"></div>
+        <div class="sliders" id="modSliders"></div>
+        <div class="readout" id="modOut"></div>
+        <p class="hint">On the logistic preset, drag \(y(0)\) below \(M\) and then above it: every curve heads for the dashed line at \(M\), from below or from above. Raise \(r\) and the approach gets steeper. On the harmonic preset, raise \(\omega\) and the oscillation speeds up; set \(B=0\) and the mass starts at rest at the far end of its swing. Then switch to damped and raise \(\lambda\): the swings shrink, and for large \(\lambda\) they stop swinging at all.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="note"><b>A reading checklist for any model</b> (lecture notes). What is the unknown function? What does the independent variable represent? Which derivative appears, and what does it measure? What does each parameter mean? What initial data are given? If a parameter grows, how should the behavior change?</div>
+
+  <h3>Practice</h3>
+  <div class="card" id="drill-models"></div>
+</section>
+
+<!-- ============================================================ 2 SERIES -->
+<section data-id="series" data-title="Series in, recurrence out" data-goal="6">
+  <p class="eyebrow">Chapter 2 · Final Review section 23 · Lecture notes Nov 12</p>
+  <h2>From an ODE to a recurrence</h2>
+  <p class="lead">Most ODEs have no formula you can guess. So assume the answer is a power series, and let the equation hand you its coefficients one at a time.</p>
+
+  <p>Assume \(y=\sum c_nx^n\) and differentiate term by term, which is allowed inside the radius of convergence (Module 11):</p>
+  <div class="formula">\(\displaystyle y=\sum_{n=0}^{\infty}c_nx^n,\qquad y'=\sum_{n=1}^{\infty}nc_nx^{n-1},\qquad y''=\sum_{n=2}^{\infty}n(n-1)c_nx^{n-2}\)<span class="cap">The derivative sums start later because the constant term dies the first time you differentiate, and the linear term dies the second time.</span></div>
+  <p>You cannot compare coefficients yet, because each sum shows a different power of \(x\). Shift the index so every sum shows \(x^n\). For \(y'\) set \(k=n-1\); for \(y''\) set \(k=n-2\). Then rename \(k\) back to \(n\).</p>
+  <div class="formula">\(\displaystyle y'=\sum_{n=0}^{\infty}(n+1)c_{n+1}x^n,\qquad y''=\sum_{n=0}^{\infty}(n+2)(n+1)c_{n+2}x^n\)<span class="cap">Shifting the starting index down by 2 means every \(n\) inside goes up by 2: \(n(n-1)c_n\) becomes \((n+2)(n+1)c_{n+2}\). Check the first term: \(2c_2\), which is right, since \(y''(0)=2c_2\).</span></div>
+  <p><b>Multiplying by a power of \(x\) shifts the other way.</b> \(xy'=\sum nc_nx^n\) already shows \(x^n\), so it needs no shift. \(xy=\sum c_nx^{n+1}=\sum_{n\ge1}c_{n-1}x^n\) starts one power later.</p>
+  <div class="card tint">
+    <table class="simple">
+      <tr><td><b>Piece</b></td><td><b>Coefficient of \(x^n\)</b></td><td><b>Sum starts at</b></td></tr>
+      <tr><td>\(y''\)</td><td>\((n+2)(n+1)c_{n+2}\)</td><td>\(n=0\)</td></tr>
+      <tr><td>\(y'\)</td><td>\((n+1)c_{n+1}\)</td><td>\(n=0\)</td></tr>
+      <tr><td>\(y\)</td><td>\(c_n\)</td><td>\(n=0\)</td></tr>
+      <tr><td>\(xy'\)</td><td>\(nc_n\)</td><td>\(n=0\) (its \(n=0\) term is zero)</td></tr>
+      <tr><td>\(x^2y''\)</td><td>\(n(n-1)c_n\)</td><td>\(n=0\) (its first two terms are zero)</td></tr>
+      <tr><td>\(xy\)</td><td>\(c_{n-1}\)</td><td>\(n=1\)</td></tr>
+      <tr><td>\(x^2y\)</td><td>\(c_{n-2}\)</td><td>\(n=2\)</td></tr>
+    </table>
+  </div>
+
+  <h3>The procedure (review section 23)</h3>
+  <ol class="steps">
+    <li>Write \(y=\sum c_nx^n\) and differentiate the series as many times as the ODE requires.</li>
+    <li>Rewrite the derivative series so the powers match: every sum shows \(x^n\).</li>
+    <li>Substitute into the ODE and collect the coefficients of the same power of \(x\). Set each coefficient equal to zero.</li>
+    <li>Solve for the coefficient with the highest index. That is the <b>recurrence</b> (the recursive relation). Then \(c_0=y(0)\) and \(c_1=y'(0)\) start it.</li>
+  </ol>
+  <div class="card">
+    <h4>Worked example: review section 23, quick example</h4>
+    <p>Solve by power series: \(y'=2y,\ y(0)=3\).</p>
+    <ol class="steps">
+      <li>\(y'=\sum_{n\ge1}nc_nx^{n-1}=\sum_{k\ge0}(k+1)c_{k+1}x^k\), with \(k=n-1\). Rename \(k\) to \(n\).</li>
+      <li>\(\sum(n+1)c_{n+1}x^n=2\sum c_nx^n\), so \((n+1)c_{n+1}=2c_n\) for every \(n\ge0\): \(\;c_{n+1}=\dfrac{2c_n}{n+1}\).</li>
+      <li>\(c_0=3,\ c_1=6,\ c_2=6,\ c_3=4\), so \(T_3(x)=3+6x+6x^2+4x^3\). The pattern is \(c_n=3\cdot 2^n/n!\).</li>
+      <li>\(y=3\sum\dfrac{(2x)^n}{n!}=3e^{2x}\). It converges for every \(x\), and differentiating gives \(y'=2y\) and \(y(0)=3\).</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h4>Step-by-step: find the recurrence</h4>
+    <div class="expr" id="wtExpr"></div>
+    <div class="controls">
+      <button class="btn" id="wtPrev">◀ Back</button>
+      <button class="btn primary" id="wtNext">Next step ▶</button>
+      <button class="btn" id="wtNew">New equation</button>
+      <span class="status" id="wtStatus"></span>
+    </div>
+    <p class="hint">Before pressing Next on step 2, write each term as a sum of \(x^n\) yourself and compare. Most lost points on this problem come from a sum that was shifted the wrong way.</p>
+  </div>
+
+  <div class="warn"><b>The low powers can be special.</b> When a term like \(xy\) starts at \(n=1\), the \(x^0\) equation is missing it. For \(y''-xy=0\), the \(x^0\) coefficient is \(2c_2=0\), so \(c_2=0\), and the recurrence \(c_{n+2}=\dfrac{c_{n-1}}{(n+2)(n+1)}\) applies only from \(n=1\). Whenever a sum starts late, write the \(x^0\) equation out by itself.</div>
+
+  <div class="card">
+    <h4>Explore: kill the error one power at a time</h4>
+    <div class="xf">
+      <div><canvas class="scene wide" id="resPlot"></canvas><p class="plotcap">Orange: what is left over when you plug \(c_0+c_1x+c_2x^2+c_3x^3+c_4x^4\) into the left side of the ODE. A true solution leaves 0.</p></div>
+      <div>
+        <div class="presets" id="resPresets"></div>
+        <div class="expr" id="resEqs"></div>
+        <div class="sliders" id="resSliders"></div>
+        <div class="controls"><button class="btn" id="resSnap">Use the recurrence</button><button class="btn" id="resZero">Reset</button></div>
+        <div class="readout" id="resOut"></div>
+        <p class="hint">\(c_0\) and \(c_1\) are fixed by the initial conditions. Drag \(c_2\) until the \(x^0\) coefficient is 0: the curve flattens at \(x=0\). Then \(c_3\) kills the \(x^1\) coefficient and \(c_4\) kills \(x^2\). Each equation fixes exactly one new coefficient. The higher powers cannot vanish, because the polynomial stops at \(c_4\): that leftover is the price of truncating.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="note"><b>Why every coefficient must be zero.</b> After substituting, you have a power series that equals 0 for every \(x\) near 0. Its coefficients are its derivatives at 0 divided by \(n!\), and every derivative of the zero function is 0. So each coefficient is 0. That is the whole justification for "compare coefficients".</div>
+
+  <h3>Practice</h3>
+  <div class="card" id="drill-series"></div>
+</section>
+
+<!-- ============================================================ 3 INITIAL VALUES -->
+<section data-id="ivp" data-title="Initial values and closed forms" data-goal="7">
+  <p class="eyebrow">Chapter 3 · Final Review section 23 · Practice final problem 8</p>
+  <h2>Initial conditions, coefficients, and closed forms</h2>
+  <p class="lead">The recurrence is a machine and the initial conditions are its input: feed in \(c_0\) and \(c_1\), and it prints every other coefficient.</p>
+
+  <p>Since \(y=c_0+c_1x+c_2x^2+\cdots\), setting \(x=0\) gives \(c_0=y(0)\). Differentiate once and set \(x=0\): \(c_1=y'(0)\). These are the Taylor coefficients from Module 11.</p>
+  <div class="formula">\(c_0=y(0),\qquad c_1=y'(0),\qquad c_n=\dfrac{y^{(n)}(0)}{n!}\)<span class="cap">The ODE fixes the recurrence. The initial conditions pick the solution. Change \(y(0)\) and you get a different member of the same family, with the same recurrence.</span></div>
+  <p>A recurrence that jumps two indices (\(c_{n+2}\) from \(c_n\)) splits the coefficients into two chains that never touch: \(c_0\to c_2\to c_4\to\cdots\) and \(c_1\to c_3\to c_5\to\cdots\). If \(y'(0)=0\), the whole odd chain is zero.</p>
+
+  <div class="card">
+    <h4>Worked example: practice final, problem 8 (10 points)</h4>
+    <p>Consider the differential equation \(y''-xy'+y=0\) with \(y(0)=2,\ y'(0)=0\).</p>
+    <p>(a) (5 points) Suppose that \(y(x)=\sum_{n=0}^{\infty}c_nx^n\). Use the differential equation to find a recursive relation for the coefficients \(c_n\).</p>
+    <p>(b) (5 points) Find the first 3 nonzero terms in the Maclaurin polynomial for the solution to the given differential equation.</p>
+    <ol class="steps">
+      <li><b>Shift.</b> \(y''=\sum_{n=0}^{\infty}(n+2)(n+1)c_{n+2}x^n\), \(\;xy'=\sum_{n=0}^{\infty}nc_nx^n\), \(\;y=\sum_{n=0}^{\infty}c_nx^n\). All three now show \(x^n\) and start at \(n=0\).</li>
+      <li><b>Collect.</b> \(\sum_{n=0}^{\infty}\big[(n+2)(n+1)c_{n+2}-nc_n+c_n\big]x^n=0\), so every bracket is 0: \((n+2)(n+1)c_{n+2}=(n-1)c_n\).</li>
+      <li><b>(a)</b> \(c_{n+2}=\dfrac{(n-1)\,c_n}{(n+2)(n+1)}\) for \(n\ge 0\).</li>
+      <li><b>Start.</b> \(c_0=y(0)=2\) and \(c_1=y'(0)=0\). The recurrence steps by 2, so \(c_1=0\) makes every odd coefficient 0.</li>
+      <li><b>Even chain.</b> \(n=0\): \(c_2=\dfrac{(-1)(2)}{2\cdot1}=-1\). \(\;n=2\): \(c_4=\dfrac{(1)(-1)}{4\cdot3}=-\dfrac{1}{12}\). \(\;n=4\): \(c_6=\dfrac{3\cdot(-1/12)}{6\cdot5}=-\dfrac{1}{120}\).</li>
+      <li><b>(b)</b> The first 3 nonzero terms: \(\;y\approx 2-x^2-\dfrac{1}{12}x^4\).</li>
+    </ol>
+  </div>
+  <div class="warn"><b>Count nonzero terms, not powers.</b> "The first 3 nonzero terms" above reaches degree 4. The degree 3 Taylor polynomial of the same solution is only \(2-x^2\). Whenever half the coefficients vanish, those two questions have different answers, so read which one is asked. Review section 23 says it directly: count nonzero terms separately from degree.</div>
+
+  <h3>Recognizing the sum</h3>
+  <p>Sometimes the coefficients form a series you know. Compute four or five, guess the pattern, and compare with the Maclaurin table. \(c_n=A\,a^n/n!\) is \(Ae^{ax}\). Even powers with alternating signs, \((-1)^n\omega^nA/(2n)!\), are \(A\cos(\sqrt\omega\,x)\). A constant \(c_n=A\) is \(A/(1-x)\). Any guess can be checked by putting it back into the ODE.</p>
+  <div class="formula">\(y'=2xy,\ y(0)=1:\quad (n+1)c_{n+1}=2c_{n-1},\ c_1=0\quad\Longrightarrow\quad c_{2k}=\dfrac1{k!},\quad y=\displaystyle\sum_{k=0}^{\infty}\frac{(x^2)^k}{k!}=e^{x^2}\)<span class="cap">Problem session Nov 23, optional practice. Multiplying \(y\) by \(x\) raises every power by one, so the right side has no constant term. That forces \(c_1=0\), and then every odd coefficient vanishes.</span></div>
+  <p>And sometimes the series stops. In the practice final equation, take \(y(0)=0,\ y'(0)=5\) instead. Then \(c_3=\frac{(1-1)c_1}{3\cdot2}=0\), and every later odd coefficient is 0 too, so \(y=5x\) exactly. Check: \(y''-xy'+y=0-5x+5x=0\).</p>
+
+  <h3>Nonlinear terms</h3>
+  <p>Logistic equations contain \(y^2\). Write it as a product of two series and keep only the powers you need, exactly like products in Module 11: \(y^2=c_0^2+2c_0c_1t+(2c_0c_2+c_1^2)t^2+\cdots\)</p>
+  <div class="card">
+    <h4>Worked example: Week 15 HW, problem 2(c)</h4>
+    <p>A population is modeled by \(\dfrac{dP}{dt}=2P\left(1-\dfrac{P}{3500}\right)\). If the initial population is 100 people, use the differential equation to find \(T_3(t)\) (centered at 0) of the function \(P(t)\).</p>
+    <ol class="steps">
+      <li>Rewrite: \(P'=2P-\dfrac{P^2}{1750}\), with \(P=c_0+c_1t+c_2t^2+c_3t^3+\cdots\) and \(c_0=100\).</li>
+      <li>Constant terms: \(c_1=2c_0-\dfrac{c_0^2}{1750}=200-\dfrac{40}{7}=\dfrac{1360}{7}\).</li>
+      <li>\(t\) terms: \(2c_2=2c_1-\dfrac{2c_0c_1}{1750}\), so \(c_2=c_1\left(1-\dfrac{200}{3500}\right)=\dfrac{1360}{7}\cdot\dfrac{33}{35}=\dfrac{8976}{49}\).</li>
+      <li>\(t^2\) terms: \(3c_3=2c_2-\dfrac{2c_0c_2+c_1^2}{1750}=\dfrac{66}{35}c_2-\dfrac{c_1^2}{1750}=\dfrac{555424}{1715}\), so \(c_3=\dfrac{555424}{5145}\approx 107.95\).</li>
+      <li>\(T_3(t)=100+\dfrac{1360}{7}t+\dfrac{8976}{49}t^2+\dfrac{555424}{5145}t^3\).</li>
+    </ol>
+  </div>
+  <p>Lecture Activity 1 is the same computation with friendlier numbers: \(y'=y(1-y)\), \(y(0)=\tfrac12\) gives \(c_1=\tfrac14\), \(c_2=0\), \(c_3=-\tfrac1{48}\), so \(T_3(t)=\tfrac12+\tfrac14t-\tfrac1{48}t^3\).</p>
+
+  <div class="card">
+    <h4>Explore: the series solution closing in</h4>
+    <div class="xf">
+      <div><canvas class="scene wide" id="ivpPlot"></canvas><p class="plotcap">Blue: the true solution (computed numerically). Orange: the Taylor polynomial \(T_N\) built from the recurrence. Purple: your \(x_0\).</p></div>
+      <div>
+        <div class="presets" id="ivpPresets"></div>
+        <div class="sliders" id="ivpSliders"></div>
+        <div class="controls"><button class="btn" id="ivpPlay">▶ Play</button></div>
+        <div class="readout" id="ivpOut"></div>
+        <p class="hint">Press Play on the practice final equation: only even degrees change the curve, because the odd coefficients are all 0. On the logistic preset, watch the polynomials stall near \(t\approx 2.4\) no matter how high \(N\) goes. That series has a finite radius of convergence even though the population curve itself is perfectly smooth.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="note"><b>Redo your WebAssign ODE set.</b> Its two power series problems, \(y'=5xy\) and \((x-9)y'+2y=0\), use exactly this procedure, and they are re-entered with worked solutions on the <a href="13-webassign-review.html#ode">WebAssign review page, ODEs and Taylor Series</a>.</div>
+
+  <h3>Practice</h3>
+  <div class="card" id="drill-ivp"></div>
+</section>
+
+<!-- ============================================================ 4 HARMONIC -->
+<section data-id="harmonic" data-title="Harmonic motion: even and odd" data-goal="6">
+  <p class="eyebrow">Chapter 4 · Final Review section 24 · Problem session Nov 23</p>
+  <h2>Harmonic motion: even and odd coefficients</h2>
+  <p class="lead">The spring equation is the cleanest example of the whole method: the recurrence splits in two, one half rebuilds cosine, and the other half rebuilds sine.</p>
+
+  <p>The equation \(h''+\omega h=0\) says acceleration is \(-\omega\) times displacement. Pull the mass down and it accelerates up. Substitute \(h=\sum c_nt^n\) and shift \(h''\):</p>
+  <div class="formula">\(\displaystyle\sum_{n=0}^{\infty}\big[(n+2)(n+1)c_{n+2}+\omega c_n\big]t^n=0\quad\Longrightarrow\quad c_{n+2}=-\frac{\omega\,c_n}{(n+2)(n+1)}\)<span class="cap">The recurrence skips one index. The even coefficients come only from \(c_0=h(0)=A\), and the odd ones only from \(c_1=h'(0)=B\).</span></div>
+  <div class="formula">\(c_2=-\dfrac{\omega A}{2!},\quad c_4=\dfrac{\omega^2A}{4!},\quad c_{2n}=\dfrac{(-1)^n\omega^nA}{(2n)!};\qquad c_3=-\dfrac{\omega B}{3!},\quad c_5=\dfrac{\omega^2B}{5!},\quad c_{2n+1}=\dfrac{(-1)^n\omega^nB}{(2n+1)!}\)<span class="cap">Each step multiplies by \(-\omega\) and divides by the next two integers, so after \(n\) steps the denominator is a full factorial.</span></div>
+  <div class="formula">\(\displaystyle h(t)=A\sum_{n=0}^{\infty}\frac{(-1)^n\omega^nt^{2n}}{(2n)!}+B\sum_{n=0}^{\infty}\frac{(-1)^n\omega^nt^{2n+1}}{(2n+1)!}=A\cos(\sqrt\omega\,t)+\frac{B}{\sqrt\omega}\sin(\sqrt\omega\,t)\)<span class="cap">Compare with the cosine and sine series using \(x=\sqrt\omega\,t\): \(\omega^nt^{2n}=(\sqrt\omega\,t)^{2n}\). The odd sum is one factor of \(\sqrt\omega\) short of \((\sqrt\omega\,t)^{2n+1}\), which is where \(1/\sqrt\omega\) comes from.</span></div>
+  <p>The initial conditions have a physical meaning. \(A=h(0)\) is where the mass starts and \(B=h'(0)\) is its starting velocity. "Released from rest" means \(B=0\): the odd chain is zero and only the cosine is left. "Starts at equilibrium" means \(A=0\): only the sine survives.</p>
+
+  <div class="card">
+    <h4>Worked example: problem session Nov 23, simple harmonic motion</h4>
+    <p>Find the position of the object using a Maclaurin series: \(h''+3h=0,\ t\ge0,\ h(0)=7,\ h'(0)=2\).</p>
+    <ol class="steps">
+      <li>\(h=\sum c_nt^n\), and with \(j=n-2\): \(h''=\sum_{j\ge0}(j+2)(j+1)c_{j+2}t^j=2c_2+6c_3t+12c_4t^2+\cdots\)</li>
+      <li>Combine like powers: \(\sum\big[(n+2)(n+1)c_{n+2}+3c_n\big]t^n=0\), so \(c_{n+2}=-\dfrac{3c_n}{(n+2)(n+1)}\).</li>
+      <li>Even chain from \(n=0,2,4\): \(c_2=\frac{-3c_0}{2\cdot1}\), \(c_4=\frac{(-3)^2c_0}{4!}\), so \(c_{2n}=\dfrac{(-3)^n}{(2n)!}c_0\).</li>
+      <li>Odd chain from \(n=1,3,5\): \(c_3=\frac{-3c_1}{3\cdot2}\), \(c_5=\frac{(-3)^2c_1}{5!}\), so \(c_{2n+1}=\dfrac{(-3)^n}{(2n+1)!}c_1\).</li>
+      <li>\(c_0=h(0)=7\), \(c_1=h'(0)=2\): \(\;h(t)=7\sum\dfrac{(-1)^n3^nt^{2n}}{(2n)!}+2\sum\dfrac{(-1)^n3^nt^{2n+1}}{(2n+1)!}\).</li>
+      <li>With \(u=\sqrt3\,t\): \(3^nt^{2n}=u^{2n}\) and \(3^nt^{2n+1}=u^{2n+1}/\sqrt3\). So \(h(t)=7\cos(\sqrt3\,t)+\dfrac{2}{\sqrt3}\sin(\sqrt3\,t)\).</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h4>Explore: two dials, cosine and sine</h4>
+    <div class="xf">
+      <div><canvas class="scene wide" id="harPlot"></canvas><p class="plotcap">Blue: \(h(t)\). Green dashed: the even part \(A\cos(\sqrt\omega\,t)\). Purple dashed: the odd part \(\frac{B}{\sqrt\omega}\sin(\sqrt\omega\,t)\). Orange: \(T_N\) from the recurrence.</p></div>
+      <div>
+        <div class="sliders" id="harSliders"></div>
+        <div class="controls"><button class="btn" id="harPlay">▶ Play</button></div>
+        <div class="readout" id="harOut"></div>
+        <p class="hint">Set \(B=0\): the purple curve flattens to zero and every odd coefficient in the readout is 0. Set \(A=0\) instead and the even ones vanish. Raise \(\omega\): the waves get faster and \(T_N\) peels away sooner, so you need more terms for the same window. The blue curve always leaves \(t=0\) with slope exactly \(B\).</p>
+      </div>
+    </div>
+  </div>
+
+  <p><b>Similar equations.</b> Flip the sign, \(y''=\omega y\), and the recurrence \(c_{n+2}=\frac{\omega c_n}{(n+2)(n+1)}\) loses its alternating sign: \(c_{2n}=\frac{\omega^nA}{(2n)!}\). If also \(B=\sqrt\omega\,A\), the coefficients are \(A(\sqrt\omega)^n/n!\) and the sum is \(Ae^{\sqrt\omega\,x}\). Add damping, \(h''+2\lambda h'+\omega h=0\), and the \(h'\) term brings in \(c_{n+1}\):</p>
+  <div class="formula">\(c_{n+2}=-\dfrac{2\lambda(n+1)c_{n+1}+\omega c_n}{(n+2)(n+1)}\)<span class="cap">Now neighbors are linked, so the two chains no longer separate. You can still compute the coefficients one at a time, in order.</span></div>
+  <div class="warn"><b>Do not drop the \(1/\sqrt\omega\).</b> \(A\cos(\sqrt\omega\,t)+B\sin(\sqrt\omega\,t)\) is wrong unless \(\omega=1\): its derivative at 0 is \(B\sqrt\omega\), not \(B\). Check \(h'(0)=B\) every time.</div>
+
+  <h3>Practice</h3>
+  <div class="card" id="drill-harmonic"></div>
+</section>
+
+<!-- ============================================================ 5 QUIZ -->
+<section data-id="quiz" data-title="Mastery quiz">
+  <p class="eyebrow">Chapter 5</p>
+  <h2>Mastery quiz</h2>
+  <p class="lead">Twelve mixed questions from every chapter. Score 10 or more to complete the module.</p>
+  <div class="card" id="quizBox"></div>
+</section>
+
+</main>
+</div>
+
+<script>
+/* ============================================================ helpers */
+const R=String.raw;
+const G=(el,k,res)=>{gradeInput($(`[data-k=${k}]`,el),res);return res;};
+const Gall=(el,pairs)=>{let ok=true,err;pairs.forEach(([k,res])=>{gradeInput($(`[data-k=${k}]`,el),res);if(!res.ok)ok=false;if(res.err&&!err)err=res.err;});return {ok,err};};
+const numIn=(el,k,label,opts={})=>el.appendChild(ansLine(label,k,opts));
+const val=(el,k)=>$(`[data-k=${k}]`,el).value;
+const hintBox=(el,html)=>{let h=$('.hintbox',el);if(!h){h=document.createElement('div');h.className='hintbox note';el.appendChild(h);}h.innerHTML=html;};
+const srcTag=s=>`<div class="wa-tag"><span class="wa-dot"></span>${s}</div>`;
+const ff=(a,d)=>{let r=1;for(let j=0;j<d;j++)r*=(a-j);return r;};   /* falling factorial a(a-1)...(a-d+1) */
+function tryGen(make,fallback,tries=200){for(let i=0;i<tries;i++){const q=make();if(q)return q;}return fallback();}
+
+/* ============================================================ exact rationals {n,d} */
+function Fr(n,d=1){if(!d)throw new Error('zero denominator');if(d<0){n=-n;d=-d;}const g=gcd(n,d)||1;return {n:n/g||0,d:d/g};}
+const F0=Fr(0),F1=Fr(1);
+const fneg=a=>Fr(-a.n,a.d);
+const fadd=(a,b)=>{const g=gcd(a.d,b.d)||1;return Fr(a.n*(b.d/g)+b.n*(a.d/g),(a.d/g)*b.d);};
+const fsub=(a,b)=>fadd(a,fneg(b));
+const fmul=(a,b)=>{const g1=gcd(a.n,b.d)||1,g2=gcd(b.n,a.d)||1;return Fr((a.n/g1)*(b.n/g2),(a.d/g2)*(b.d/g1));};
+const fdiv=(a,b)=>fmul(a,Fr(b.d,b.n));
+const fv=a=>a.n/a.d;
+const fz=a=>a.n===0;
+const fok=a=>Number.isSafeInteger(a.n)&&Number.isSafeInteger(a.d);
+const fstr=a=>a.d===1?String(a.n):`${a.n}/${a.d}`;
+const ftex=a=>a.d===1?String(a.n):`${a.n<0?'-':''}\\tfrac{${Math.abs(a.n)}}{${a.d}}`;
+const fptex=a=>a.n<0?`\\left(${ftex(a)}\\right)`:ftex(a);
+const fone=a=>a.n===1&&a.d===1;
+const fabs=a=>Fr(Math.abs(a.n),a.d);
+
+/* ============================================================ polynomials in n: ascending arrays of rationals */
+const ptrim=a=>{a=a.slice();while(a.length&&fz(a[a.length-1]))a.pop();return a;};
+const padd=(a,b)=>{const r=[];for(let i=0;i<Math.max(a.length,b.length);i++)r.push(fadd(a[i]||F0,b[i]||F0));return ptrim(r);};
+const pscale=(a,k)=>ptrim(a.map(c=>fmul(c,k)));
+const negp=a=>pscale(a,Fr(-1));
+const plin=(a,r)=>{const o=[];for(let i=0;i<=a.length;i++){let c=F0;if(i>0)c=fadd(c,a[i-1]);if(i<a.length)c=fadd(c,fmul(a[i],Fr(r)));o.push(c);}return ptrim(o);};   /* a(n)*(n+r) */
+const pev=(a,n)=>{let s=F0;for(let i=a.length-1;i>=0;i--)s=fadd(fmul(s,Fr(n)),a[i]);return s;};
+const pevf=(a,n)=>{let s=0;for(let i=a.length-1;i>=0;i--)s=s*n+fv(a[i]);return s;};
+const ffPoly=(s,d)=>{let p=[F1];for(let j=0;j<d;j++)p=plin(p,s-j);return p;};   /* (n+s)(n+s-1)...(n+s-d+1) */
+const pdivLin=(a,r)=>{const z=Fr(-r);const b=[];let carry=F0;for(let i=a.length-1;i>=1;i--){carry=fadd(a[i],fmul(z,carry));b[i-1]=carry;}return ptrim(b);};   /* a(n)/(n+r), exact */
+const plead=a=>a[a.length-1];
+function ptex(a,v='n'){let out='';for(let i=a.length-1;i>=0;i--){const c=a[i];if(fz(c))continue;const neg=c.n<0,ab=fabs(c);
+  const body=i===0?'':i===1?v:`${v}^{${i}}`;const co=(fone(ab)&&body)?'':ftex(ab);
+  out+=(out===''?(neg?'-':''):(neg?' - ':' + '))+co+body;}return out||'0';}
+const pstr=(a,v='n')=>a.length?'('+a.map((c,i)=>`(${fstr(c)})*${v}^${i}`).join('+')+')':'(0)';
+/* TeX for a coefficient polynomial with positive leading coefficient, to sit in front of c_{...}: '' for 1, 3n, 2(n+1), (n^2+n-6) */
+function coefPolyTex(p){
+  if(p.length===1)return fone(p[0])?'':ftex(p[0]);
+  if(p.filter(c=>!fz(c)).length===1)return ptex(p);
+  if(p.every(c=>c.d===1)){let g=0;p.forEach(c=>{g=gcd(g,c.n);});if(g>1)return `${g}(${ptex(pscale(p,Fr(1,g)))})`;}
+  return `(${ptex(p)})`;
+}
+
+/* ============================================================ the linear ODE engine
+   An ODE is a list of terms {k,p,d}, the term k·x^p·y^(d); the equation is (sum of terms) = 0.
+   With y = Σ c_n x^n, the coefficient of x^n in k·x^p·y^(d) is k·(n+s)(n+s-1)...(n+s-d+1)·c_{n+s}, where s = d - p. */
+const T=(k,p,d)=>({k:Fr(k),p,d});
+function analyze(terms){
+  const S=Math.max(...terms.map(t=>t.d-t.p));
+  let A=[];const B={};const top=[];
+  terms.forEach(t=>{const s=t.d-t.p;const fp=pscale(ffPoly(s,t.d),t.k);if(s===S){A=padd(A,fp);top.push(t);}else B[s]=padd(B[s]||[],fp);});
+  const N={};Object.keys(B).forEach(s=>{if(B[s].length)N[+s]=negp(B[s]);});
+  const lows=Object.keys(N).map(Number).sort((a,b)=>b-a);
+  const m0=Math.max(0,...lows.map(s=>-s));
+  let den=null;if(top.length===1){den={k:top[0].k,all:[],roots:[]};for(let j=0;j<top[0].d;j++)den.all.push(S-j);den.roots=den.all.slice();}
+  const Ns={};lows.forEach(s=>{Ns[s]=N[s];});
+  const cancelled=[];
+  if(den&&lows.length){for(;;){const r=den.roots.find(r=>lows.every(s=>Ns[s].length>1&&fz(pev(Ns[s],-r))));if(r===undefined)break;
+    lows.forEach(s=>{Ns[s]=pdivLin(Ns[s],r);});den.roots=den.roots.filter(x=>x!==r);cancelled.push(r);}}
+  const forced=[];for(let m=0;m<m0;m++)if(lows.every(s=>m+s<0))forced.push(m+S);
+  return {terms,S,A,N,Ns,lows,m0,den,cancelled,forced,D:Math.max(...terms.map(t=>t.d))};
+}
+/* exact coefficients from the recurrence; ics are c_0..c_{S-1}. null if a value is not a safe rational */
+function coeffs(an,ics,N){
+  const c=ics.map(v=>typeof v==='object'?v:Fr(v));
+  for(let m=0;m+an.S<=N;m++){const idx=m+an.S;if(idx<c.length)continue;
+    const Am=pev(an.A,m);if(fz(Am))return null;let s=F0;
+    an.lows.forEach(sh=>{const i=m+sh;if(i>=0)s=fadd(s,fmul(pev(an.N[sh],m),c[i]));});
+    const v=fdiv(s,Am);if(!fok(v))return null;c.push(v);}
+  return c;
+}
+function coeffsF(an,ics,N){
+  const c=ics.map(v=>typeof v==='object'?fv(v):v);
+  for(let m=0;m+an.S<=N;m++){const idx=m+an.S;if(idx<c.length)continue;let s=0;
+    an.lows.forEach(sh=>{const i=m+sh;if(i>=0)s+=pevf(an.N[sh],m)*c[i];});c.push(s/pevf(an.A,m));}
+  return c;
+}
+/* substitution check, independent of the recurrence: the coefficient of x^m in L[Σ c_i x^i] for m = 0..M */
+function residual(terms,c,M){const out=[];
+  for(let m=0;m<=M;m++){let s=F0;for(const t of terms){const i=m+t.d-t.p;if(i<0)continue;if(i>=c.length)return null;const f=ff(i,t.d);if(f===0)continue;s=fadd(s,fmul(fmul(t.k,Fr(f)),c[i]));}out.push(s);}
+  return out;}
+const solvesODE=(terms,c)=>{const S=Math.max(...terms.map(t=>t.d-t.p));const r=residual(terms,c,c.length-1-S);return !!r&&r.length>0&&r.every(fz);};
+const residualF=(terms,c,M)=>{const out=[];for(let m=0;m<=M;m++){let s=0;for(const t of terms){const i=m+t.d-t.p;if(i<0||i>=c.length)continue;s+=fv(t.k)*ff(i,t.d)*c[i];}out.push(s);}return out;};
+
+/* ============================================================ typed recurrences: c_n, c_{n-1}, c_{n+2} become declared variables */
+const COFF={'-3':'Ka','-2':'Kb','-1':'Kc','0':'Kd','1':'Kf','2':'Kg','3':'Kh'};
+const CNAMES=Object.values(COFF);
+const cT=o=>o===0?'c_n':`c_{n${o>0?'+':'-'}${Math.abs(o)}}`;   /* same string works as TeX and as typed input */
+function prepC(user){
+  let s=cleanAns(user);
+  s=s.replace(/^\s*c\s*_\s*(\{[^}]*\}|\w)\s*=/,'');   /* drop a typed "c_{n+2} =" in front */
+  let bad=null;
+  s=s.replace(/c\s*_\s*(?:\{\s*n\s*(?:([+-])\s*(\d+))?\s*\}|\(\s*n\s*(?:([+-])\s*(\d+))?\s*\)|n)/g,(m,a,b,c2,d)=>{
+    const sg=a||c2,dg=b||d;const o=sg?(sg==='+'?1:-1)*parseInt(dg,10):0;const nm=COFF[String(o)];if(!nm){bad=m;return m;}return ' '+nm+' ';});
+  if(bad)return {err:`${bad} is too far from n for this question`};
+  if(/_/.test(s))return {err:'write coefficients as c_n, c_{n-1}, c_{n+1}, with n in the subscript'};
+  return {s};
+}
+function compileC(str){const p=prepC(str);if(p.err)throw new Error(p.err);const ast=Expr.parse(p.s,CNAMES);return {ast,f:env=>Expr.ev(ast,env)};}
+/* ref: a string in the same notation, or env => number. allowed: the offsets that may appear. Sampled at integer n from n0. */
+function checkRecur(user,ref,{allowed,n0=0}){
+  const p=prepC(user);if(p.err)return {ok:false,err:p.err};
+  let ast;try{ast=Expr.parse(p.s,CNAMES);}catch(e){return {ok:false,err:e.message};}
+  const okv=new Set(['n',...allowed.map(o=>COFF[o])]);
+  for(const v of Expr.vars(ast))if(!okv.has(v)){const o=Object.keys(COFF).find(k=>COFF[k]===v);
+    return {ok:false,err:o!==undefined?`${cT(+o)} should not appear on the right side here`:`"${v}" should not appear in this answer`};}
+  const g=typeof ref==='string'?compileC(ref).f:ref;
+  let valid=0,bad=0;
+  for(let n=n0;n<n0+7;n++)for(let r=0;r<2;r++){
+    const env={n};allowed.forEach(o=>{env[COFF[o]]=(Math.random()<0.5?-1:1)*(0.5+1.5*Math.random());});
+    const a=g(env),b=Expr.ev(ast,env);if(!Number.isFinite(a))continue;valid++;if(!Number.isFinite(b)||!near(a,b,1e-7))bad++;}
+  return {ok:valid>=6&&bad===0};
+}
+/* the reference recurrence, computed straight from the terms (not from the polynomials), for verification */
+const refFromTerms=terms=>{const S=Math.max(...terms.map(t=>t.d-t.p));
+  return env=>{const n=env.n;let top=0,rest=0;terms.forEach(t=>{const s=t.d-t.p;const v=fv(t.k)*ff(n+s,t.d);if(s===S)top+=v;else rest+=v*env[COFF[s]];});return -rest/top;};};
+const checkPoly=(user,fn,v='x',dom=[-1.2,1.2])=>checkExpr(user,env=>fn(env[v]),[v],{domain:{[v]:dom}});
+const checkStart=(user,starts)=>{let x;try{x=Expr.evalNumber(cleanAns(user));}catch(e){return {ok:false,err:e.message};}return {ok:starts.some(s=>Math.abs(x-s)<1e-9)};};
+
+/* ============================================================ TeX builders */
+const xpT=(p,v)=>p===0?'':p===1?v:`${v}^{${p}}`;
+const dT=(d,f)=>f+"'".repeat(d);
+const rootT=r=>r===0?'n':`(n${r>0?'+':'-'}${Math.abs(r)})`;
+const rootS=r=>`(n+(${r}))`;
+function coefMono(k,body,first){const neg=k.n<0,ab=fabs(k);const co=(fone(ab)&&body)?'':ftex(ab);return (first?(neg?'-':''):(neg?' - ':' + '))+co+body;}
+function odeSide(terms,f,v){
+  const byD={};terms.forEach(t=>{(byD[t.d]=byD[t.d]||[]).push(t);});
+  const ds=Object.keys(byD).map(Number).sort((a,b)=>b-a);let out='';
+  ds.forEach(d=>{const ts=byD[d].slice().sort((a,b)=>a.p-b.p);
+    if(ts.length===1)out+=coefMono(ts[0].k,xpT(ts[0].p,v)+dT(d,f),out==='');
+    else{let poly='';ts.forEach(t=>{poly+=coefMono(t.k,xpT(t.p,v),poly==='');});out+=(out===''?'':' + ')+`(${poly})`+dT(d,f);}});
+  return out||'0';
+}
+function odeTex(terms,{f='y',v='x'}={}){
+  const D=Math.max(...terms.map(t=>t.d));
+  if(D>1)return odeSide(terms,f,v)+'=0';
+  const L=terms.filter(t=>t.d===D),Rt=terms.filter(t=>t.d!==D).map(t=>({...t,k:fneg(t.k)}));
+  return odeSide(L,f,v)+'='+odeSide(Rt,f,v);
+}
+const withC=(co,s)=>co+(co&&/[n})]$/.test(co)?'\\,':'')+cT(s);
+function termCoefTex(t){const s=t.d-t.p;const fs=[];for(let j=0;j<t.d;j++)fs.push(rootT(s-j));
+  const ab=fabs(t.k);const co=(fone(ab)?'':ftex(ab))+fs.join('');return {neg:t.k.n<0,tex:withC(co,s)};}
+function termCoefStr(t){const s=t.d-t.p;const fs=[];for(let j=0;j<t.d;j++)fs.push(rootS(s-j));return [`(${fstr(t.k)})`,...fs,cT(s)].join('*');}
+const termTex=(t,f='y',v='x')=>coefMono(t.k,xpT(t.p,v)+dT(t.d,f),true);
+function signedJoin(items){let out='';items.forEach((it,i)=>{out+=(i===0?(it.neg?'-':''):(it.neg?' - ':' + '))+it.tex;});return out||'0';}
+function sumCTex(pairs){return signedJoin(pairs.map(({s,p})=>{const neg=plead(p).n<0;return {neg,tex:withC(coefPolyTex(neg?negp(p):p),s)};}));}
+function denTexOf(k,roots){const kt=fone(k)?'':(k.n===-1&&k.d===1)?'-':ftex(k);
+  if(!roots.length)return kt===''?'1':kt==='-'?'-1':kt;
+  if(roots.length===1&&kt==='')return roots[0]===0?'n':`n${roots[0]>0?'+':'-'}${Math.abs(roots[0])}`;
+  return kt+roots.map(rootT).join('');}
+const denStrOf=(k,roots)=>'('+[`(${fstr(k)})`,...roots.map(rootS)].join('*')+')';
+/* the simplified recurrence c_{n+S} = ... */
+function recTex(an){
+  const lhs=cT(an.S);const dt=an.den?denTexOf(an.den.k,an.den.roots):ptex(an.A);const hasDen=dt!=='1';
+  if(an.lows.length===1){const s=an.lows[0];let p=an.Ns[s];const neg=plead(p).n<0;if(neg)p=negp(p);const sg=neg?'-':'';
+    const one=p.length===1&&fone(p[0]);
+    if(!hasDen)return `${lhs}=${sg}${withC(coefPolyTex(p),s)}`;
+    if(one)return `${lhs}=${sg}\\frac{${cT(s)}}{${dt}}`;
+    const pt=coefPolyTex(p).replace(/^\((.*)\)$/,'$1');   /* 2(n-1) keeps its factor; a bare (n-1) loses the parentheses */
+    return `${lhs}=${sg}\\frac{${pt}}{${dt}}\\,${cT(s)}`;}
+  const allNeg=an.lows.every(s=>plead(an.Ns[s]).n<0);
+  const num=sumCTex(an.lows.map(s=>({s,p:allNeg?negp(an.Ns[s]):an.Ns[s]})));
+  return `${lhs}=${allNeg?'-':''}${hasDen?`\\frac{${num}}{${dt}}`:num}`;
+}
+const recStr=an=>'('+an.lows.map(s=>`${pstr(an.Ns[s])}*${cT(s)}`).join('+')+')/'+(an.den?denStrOf(an.den.k,an.den.roots):pstr(an.A));
+/* the unsimplified coefficient equation A(n) c_{n+S} = sum N_s(n) c_{n+s} */
+function recEqTex(an){const lhs=an.den?(fone(an.den.k)?'':ftex(an.den.k))+an.den.all.map(rootT).join(''):`(${ptex(an.A)})`;
+  return `${lhs}${lhs?'\\,':''}${cT(an.S)}=${sumCTex(an.lows.map(s=>({s,p:an.N[s]})))}`;}
+/* each term rewritten as a sum of x^n, and the combined bracket */
+const termStart=t=>Math.max(0,t.p-t.d);
+const termSumTex=(t,f,v)=>{const c=termCoefTex(t);return `${termTex(t,f,v)}=\\sum_{n=${termStart(t)}}^{\\infty}${c.neg?'-':''}${c.tex}\\,${v}^n`;};
+const bracketTex=terms=>signedJoin(terms.map(termCoefTex));
+/* one step of the recurrence with numbers: c_{m+S} = [sum N_s(m) c_{m+s}] / A(m) */
+function stepTex(an,c,m){
+  const parts=an.lows.filter(s=>m+s>=0).map(s=>`${fptex(pev(an.N[s],m))}\\cdot ${fptex(c[m+s])}`);
+  return `c_{${m+an.S}}=\\frac{${parts.length?parts.join('+'):'0'}}{${ftex(pev(an.A,m))}}=${ftex(c[m+an.S])}`;
+}
+/* polynomial from chosen coefficient indices */
+function polyOf(c,idx,v='x'){let tex='';const parts=[];
+  idx.forEach(i=>{const a=c[i];if(fz(a))return;const neg=a.n<0,ab=fabs(a);const body=xpT(i,v);const co=(fone(ab)&&body)?'':ftex(ab);
+    tex+=(tex===''?(neg?'-':''):(neg?' - ':' + '))+co+body;parts.push(`(${fstr(a)})*${v}^${i}`);});
+  return {tex:tex||'0',str:parts.join('+')||'0',fn:x=>idx.reduce((s,i)=>s+fv(c[i])*Math.pow(x,i),0)};}
+const icTex=(S,c,f)=>S===2?`${f}(0)=${ftex(c[0])},\\ ${f}'(0)=${ftex(c[1])}`:`${f}(0)=${ftex(c[0])}`;
+const cListTex=(c,upto)=>{const out=[];for(let i=0;i<=upto&&i<c.length;i++)out.push(`c_{${i}}=${ftex(c[i])}`);return out.join(',\\ ');};
+function recSolution(an,f='y',v='x'){
+  return `Shift every term to ${M(v+'^n')}: ${an.terms.map(t=>M(termSumTex(t,f,v))).join(', ')}. The coefficient of ${M(v+'^n')} is ${M(bracketTex(an.terms))}, and it must be 0: ${M(recEqTex(an))}`+
+    (an.cancelled.length?`, and the factor ${an.cancelled.map(r=>M(rootT(r))).join(' and ')} cancels`:'')+`. So ${M(recTex(an))}`+(an.m0?` for ${M('n\\ge '+an.m0)}`:'')+'.';
+}
+
+/* ============================================================ random ODE families (terms with k·x^p·y^(d)) */
+const FAMS={
+  harm:()=>{const a=pick([1,2,3,4,9,-1,-4]);return [T(1,0,2),T(a,0,0)];},
+  xyp:()=>{const a=pick([1,-1,2,-2,3,-3]),b=rint(-3,3);return [T(1,0,2),T(a,1,1)].concat(b?[T(b,0,0)]:[]);},
+  airy:()=>{const a=pick([1,-1,2,-2,3]);return [T(1,0,2),T(a,1,0)];},
+  legendre:()=>{const b=pick([1,-1]),a=pick([-2,-1,1,2,3]),e=rnz(-6,6);return [T(1,0,2),T(b,2,2),T(a,1,1),T(e,0,0)];},
+  damped:()=>{const a=pick([1,-1,2,-2]),b=rnz(-4,4);return [T(1,0,2),T(a,0,1),T(b,0,0)];},
+  dampedPhys:()=>{const a=pick([1,2,3,4]),b=rint(1,6);return [T(1,0,2),T(a,0,1),T(b,0,0)];},
+  exp1:()=>{const a=pick([1,-1,2,-2,3,-3]);return [T(1,0,1),T(-a,0,0)];},
+  gauss1:()=>{const a=pick([1,-1,2,-2,3,-3,4]);return [T(1,0,1),T(-a,1,0)];},
+  binom1:()=>{const b=pick([1,-1,2]),a=pick([1,2,3,-1,-2]);return [T(1,0,1),T(b,1,1),T(-a,0,0)];},
+};
+const PFQ8=[T(1,0,2),T(-1,1,1),T(1,0,0)];
+const ACT2=[T(1,0,2),T(3,1,1),T(-1,0,0)];
+const icsFor=S=>S===2?pick([[rnz(-3,3),0],[0,rnz(-3,3)],[rnz(-3,3),rnz(-3,3)],[rnz(-3,3),rnz(-3,3)]]):[rnz(-3,4)];
+
+/* ============================================================ question types */
+const Q={};
+
+/* ---------- chapter 1: models ---------- */
+const MODEL_NAMES=['exponential','logistic','simple harmonic','damped','circuit'];
+const WORDS=[
+  ()=>{const k=pick([0.2,0.3,0.5,0.04,1.5]);return {model:0,prompt:`A culture of bacteria grows at a rate proportional to its size, with proportionality constant ${k} per hour. Let ${M('B(t)')} be the number of bacteria after ${M('t')} hours.`,
+    label:M(R`\dfrac{dB}{dt}=`),vars:['B'],dom:{B:[1,50]},ans:`${k}B`,ansTex:`\\frac{dB}{dt}=${k}B`,
+    why:`"Proportional to its size" means a constant times ${M('B')}, and growth means the constant is positive.`};},
+  ()=>{const k=pick([0.15,0.2,0.05,0.3]);return {model:0,prompt:`A drug leaves the bloodstream at a rate proportional to the amount present, with constant ${k} per hour. Let ${M('D(t)')} be the amount (in mg) at time ${M('t')}.`,
+    label:M(R`\dfrac{dD}{dt}=`),vars:['D'],dom:{D:[1,50]},ans:`-${k}D`,ansTex:`\\frac{dD}{dt}=-${k}D`,
+    why:`The amount shrinks, so the rate is negative: ${M('k=-'+k)}. Decay is the same model as growth, with ${M('k\\lt 0')}.`};},
+  ()=>{const Mx=pick([200,400,1000]),k=pick([0.001,0.002,0.005]);return {model:1,prompt:`A pond can support at most ${Mx} frogs. The frog population ${M('F(t)')} grows at a rate proportional both to ${M('F')} and to the room left for growth, ${M(Mx+'-F')}, with constant ${k}.`,
+    label:M(R`\dfrac{dF}{dt}=`),vars:['F'],dom:{F:[1,Mx]},ans:`${k}F(${Mx}-F)`,ansTex:`\\frac{dF}{dt}=${k}F(${Mx}-F)`,
+    why:`"Proportional to both" means the product. This is ${M('dy/dt=ky(M-y)')} with carrying capacity ${M('M='+Mx)}.`};},
+  ()=>{const m=pick([1,2,4]),w=pick([4,9,16,25,3]);const k=m*w;return {model:2,prompt:`A ${m} kg mass hangs from a spring of stiffness ${k} N/m, with no friction. Let ${M('h(t)')} be its displacement from equilibrium.`,
+    label:M("h''="),vars:['h'],dom:{h:[-3,3]},ans:`-${w}h`,ansTex:`h''=-${w}h`,
+    why:`Newton and Hooke give ${M(`${m===1?'':m}h''=-${k}h`)}, so ${M(`h''=-\\tfrac{${k}}{${m}}h=-${w}h`)}. In course notation ${M('\\omega=k/m='+w)}.`};},
+  ()=>{const m=pick([1,2]),b=pick([2,4,6]),w=pick([4,5,9,10]);const k=m*w;const lam=Fr(b,2*m);const bm=Fr(b,m);return {model:3,two:true,lam,w,
+    prompt:`A ${m} kg mass on a spring of stiffness ${k} N/m moves through oil, which adds a damping force with coefficient ${M('b='+b)}. Let ${M('h(t)')} be its displacement.`,
+    why:`Newton gives ${M(`${m===1?'':m}h''=-${b}h'-${k}h`)}. Divide by ${M('m='+m)}: ${M(`h''+${ftex(bm)}h'+${w}h=0`)}. Match it with ${M("h''+2\\lambda h'+\\omega h=0")}: ${M('\\lambda=\\tfrac{b}{2m}='+ftex(lam))} and ${M('\\omega=\\tfrac km='+w)}.`};},
+  ()=>{const Rr=pick([2,4,6]),L=pick([1,2,3]),E=pick([6,12,24]);const g=Fr(E,L),h=Fr(Rr,L);return {model:4,prompt:`A circuit has a resistance of ${Rr} Ω in series with an inductance of ${L} H, and a constant applied voltage of ${E} V. Let ${M('C(t)')} be the current.`,
+    label:M(R`\dfrac{dC}{dt}=`),vars:['C'],dom:{C:[0,5]},ans:`(${E}-${Rr}C)/${L}`,ansTex:`\\frac{dC}{dt}=\\frac{${E}-${Rr}C}{${L}}=${ftex(g)}-${fone(h)?'':ftex(h)}C`,
+    why:`The circuit law is ${M('RC+L\\,dC/dt=E')}, so ${M(`${Rr}C+${L===1?'':L}\\,\\dfrac{dC}{dt}=${E}`)}.`};},
+];
+Q.modelWords={name:'model from a description',
+  gen(){return pick(WORDS)();},
+  render(q,el){el.innerHTML=`<p class="prompt">${q.prompt}</p><p class="prompt">Which model is this? Then ${q.two?`write it in the course form ${M("h''+2\\lambda h'+\\omega h=0")} and give the two parameters.`:'write the differential equation.'}</p>`;
+    q.get=choiceButtons(el,MODEL_NAMES.map((l,i)=>({label:l,value:i})));
+    if(q.two){numIn(el,'l',M('\\lambda='));numIn(el,'w',M('\\omega='));}else numIn(el,'f',q.label,{wide:true});},
+  check(q,el){const r=q.two?Gall(el,[['l',checkNumber(val(el,'l'),fv(q.lam))],['w',checkNumber(val(el,'w'),q.w)]]):G(el,'f',checkExpr(val(el,'f'),q.ans,q.vars,{domain:q.dom}));
+    const v=q.get();if(v===null)return {ok:false,msg:'Pick the model too.'};
+    if(!r.ok)return r;if(v!==q.model)return {ok:false,msg:'The equation is right. Look again at which model it is.'};return {ok:true};},
+  solution(q){return `This is the <b>${MODEL_NAMES[q.model]}</b> model. ${q.why}`+(q.two?'':` So ${M(q.ansTex)}.`);}
+};
+Q.logistic={name:'logistic: where it rises and falls',
+  gen(){const Mx=pick([80,120,500,1200,3000]);let tex,rate;
+    if(Math.random()<0.5){const r=pick([0.5,1,2,3]);tex=`\\frac{dP}{dt}=${r===1?'':r}P\\left(1-\\frac{P}{${Mx}}\\right)`;rate=P=>r*P*(1-P/Mx);}
+    else{const k=pick([0.01,0.002,0.05]);tex=`\\frac{dP}{dt}=${k}P(${Mx}-P)`;rate=P=>k*P*(Mx-P);}
+    return {Mx,tex,rate};},
+  render(q,el){el.innerHTML=`<p class="prompt">A population ${M('P(t)\\ge 0')} follows</p>${D(q.tex)}<p class="prompt">For which ${M('P')} is the population increasing, and for which is it decreasing? Which values of ${M('P')} are constant solutions?</p><p class="small muted">Intervals like <code>(0, 80)</code> or <code>(80, inf)</code>, or inequalities like <code>0 &lt; P &lt; 80</code>. List the constant solutions with commas.</p>`;
+    numIn(el,'inc','Increasing for',{wide:true});numIn(el,'dec','Decreasing for',{wide:true});numIn(el,'eq','Constant solutions',{wide:true});},
+  check(q,el){return Gall(el,[['inc',checkInterval(val(el,'inc'),{lo:0,hi:q.Mx,loIn:false,hiIn:false})],['dec',checkInterval(val(el,'dec'),{lo:q.Mx,hi:Infinity,loIn:false,hiIn:false})],
+    ['eq',checkNumberList(val(el,'eq'),[0,q.Mx])]]);},
+  solution(q){return `The right side is a positive constant times ${M('P')} times a factor that is positive for ${M('P\\lt '+q.Mx)} and negative for ${M('P\\gt '+q.Mx)}. So for ${M('P\\ge 0')}: increasing on ${M(`(0,${q.Mx})`)}, decreasing on ${M(`(${q.Mx},\\infty)`)}. It is zero at ${M('P=0')} and ${M('P='+q.Mx)} (the carrying capacity), the two constant solutions. For example at ${M('P='+(q.Mx/2))} the rate is ${M(fmtDec(q.rate(q.Mx/2),2))}, and at ${M('P='+(2*q.Mx))} it is ${M(fmtDec(q.rate(2*q.Mx),2))}.`;}
+};
+Q.springParams={name:'read a spring equation',
+  gen(){const m=pick([1,2,3,4]),w=pick([1,2,4,5,9,10,16]),b=pick([0,0,1,2,3,4,6]);return {m,w,b,k:m*w,lam:Fr(b,2*m)};},
+  render(q,el){const terms=[T(q.m,0,2)].concat(q.b?[T(q.b,0,1)]:[]).concat([T(q.k,0,0)]);
+    el.innerHTML=`<p class="prompt">An object on a spring satisfies</p>${D(odeTex(terms,{f:'h',v:'t'}))}<p class="prompt">Write it in the course form ${M("h''+2\\lambda h'+\\omega h=0")}. What are ${M('\\lambda')} and ${M('\\omega')}?</p><p class="small muted">Fractions are fine. Type 0 if there is no damping.</p>`;
+    numIn(el,'l',M('\\lambda='));numIn(el,'w',M('\\omega='));},
+  check(q,el){return Gall(el,[['l',checkNumber(val(el,'l'),fv(q.lam))],['w',checkNumber(val(el,'w'),q.w)]]);},
+  solution(q){const bm=Fr(q.b,q.m);const head=q.m===1?`The coefficient of ${M("h''")} is already 1: `:`Divide by the mass ${M('m='+q.m)} so ${M("h''")} has coefficient 1: `;
+    return head+`${M(`h''${q.b?'+'+(fone(bm)?'':ftex(bm))+"h'":''}+${q.w}h=0`)}. Then ${M('\\omega=k/m='+q.k+'/'+q.m+'='+q.w)}`+
+      (q.b?`, and ${M('2\\lambda='+ftex(bm))} gives ${M('\\lambda=b/(2m)='+ftex(q.lam))}.`
+         :`. There is no ${M("h'")} term, so ${M('\\lambda=0')}: no damping. This is simple harmonic motion with frequency ${M('\\sqrt{\\omega}='+(Number.isInteger(Math.sqrt(q.w))?Math.sqrt(q.w):'\\sqrt{'+q.w+'}'))}.`);}
+};
+Q.trial={name:'test a trial solution',
+  gen(){return tryGen(()=>{const kind=pick(['exp','exp','pow']);const r1=rint(-4,4);const r2=Math.random()<0.15?r1:rint(-4,4);if(r1===0&&r2===0)return null;
+      const roots=[...new Set([r1,r2])];let terms,trial,charTex;
+      if(kind==='exp'){const p=-(r1+r2),qq=r1*r2;terms=[T(1,0,2)].concat(p?[T(p,0,1)]:[]).concat(qq?[T(qq,0,0)]:[]);trial='e^{rt}';charTex=ptex(ptrim([Fr(qq),Fr(p),F1]),'r');}
+      else{const a=1-(r1+r2),b=r1*r2;terms=[T(1,2,2)].concat(a?[T(a,1,1)]:[]).concat(b?[T(b,0,0)]:[]);trial='t^{r}';charTex=ptex(ptrim([Fr(b),Fr(a-1),F1]),'r');}
+      /* verify: each root makes the residual vanish at sample points, and the trial fails for a non-root */
+      const res=(r,t)=>terms.reduce((s,x)=>{const dv=kind==='exp'?Math.pow(r,x.d)*Math.exp(r*t):ff(r,x.d)*Math.pow(t,r-x.d);return s+fv(x.k)*Math.pow(t,x.p)*dv;},0);
+      if(!roots.every(r=>Math.abs(res(r,0.7))<1e-9&&Math.abs(res(r,1.3))<1e-9))return null;
+      if(Math.abs(res(9,1.3))<1e-6)return null;
+      return {kind,roots,terms,trial,charTex,r1,r2};},()=>({kind:'exp',roots:[2,3],terms:[T(1,0,2),T(-5,0,1),T(6,0,0)],trial:'e^{rt}',charTex:'r^{2} - 5r + 6',r1:2,r2:3}));},
+  render(q,el){el.innerHTML=`<p class="prompt">For which numbers ${M('r')} is ${M('y='+q.trial)} a solution of</p>${D(odeTex(q.terms,{v:'t'}))}<p class="small muted">Enter every such ${M('r')}, separated by commas.</p>`;
+    numIn(el,'r',M('r='),{wide:true});},
+  check(q,el){return G(el,'r',checkNumberList(val(el,'r'),q.roots));},
+  solution(q){const sub=q.kind==='exp'?`${M("y'=re^{rt}")} and ${M("y''=r^2e^{rt}")}. Every term has the factor ${M('e^{rt}')}, which is never 0`
+      :`${M("y'=rt^{r-1}")} and ${M("y''=r(r-1)t^{r-2}")}. Every term becomes a multiple of ${M('t^r')}`;
+    const fac=r=>r===0?'r':`(r${r>0?'-':'+'}${Math.abs(r)})`;const fs=q.r1===q.r2?(q.r1===0?'r^2':`${fac(q.r1)}^2`):fac(q.r1)+fac(q.r2);
+    return `Substitute: ${sub}, so you need ${M(q.charTex+'=0')}, that is ${M(fs+'=0')}. Answer: ${M('r='+q.roots.join(',\\ '))}.`;}
+};
+
+/* ---------- chapter 2: series to recurrence ---------- */
+const SHIFT_POOL=[[0,2],[0,1],[1,1],[2,2],[1,0],[2,0],[1,2],[2,1],[3,2]];
+Q.shiftTerm={name:'shift a term to x^n',
+  gen(){return tryGen(()=>{const [p,d]=pick(SHIFT_POOL);const k=pick([1,1,1,2,3,-1,-2,4]);const t={k:Fr(k),p,d};const s=d-p;
+      const starts=[];for(let n=Math.max(0,p-d);n<=p;n++)starts.push(n);
+      const str=termCoefStr(t);
+      /* verify the stored general term: sum it against k x^p y^(d) computed directly from a random polynomial y */
+      const c=[];for(let i=0;i<=9;i++)c.push(rint(-3,3));const x0=0.4;
+      let lhs=0;for(let i=d;i<=9;i++)lhs+=c[i]*ff(i,d)*Math.pow(x0,i-d);lhs*=k*Math.pow(x0,p);
+      const g=compileC(str).f;let rhs=0;for(let n=starts[0];n+s<=9;n++){const env={n};env[COFF[s]]=c[n+s]||0;rhs+=g(env)*Math.pow(x0,n);}
+      if(!near(lhs,rhs,1e-9))return null;
+      return {t,s,starts,str,ct:termCoefTex(t)};},()=>({t:T(1,0,2),s:2,starts:[0],str:'(n+2)*(n+1)*c_{n+2}',ct:termCoefTex(T(1,0,2))}));},
+  render(q,el){el.innerHTML=`<p class="prompt">With ${M(R`y=\sum_{n=0}^{\infty}c_nx^n`)}, write the term</p>${D(termTex(q.t))}<p class="prompt">as one sum ${M(R`\sum_{n=n_0}^{\infty}a_n\,x^n`)} in which every term shows ${M('x^n')}. Give the coefficient ${M('a_n')} and the starting index ${M('n_0')}.</p><p class="small muted">Write coefficients as <code>c_n</code>, <code>c_{n+1}</code>, <code>c_{n-2}</code>: an underscore starts the subscript, and the right arrow leaves it.</p>`;
+    numIn(el,'co',M('a_n='),{xwide:true,placeholder:'like (n+1)c_{n+1}'});numIn(el,'st',M('n_0='));},
+  check(q,el){return Gall(el,[['co',checkRecur(val(el,'co'),q.str,{allowed:[-3,-2,-1,0,1,2,3],n0:q.starts[q.starts.length-1]})],['st',checkStart(val(el,'st'),q.starts)]]);},
+  hint(q,el){hintBox(el,`Write ${M(dT(q.t.d,'y'))} as a sum first${q.t.p?`, multiply by ${M(xpT(q.t.p,'x'))}`:''}, then read off the power of ${M('x')}. Shift the index so that power becomes ${M('x^n')}.`);},
+  solution(q){const {t,s}=q;const k=ftex(t.k);const prod=[];for(let j=0;j<t.d;j++)prod.push(rootT(-j));const pr=prod.join('');
+    const e=t.p-t.d;const pow=e===0?'x^n':`x^{n${e>0?'+':'-'}${Math.abs(e)}}`;
+    const kx=(t.k.n===1&&t.k.d===1?'':t.k.n===-1&&t.k.d===1?'-':k)+xpT(t.p,'x');
+    const startNote=q.starts.length>1?` Starting at ${M('n='+q.starts[0])} is also correct, because the terms below ${M('n='+q.starts[q.starts.length-1])} are 0.`:'';
+    return `${M(`${termTex(t)}=${kx}\\sum_{n=${t.d}}^{\\infty}${pr}${pr?'\\,':''}c_n x^{n${t.d?'-'+t.d:''}}=\\sum_{n=${t.d}}^{\\infty}${t.k.n<0?'-':''}${(fone(fabs(t.k))?'':ftex(fabs(t.k)))+pr}${pr?'\\,':''}c_n\\,${pow}`)}. `+
+      (s===0?`The power is already ${M('x^n')}, so no shift is needed.`:`Replace ${M('n')} by ${M(s>0?`n+${s}`:`n-${-s}`)} to turn the power into ${M('x^n')}; the start ${M('n='+t.d)} becomes ${M('n='+(t.d-s))}.`)+
+      ` Result: ${M(`\\sum_{n=${q.starts[q.starts.length-1]}}^{\\infty}${q.ct.neg?'-':''}${q.ct.tex}\\,x^n`)}.${startNote}`;}
+};
+const REC_FAMS=['xyp','xyp','harm','airy','legendre','damped','exp1','gauss1','binom1'];
+function recQ(terms){const an=analyze(terms);const str=recStr(an);const allowed=[-3,-2,-1,0,1,2].filter(o=>o<an.S);
+  if(!checkRecur(str,refFromTerms(terms),{allowed,n0:an.m0}).ok)return null;
+  const c=coeffs(an,an.S===2?[2,-1]:[3],9);if(!c||!solvesODE(terms,c))return null;
+  return {terms,an,str,allowed};}
+Q.recurrence={name:'recurrence from the ODE',
+  gen(){return tryGen(()=>recQ(FAMS[pick(REC_FAMS)]()),()=>recQ(PFQ8));},
+  render(q,el){el.innerHTML=`<p class="prompt">Assume ${M(R`y=\sum_{n=0}^{\infty}c_nx^n`)} solves</p>${D(odeTex(q.terms))}<p class="prompt">Substitute, collect the coefficient of ${M('x^n')}, and solve for the coefficient with the highest index. The formula should hold for ${M('n\\ge '+q.an.m0)}.</p>`+
+      (q.an.forced.length?`<p class="prompt">One sum starts late, so the ${M('x^0')} equation has fewer terms than the rest. What does it force?</p>`:'')+
+      `<p class="small muted">Type earlier coefficients as <code>c_n</code>, <code>c_{n-1}</code>, <code>c_{n+1}</code>: an underscore starts the subscript, and the right arrow leaves it.</p>`;
+    numIn(el,'r',M(cT(q.an.S)+'='),{xwide:true,placeholder:'in terms of n and earlier c'});
+    q.an.forced.forEach(i=>numIn(el,'z'+i,M(`c_{${i}}=`)));},
+  check(q,el){return Gall(el,[['r',checkRecur(val(el,'r'),refFromTerms(q.terms),{allowed:q.allowed,n0:q.an.m0})]].concat(q.an.forced.map(i=>['z'+i,checkNumber(val(el,'z'+i),0)])));},
+  hint(q,el){hintBox(el,`Each term as a sum of ${M('x^n')}: ${q.terms.map(t=>M(termSumTex(t,'y','x'))).join(', ')}.`);},
+  solution(q){const a0=pev(q.an.A,0);return recSolution(q.an)+(q.an.forced.length?` The ${M('x^0')} equation has only one term, ${M(`${fone(a0)?'':ftex(a0)}c_{${q.an.S}}=0`)}, because the other sum has not started yet. So ${q.an.forced.map(i=>M(`c_{${i}}=0`)).join(', ')}.`:'');}
+};
+
+/* ---------- chapter 3: initial values ---------- */
+function nextQ(fams,{f='y',v='x',note=null}={}){
+  const terms=FAMS[pick(fams)]();const an=analyze(terms);const ics=icsFor(an.S);if(ics.every(x=>x===0))return null;
+  const c=coeffs(an,ics,an.S+4);if(!c||!solvesODE(terms,c))return null;
+  const idx=[an.S,an.S+1,an.S+2];if(idx.some(i=>c[i].d>5000||Math.abs(fv(c[i]))>500))return null;if(idx.every(i=>fz(c[i])))return null;
+  return {terms,an,c,idx,f,v,note:note?note(terms):''};
+}
+function makeNext(name,fams,opts={}){return {name,
+  gen(){return tryGen(()=>nextQ(fams,opts),()=>{const an=analyze(PFQ8);return {terms:PFQ8,an,c:coeffs(an,[2,0],6),idx:[2,3,4],f:'y',v:'x',note:''};});},
+  render(q,el){el.innerHTML=`<p class="prompt">${q.note}Let ${M(`${q.f}=\\sum_{n=0}^{\\infty}c_n${q.v}^n`)} be the power series solution of</p>${D(odeTex(q.terms,{f:q.f,v:q.v})+',\\qquad '+icTex(q.an.S,q.c,q.f))}<p class="prompt">Find the next three coefficients after the ones the initial conditions give.</p><p class="small muted">Exact values. Fractions like <code>-5/12</code> are fine, and 0 is a legitimate answer.</p>`;
+    q.idx.forEach(i=>numIn(el,'c'+i,M(`c_{${i}}=`)));},
+  check(q,el){return Gall(el,q.idx.map(i=>['c'+i,checkNumber(val(el,'c'+i),fv(q.c[i]))]));},
+  hint(q,el){hintBox(el,`The recurrence is ${M(recTex(q.an))}${q.an.m0?' for '+M('n\\ge '+q.an.m0):''}. Start from ${M(cListTex(q.c,q.an.S-1))}.`);},
+  solution(q){return `The recurrence is ${M(recTex(q.an))}`+(q.an.m0?` for ${M('n\\ge '+q.an.m0)}`:'')+(q.an.forced.length?`, and the ${M(q.v+'^0')} equation forces ${q.an.forced.map(i=>M(`c_{${i}}=0`)).join(', ')}`:'')+
+    `. The initial conditions give ${M(cListTex(q.c,q.an.S-1))}. Then ${q.idx.map(i=>M(stepTex(q.an,q.c,i-q.an.S))).join(', ')}.`;}
+};}
+Q.next=makeNext('next coefficients',['xyp','xyp','airy','legendre','damped','harm','exp1','gauss1','binom1']);
+function nonzeroQ(mode){
+  const terms=FAMS[pick(['xyp','xyp','airy','legendre','harm','gauss1','exp1','binom1'])]();const an=analyze(terms);const ics=icsFor(an.S);if(ics.every(x=>x===0))return null;
+  const c=coeffs(an,ics,10);if(!c||!solvesODE(terms,c))return null;
+  let use,k=0,deg=0;
+  if(mode==='count'){k=pick([2,3,3,4]);const nz=[];c.forEach((x,i)=>{if(!fz(x))nz.push(i);});if(nz.length<k)return null;use=nz.slice(0,k);}
+  else{deg=pick([3,4,4,5]);use=[];for(let i=0;i<=deg;i++)if(!fz(c[i]))use.push(i);if(use.length<2)return null;}
+  if(use.some(i=>c[i].d>20000||Math.abs(fv(c[i]))>1000))return null;
+  return {terms,an,c,use,k,deg,poly:polyOf(c,use)};
+}
+const nzFallback=mode=>()=>{const an=analyze(PFQ8);const c=coeffs(an,[2,0],10);const use=mode==='count'?[0,2,4]:[0,2];return {terms:PFQ8,an,c,use,k:3,deg:3,poly:polyOf(c,use)};};
+const nzSolution=q=>{const top=Math.max(...q.use,q.deg);
+  return `${recSolution(q.an)} Start from ${M(cListTex(q.c,q.an.S-1))}${q.an.forced.length?' (and '+q.an.forced.map(i=>M(`c_{${i}}=0`)).join(', ')+')':''} and run it: ${M(cListTex(q.c,top))}. `;};
+Q.firstNonzero={name:'first nonzero terms',
+  gen(){return tryGen(()=>nonzeroQ('count'),nzFallback('count'));},
+  render(q,el){el.innerHTML=`<p class="prompt">Solve by power series:</p>${D(odeTex(q.terms)+',\\qquad '+icTex(q.an.S,q.c,'y'))}<p class="prompt">Find the first <b>${q.k} nonzero terms</b> of the Maclaurin series of the solution.</p><p class="small muted">Enter them as a polynomial, like <code>2 - x^2 - x^4/12</code>.</p>`;
+    numIn(el,'p',M('y\\approx'),{xwide:true,placeholder:'a polynomial in x'});},
+  check(q,el){return G(el,'p',checkPoly(val(el,'p'),q.poly.fn));},
+  hint(q,el){hintBox(el,`The recurrence is ${M(recTex(q.an))}${q.an.m0?' for '+M('n\\ge '+q.an.m0):''}. Count only the terms that are not zero.`);},
+  solution(q){return nzSolution(q)+`The first ${q.k} nonzero terms: ${M('y\\approx '+q.poly.tex)}.`;}
+};
+Q.taylorDeg={name:'Taylor polynomial from the ODE',
+  gen(){return tryGen(()=>nonzeroQ('degree'),nzFallback('degree'));},
+  render(q,el){el.innerHTML=`<p class="prompt">Solve by power series:</p>${D(odeTex(q.terms)+',\\qquad '+icTex(q.an.S,q.c,'y'))}<p class="prompt">Find the Maclaurin polynomial of <b>degree ${q.deg}</b>, ${M('T_{'+q.deg+'}(x)')}, of the solution.</p><p class="small muted">Every power up to ${M('x^{'+q.deg+'}')}, so leave out only the zero terms.</p>`;
+    numIn(el,'p',M('T_{'+q.deg+'}(x)='),{xwide:true,placeholder:'a polynomial in x'});},
+  check(q,el){return G(el,'p',checkPoly(val(el,'p'),q.poly.fn));},
+  hint(q,el){hintBox(el,`The recurrence is ${M(recTex(q.an))}${q.an.m0?' for '+M('n\\ge '+q.an.m0):''}. You need ${M('c_0')} through ${M('c_{'+q.deg+'}')}.`);},
+  solution(q){const z=q.deg+1-q.use.length;return nzSolution(q)+`Keep every power up to ${M('x^{'+q.deg+'}')}: ${M('T_{'+q.deg+'}(x)='+q.poly.tex)}.`+(z?` Of the ${q.deg+1} powers ${M('1,x,\\dots,x^{'+q.deg+'}')}, ${z} ${z===1?'has':'have'} coefficient 0, so the polynomial has only ${q.use.length} nonzero term${q.use.length===1?'':'s'}.`:'');}
+};
+const eT=(a,body)=>(a===1?'':a===-1?'-':String(a))+body;
+const expPat=(A,a)=>`c_n=\\frac{${a===1?A:`${A}\\cdot ${a<0?`(${a})`:a}^n`}}{n!}`;
+const CF=[
+  ()=>{const a=pick([2,-1,3,-2,1,-3]),A=pick([1,2,3,-1,5]);const ex=a===1?'x':a===-1?'-x':a+'x';return {terms:[T(1,0,1),T(-a,0,0)],ics:[A],f:x=>A*Math.exp(a*x),str:`(${A})*e^((${a})*x)`,
+    tex:eT(A,`e^{${ex}}`),pat:expPat(A,a),why:a===1?'the exponential series':`the exponential series with ${M('x')} replaced by ${M(ex)}`};},
+  ()=>{const a=pick([2,-2,4,-4,1,-1]),A=pick([1,2,3,-1]);const h=Fr(a,2);const ex=(fone(h)?'':(h.n===-1&&h.d===1)?'-':ftex(h))+'x^2';return {terms:[T(1,0,1),T(-a,1,0)],ics:[A],f:x=>A*Math.exp(a*x*x/2),str:`(${A})*e^((${a}/2)*x^2)`,
+    tex:eT(A,`e^{${ex}}`),pat:`c_{2k}=\\frac{${A}\\left(${ftex(h)}\\right)^k}{k!},\\ c_{\\text{odd}}=0`,why:`the exponential series with ${M('x')} replaced by ${M(ex)}`};},
+  ()=>{const k=pick([2,3,4,-1,-2]);return {terms:[T(1,0,1),T(1,1,1),T(-k,0,0)],ics:[1],f:x=>Math.pow(1+x,k),str:`(1+x)^(${k})`,
+    tex:`(1+x)^{${k}}`,pat:`c_n=\\binom{${k}}{n}`,why:k>0?`the binomial series for ${M(`(1+x)^{${k}}`)}, which stops after ${M('x^{'+k+'}')} because the factor ${M('(k-n)')} hits 0`:`the binomial series for ${M(`(1+x)^{${k}}`)}`};},
+  ()=>{const k=pick([1,2]),A=pick([1,2,3,-2]);return {terms:[T(1,0,1),T(-1,1,1),T(-k,0,0)],ics:[A],f:x=>A*Math.pow(1-x,-k),str:`(${A})/(1-x)^(${k})`,
+    tex:k===1?`\\frac{${A}}{1-x}`:`\\frac{${A}}{(1-x)^2}`,pat:k===1?`c_n=${A}`:`c_n=${A}(n+1)`,why:k===1?'a geometric series':`the derivative of the geometric series, ${M(R`\sum(n+1)x^n=\frac{1}{(1-x)^2}`)}`};},
+  ()=>{const a=pick([1,2,3]),A=pick([1,2,-1,3]),sg=pick([1,-1]);const ex=(sg<0?'-':'')+(a===1?'':a)+'x';return {terms:[T(1,0,2),T(-a*a,0,0)],ics:[A,sg*a*A],f:x=>A*Math.exp(sg*a*x),str:`(${A})*e^((${sg*a})*x)`,
+    tex:eT(A,`e^{${ex}}`),pat:expPat(A,sg*a),why:`${sg*a===1?'the exponential series':`the exponential series with ${M('x')} replaced by ${M(ex)}`} (the condition ${M("y'(0)="+(sg*a*A))} lines the two chains up)`};},
+  ()=>{const [lam,par,A]=pick([[2,1,pick([1,2,3,-2])],[4,0,pick([1,2,-1,3])],[6,1,pick([3,-3,6])],[8,0,pick([3,-3,1])]]);
+    const ics=par?[0,A]:[A,0];const terms=[T(1,0,2),T(-2,1,1),T(lam,0,0)];const an=analyze(terms);const c=coeffs(an,ics,10);const idx=[];c.forEach((x,i)=>{if(!fz(x))idx.push(i);});const P=polyOf(c,idx);
+    return {terms,ics,f:P.fn,str:P.str,tex:P.tex,pat:'c_n=0\\text{ from some point on}',why:'a polynomial, because the factor in the numerator of the recurrence hits 0 and every later coefficient in that chain is 0'};},
+  ()=>{const B=pick([2,3,5,-4]);return {terms:PFQ8,ics:[0,B],f:x=>B*x,str:`${B}*x`,tex:`${B}x`,pat:`c_1=${B},\\ c_3=\\frac{(1-1)c_1}{6}=0`,why:'a polynomial: the odd chain stops at once and the even chain is 0'};},
+  ()=>{const A=pick([1,2,-1,3]);const terms=[T(1,0,2),T(-1,2,2),T(-2,1,1),T(6,0,0)];return {terms,ics:[A,0],f:x=>A*(1-3*x*x),str:`(${A})*(1-3x^2)`,tex:`${A===1?'':A===-1?'-':A}(1-3x^2)`,pat:'c_2=-3c_0,\\ c_4=0',why:`a polynomial: the numerator of the recurrence is ${M('(n+3)(n-2)')}, which is 0 at ${M('n=2')}`};},
+];
+Q.closedForm={name:'recognize the closed form',
+  gen(){return tryGen(()=>{const q=pick(CF)();const an=analyze(q.terms);
+      /* verify: the recurrence's series sums to the claimed function, and the exact coefficients satisfy the ODE */
+      const cf=coeffsF(an,q.ics,40);const ok=[0.3,-0.25].every(x=>{let s=0;cf.forEach((c,i)=>{s+=c*Math.pow(x,i);});return near(s,q.f(x),1e-9);});if(!ok)return null;
+      const c=coeffs(an,q.ics,6);if(!c||!solvesODE(q.terms,c))return null;
+      return {...q,an,c};},()=>{const terms=[T(1,0,1),T(-2,0,0)];const an=analyze(terms);return {terms,ics:[3],f:x=>3*Math.exp(2*x),str:'3e^(2x)',tex:'3e^{2x}',pat:'c_n=\\frac{3\\cdot 2^n}{n!}',why:'the exponential series',an,c:coeffs(an,[3],6)};});},
+  render(q,el){el.innerHTML=`<p class="prompt">Solve by power series:</p>${D(odeTex(q.terms)+',\\qquad '+icTex(q.an.S,q.c,'y'))}<p class="prompt">Compute enough coefficients to see the pattern, then recognize the sum as a function you know.</p><p class="small muted">Write ${M('y(x)')} in closed form, like <code>3e^(2x)</code> or <code>1/(1-x)</code>.</p>`;
+    numIn(el,'y',M('y(x)='),{xwide:true,placeholder:'a function of x'});},
+  check(q,el){return G(el,'y',checkExpr(val(el,'y'),env=>q.f(env.x),['x'],{domain:{x:[-0.5,0.5]}}));},
+  hint(q,el){hintBox(el,`The recurrence is ${M(recTex(q.an))}${q.an.m0?' for '+M('n\\ge '+q.an.m0):''}, and the first coefficients are ${M(cListTex(q.c,6))}.`);},
+  solution(q){return `The recurrence is ${M(recTex(q.an))}${q.an.m0?' for '+M('n\\ge '+q.an.m0):''}. From the initial conditions: ${M(cListTex(q.c,6))}. The pattern is ${M(q.pat)}, which is ${q.why}. So ${M('y='+q.tex)}. Check it by substituting into the ODE.`;}
+};
+function logisticCoefs(r,Mx,P0,N){const c=[P0];const rM=fdiv(r,Mx);
+  for(let n=0;n<N;n++){let conv=F0;for(let i=0;i<=n;i++)conv=fadd(conv,fmul(c[i],c[n-i]));const v=fdiv(fsub(fmul(r,c[n]),fmul(rM,conv)),Fr(n+1));if(!fok(v))return null;c.push(v);}
+  return c;}
+const logisticTrue=(r,Mx,P0)=>t=>Mx/(1+((Mx-P0)/P0)*Math.exp(-r*t));
+/* independent check of the first four logistic coefficients: P'=F(P), P''=F'(P)P', P'''=F''(P)P'^2+F'(P)P'', and c_n=P^(n)(0)/n! */
+function logisticDerivOK(r,Mx,P0,c){const k=fdiv(r,Mx);const Fv=fsub(fmul(r,P0),fmul(k,fmul(P0,P0))),Fp=fsub(r,fmul(Fr(2),fmul(k,P0))),Fpp=fneg(fmul(Fr(2),k));
+  const d1=Fv,d2=fmul(Fp,d1),d3=fadd(fmul(Fpp,fmul(d1,d1)),fmul(Fp,d2));
+  return [P0,d1,fdiv(d2,Fr(2)),fdiv(d3,Fr(6))].every((w,i)=>w.n===c[i].n&&w.d===c[i].d);}
+Q.logisticT={name:'logistic Taylor polynomial',
+  gen(){return tryGen(()=>{let r,Mx,P0;
+      if(Math.random()<0.3){r=1;Mx=1;P0=pick([Fr(1,2),Fr(1,3),Fr(1,4),Fr(2,3)]);}
+      else{r=pick([1,2,3]);Mx=pick([10,20,50,100]);P0=fmul(Fr(Mx),pick([Fr(1,2),Fr(1,4),Fr(1,5),Fr(1,10)]));}
+      const c=logisticCoefs(Fr(r),Fr(Mx),P0,3);if(!c)return null;if(c.some(x=>x.d>100000))return null;
+      if(!logisticDerivOK(Fr(r),Fr(Mx),P0,c))return null;
+      return {r,Mx,P0,c};},()=>({r:1,Mx:1,P0:Fr(1,2),c:logisticCoefs(F1,F1,Fr(1,2),3)}));},
+  render(q,el){const eq=q.Mx===1?`\\frac{dy}{dt}=${q.r===1?'':q.r}y(1-y)`:`\\frac{dy}{dt}=${q.r===1?'':q.r}y\\left(1-\\frac{y}{${q.Mx}}\\right)`;
+    el.innerHTML=`<p class="prompt">Use the differential equation to find ${M('T_3(t)=c_0+c_1t+c_2t^2+c_3t^3')} for the solution of</p>${D(eq+',\\qquad y(0)='+ftex(q.P0))}<p class="small muted">Exact values. The ${M('y^2')} term needs the product of two series.</p>`;
+    ['1','2','3'].forEach(i=>numIn(el,'c'+i,M(`c_{${i}}=`)));},
+  check(q,el){return Gall(el,[1,2,3].map(i=>['c'+i,checkNumber(val(el,'c'+i),fv(q.c[i]))]));},
+  hint(q,el){const kk=Fr(q.r,q.Mx);hintBox(el,`Write the equation as ${M(`y'=${q.r===1?'':q.r}y-${fone(kk)?'':ftex(kk)}y^2`)} and use ${M('y^2=c_0^2+2c_0c_1t+(2c_0c_2+c_1^2)t^2+\\cdots')}. Match the ${M('t^0')}, ${M('t^1')}, ${M('t^2')} coefficients.`);},
+  solution(q){const kk=Fr(q.r,q.Mx),k=fone(kk)?'':ftex(kk),rr=q.r===1?'':q.r,c=q.c;
+    return `Write ${M(`y'=${rr}y-${k}y^2`)} with ${M('c_0='+ftex(c[0]))}. Match powers of ${M('t')}: ${M(`c_1=${rr}c_0-${k}c_0^2=${ftex(c[1])}`)}; ${M(`2c_2=${rr}c_1-${k}${k?'\\cdot ':''}2c_0c_1`)}, so ${M('c_2='+ftex(c[2]))}; ${M(`3c_3=${rr}c_2-${k}(2c_0c_2+c_1^2)`)}, so ${M('c_3='+ftex(c[3]))}. Thus ${M('T_3(t)='+polyOf(c,[0,1,2,3],'t').tex)}.`;}
+};
+/* course problems, verbatim, rotated so each comes up in turn */
+const W15C=[Fr(100),Fr(1360,7),Fr(8976,49),Fr(555424,5145)];
+const BESSEL=[T(1,2,2),T(1,1,1),T(1,2,0)];
+const IVP_ITEMS=[
+  {tag:'Practice final (Fall 2025) · Problem 8',
+   html:()=>`<p class="prompt">Consider the differential equation</p>${D("y''-xy'+y=0\\qquad\\text{with } y(0)=2,\\ y'(0)=0.")}<p class="prompt">(a) Suppose that ${M(R`y(x)=\sum_{n=0}^{\infty}c_nx^n`)}. Use the differential equation to find a recursive relation for the coefficients ${M('c_n')}.</p><p class="prompt">(b) Find the first 3 nonzero terms in the Maclaurin polynomial for the solution to the given differential equation.</p>`,
+   inputs:[['r',M('c_{n+2}='),{xwide:true,placeholder:'in terms of n and c_n'}],['p',M('y\\approx'),{xwide:true}]],
+   check:el=>Gall(el,[['r',checkRecur(val(el,'r'),refFromTerms(PFQ8),{allowed:[-2,-1,0,1],n0:0})],['p',checkPoly(val(el,'p'),x=>2-x*x-Math.pow(x,4)/12)]]),
+   solve:()=>({r:recStr(analyze(PFQ8)),p:'2-x^2-x^4/12'}),
+   sol:()=>`${recSolution(analyze(PFQ8))} With ${M('c_0=2')}, ${M('c_1=0')}: every odd coefficient is 0, ${M('c_2=-1')}, ${M('c_4=-\\tfrac{1}{12}')}, so the first three nonzero terms are ${M('2-x^2-\\tfrac{1}{12}x^4')}.`,
+   verify:()=>{const c=coeffs(analyze(PFQ8),[2,0],6);return solvesODE(PFQ8,c)&&fv(c[2])===-1&&near(fv(c[4]),-1/12)&&fz(c[3]);}},
+  {tag:'Week 15 HW · Problem 2(c)',
+   html:()=>`<p class="prompt">A population ${M('P')} is modeled by the differential equation</p>${D(R`\frac{dP}{dt}=2P\left(1-\frac{P}{3500}\right)`)}<p class="prompt">(c) If the initial population is 100 people, use the differential equation to find ${M('T_3(t)')} (centered at 0) of the function ${M('P(t)')}.</p><p class="small muted">Exact coefficients, as fractions.</p>`,
+   inputs:[['p',M('T_3(t)='),{xwide:true,placeholder:'a polynomial in t'}]],
+   check:el=>G(el,'p',checkPoly(val(el,'p'),t=>W15C.reduce((s,a,i)=>s+fv(a)*Math.pow(t,i),0),'t',[-0.8,0.8])),
+   solve:()=>({p:'100+(1360/7)t+(8976/49)t^2+(555424/5145)t^3'}),
+   sol:()=>`Write ${M("P'=2P-\\tfrac{1}{1750}P^2")} with ${M('c_0=100')}. Constant terms: ${M('c_1=200-\\tfrac{10000}{1750}=\\tfrac{1360}{7}')}. ${M('t')} terms: ${M('2c_2=2c_1-\\tfrac{2c_0c_1}{1750}')}, so ${M('c_2=\\tfrac{1360}{7}\\cdot\\tfrac{33}{35}=\\tfrac{8976}{49}')}. ${M('t^2')} terms: ${M('3c_3=2c_2-\\tfrac{2c_0c_2+c_1^2}{1750}')}, so ${M('c_3=\\tfrac{555424}{5145}')}. ${M('T_3(t)=100+\\tfrac{1360}{7}t+\\tfrac{8976}{49}t^2+\\tfrac{555424}{5145}t^3')}.`,
+   verify:()=>{const c=logisticCoefs(Fr(2),Fr(3500),Fr(100),3);return !!c&&c.every((x,i)=>x.n===W15C[i].n&&x.d===W15C[i].d)&&logisticDerivOK(Fr(2),Fr(3500),Fr(100),c);}},
+  {tag:'Week 15 HW · Problem 3',
+   html:()=>`<p class="prompt">The Bessel function of order ${M('n')} is a solution to the differential equation ${M("x^2y''+xy'+(x^2-n^2)y=0")} with ${M("y(0)=1,\\ y'(0)=0")}, which has many applications in physics and engineering.</p><p class="prompt">Consider the Bessel function of order 0, which is the solution to the differential equation</p>${D("x^2y''+xy'+(x^2)y=0\\qquad\\text{with } y(0)=1,\\ y'(0)=0.")}<p class="prompt">Use the differential equation to find the degree 4 Maclaurin polynomial of the Bessel function of order 0.</p>`,
+   inputs:[['p',M('T_4(x)='),{xwide:true}]],
+   check:el=>G(el,'p',checkPoly(val(el,'p'),x=>1-x*x/4+Math.pow(x,4)/64)),
+   solve:()=>({p:'1-x^2/4+x^4/64'}),
+   sol:()=>`Here no term needs the usual shift: ${M("x^2y''=\\sum n(n-1)c_nx^n")} and ${M("xy'=\\sum nc_nx^n")} already show ${M('x^n')}, while ${M('x^2y=\\sum_{n\\ge2}c_{n-2}x^n')} moves up two. The ${M('x^n')} coefficient is ${M('n(n-1)c_n+nc_n+c_{n-2}=n^2c_n+c_{n-2}=0')} for ${M('n\\ge2')}, and the ${M('x^1')} equation gives ${M('c_1=0')}. So ${M('c_n=-\\frac{c_{n-2}}{n^2}')}: ${M('c_0=1,\\ c_2=-\\tfrac14,\\ c_4=\\tfrac{1}{64}')}, odd ones 0. ${M('T_4(x)=1-\\tfrac14x^2+\\tfrac1{64}x^4')}.`,
+   verify:()=>solvesODE(BESSEL,[F1,F0,Fr(-1,4),F0,Fr(1,64)])},
+  {tag:'Lecture notes Nov 12 · Activity 1',
+   html:()=>`<p class="prompt">Logistic growth, approximate solution. Suppose that ${M('y(t)')} satisfies</p>${D(R`\frac{dy}{dt}=y(1-y),\qquad y(0)=\tfrac12.`)}<p class="prompt">Use the differential equation to find ${M(R`T_3(t)=\sum_{n=0}^{3}c_nt^n`)} centered at 0 for the function ${M('y(t)')}.</p>`,
+   inputs:[['p',M('T_3(t)='),{xwide:true,placeholder:'a polynomial in t'}]],
+   check:el=>G(el,'p',checkPoly(val(el,'p'),t=>0.5+t/4-t*t*t/48,'t')),
+   solve:()=>({p:'1/2+t/4-t^3/48'}),
+   sol:()=>`With ${M("y'=y-y^2")} and ${M('c_0=\\tfrac12')}: ${M('c_1=c_0-c_0^2=\\tfrac14')}; ${M('2c_2=c_1-2c_0c_1=0')}; ${M('3c_3=c_2-(2c_0c_2+c_1^2)=-\\tfrac1{16}')}. So ${M('T_3(t)=\\tfrac12+\\tfrac14t-\\tfrac1{48}t^3')}. The exact solution is ${M('\\frac{e^t}{1+e^t}')}.`,
+   verify:()=>{const c=logisticCoefs(F1,F1,Fr(1,2),3);return !!c&&fstr(c[1])==='1/4'&&fz(c[2])&&fstr(c[3])==='-1/48'&&logisticDerivOK(F1,F1,Fr(1,2),c);}},
+  {tag:'Lecture notes Nov 12 · Activity 2',
+   html:()=>`<p class="prompt">Consider the differential equation</p>${D("f''(x)+3xf'(x)-f(x)=0,\\qquad f(0)=2,\\ f'(0)=0.")}<p class="prompt">(a) Find at least the first four nonzero terms in the Maclaurin polynomial for the solution.</p><p class="prompt">(b) Work with the general power series formula to find a recursive relation.</p>`,
+   inputs:[['p',M('f(x)\\approx'),{xwide:true}],['r',M('c_{n+2}='),{xwide:true,placeholder:'in terms of n and c_n'}]],
+   check:el=>Gall(el,[['p',checkPoly(val(el,'p'),x=>2+x*x-5*Math.pow(x,4)/12+11*Math.pow(x,6)/72)],['r',checkRecur(val(el,'r'),refFromTerms(ACT2),{allowed:[-2,-1,0,1],n0:0})]]),
+   solve:()=>({p:'2+x^2-(5/12)x^4+(11/72)x^6',r:recStr(analyze(ACT2))}),
+   sol:()=>`${recSolution(analyze(ACT2),'f','x')} With ${M('c_0=2')} and ${M('c_1=0')}, all odd coefficients are 0. ${M('n=0')}: ${M('c_2=1')}; ${M('n=2')}: ${M('c_4=-\\tfrac5{12}')}; ${M('n=4')}: ${M('c_6=\\tfrac{11}{72}')}. So ${M('f(x)=2+x^2-\\tfrac5{12}x^4+\\tfrac{11}{72}x^6+\\cdots')}.`,
+   verify:()=>{const c=coeffs(analyze(ACT2),[2,0],6);return solvesODE(ACT2,c)&&fstr(c[2])==='1'&&fstr(c[4])==='-5/12'&&fstr(c[6])==='11/72';}},
+  {tag:'Problem session Nov 23 · Optional practice',
+   html:()=>`<p class="prompt">Solve a first-order ODE using a Maclaurin series:</p>${D("y'=2xy,\\qquad y(0)=1.")}<p class="prompt">Find a recurrence for the coefficients (the worksheet calls them ${M('a_n')}; use ${M('c_n')} here). Which coefficients vanish? Use the remaining coefficients to identify the function.</p><p class="small muted">The recurrence should hold for ${M('n\\ge1')}.</p>`,
+   inputs:[['r',M('c_{n+1}='),{xwide:true,placeholder:'in terms of n and c_{n-1}'}],['c1',M('c_1=')],['y',M('y(x)='),{xwide:true}]],
+   check:el=>Gall(el,[['r',checkRecur(val(el,'r'),refFromTerms([T(1,0,1),T(-2,1,0)]),{allowed:[-2,-1,0],n0:1})],['c1',checkNumber(val(el,'c1'),0)],['y',checkExpr(val(el,'y'),env=>Math.exp(env.x*env.x),['x'],{domain:{x:[-0.8,0.8]}})]]),
+   solve:()=>({r:'2c_{n-1}/(n+1)',c1:'0',y:'e^(x^2)'}),
+   sol:()=>`${M("y'=\\sum_{n\\ge0}(n+1)c_{n+1}x^n")} and ${M('2xy=2\\sum_{n\\ge1}c_{n-1}x^n')}. The right side has no constant term, so ${M('c_1=0')}. For ${M('n\\ge1')}: ${M('(n+1)c_{n+1}=2c_{n-1}')}, so ${M('c_{n+1}=\\frac{2c_{n-1}}{n+1}')}. Every odd coefficient is 0; the even ones are ${M('c_{2k}=\\frac{c_{2k-2}}{k}')}, so ${M('c_{2k}=\\frac{1}{k!}')} and ${M('y=\\sum\\frac{(x^2)^k}{k!}=e^{x^2}')}.`,
+   verify:()=>{const tm=[T(1,0,1),T(-2,1,0)];const c=coeffs(analyze(tm),[1],8);return solvesODE(tm,c)&&near(fv(c[6]),1/6)&&fz(c[1]);}},
+  {tag:'Final review section 23 · Quick example',
+   html:()=>`<p class="prompt">Solve by power series:</p>${D("y'=2y,\\qquad y(0)=3.")}<p class="prompt">Give ${M('T_3(x)')} and the exact solution.</p>`,
+   inputs:[['p',M('T_3(x)='),{xwide:true}],['y',M('y(x)='),{xwide:true}]],
+   check:el=>Gall(el,[['p',checkPoly(val(el,'p'),x=>3+6*x+6*x*x+4*x*x*x)],['y',checkExpr(val(el,'y'),env=>3*Math.exp(2*env.x),['x'],{domain:{x:[-0.8,0.8]}})]]),
+   solve:()=>({p:'3+6x+6x^2+4x^3',y:'3e^(2x)'}),
+   sol:()=>`${M('\\sum(n+1)c_{n+1}x^n=2\\sum c_nx^n')} gives ${M('c_{n+1}=\\frac{2c_n}{n+1}')}. From ${M('c_0=3')}: ${M('c_1=6,\\ c_2=6,\\ c_3=4')}, so ${M('T_3(x)=3+6x+6x^2+4x^3')}. The pattern ${M('c_n=3\\cdot2^n/n!')} gives ${M('y=3e^{2x}')}.`,
+   verify:()=>{const tm=[T(1,0,1),T(-2,0,0)];const c=coeffs(analyze(tm),[3],3);return solvesODE(tm,c)&&c.map(fstr).join()==='3,6,6,4';}},
+];
+function poolType(name,items){let i=rint(0,items.length-1);return {name,
+  gen(){const it=items[(i++)%items.length];if(!it.verify())throw new Error('stored answer failed verification: '+it.tag);return {it};},
+  render(q,el){el.innerHTML=srcTag(q.it.tag)+q.it.html();q.it.inputs.forEach(([k,lab,o])=>numIn(el,k,lab,o||{}));},
+  check(q,el){return q.it.check(el);},
+  solution(q){return q.it.sol();}
+};}
+Q.ivpPool=poolType('course problems: series solutions',IVP_ITEMS);
+
+/* ---------- chapter 4: harmonic motion ---------- */
+Q.evenOdd={name:'even and odd coefficient formulas',
+  gen(){return tryGen(()=>{const sgn=pick([1,1,1,-1]);const w=pick([1,2,3,4,5,6,9]);const A=rnz(-5,7),B=pick([0,rnz(-4,5),rnz(-4,5)]);
+      const terms=[T(1,0,2),T(sgn*w,0,0)];const an=analyze(terms);const c=coeffs(an,[A,B],9);if(!c||!solvesODE(terms,c))return null;
+      const base=sgn>0?`(-${w})`:`${w}`;const ev=`(${A})*${base}^n/(2n)!`,od=B===0?'0':`(${B})*${base}^n/(2n+1)!`;
+      const gE=Expr.compile(ev),gO=Expr.compile(od);
+      for(let n=0;n<=4;n++){if(!near(gE({n}),fv(c[2*n]),1e-9)||!near(gO({n}),fv(c[2*n+1]),1e-9))return null;}
+      return {terms,an,w,sgn,A,B,ev,od,c};},()=>{const terms=[T(1,0,2),T(3,0,0)];return {terms,an:analyze(terms),w:3,sgn:1,A:7,B:2,ev:'7*(-3)^n/(2n)!',od:'2*(-3)^n/(2n+1)!',c:coeffs(analyze(terms),[7,2],9)};});},
+  render(q,el){el.innerHTML=`<p class="prompt">Let ${M(R`h=\sum_{n=0}^{\infty}c_nt^n`)} solve</p>${D(odeTex(q.terms,{f:'h',v:'t'})+`,\\qquad h(0)=${q.A},\\ h'(0)=${q.B}`)}<p class="prompt">The recurrence skips an index, so the even and odd coefficients form separate chains. Give each chain as a formula in ${M('n')}.</p><p class="small muted">Use <code>(2n)!</code>, and a power like <code>(-3)^n</code> for the signs.</p>`;
+    numIn(el,'e',M('c_{2n}='),{wide:true});numIn(el,'o',M('c_{2n+1}='),{wide:true});},
+  check(q,el){return Gall(el,[['e',checkExprInt(val(el,'e'),q.ev,['n'],{domain:{n:[0,7]}})],['o',checkExprInt(val(el,'o'),q.od,['n'],{domain:{n:[0,7]}})]]);},
+  hint(q,el){hintBox(el,`The recurrence is ${M(recTex(q.an))}. Write out ${M('c_2')}, ${M('c_4')}, ${M('c_6')} in terms of ${M('c_0')} and look at what each step multiplies by.`);},
+  solution(q){const r=q.sgn>0?`-${q.w}`:`${q.w}`,rr=q.sgn>0?`(-${q.w})`:`${q.w}`;
+    return `${recSolution(q.an,'h','t')} Each step multiplies by ${M(r)} and divides by the next two integers, so after ${M('n')} steps: ${M(`c_{2n}=\\frac{${rr}^n}{(2n)!}c_0`)} and ${M(`c_{2n+1}=\\frac{${rr}^n}{(2n+1)!}c_1`)}. With ${M('c_0='+q.A)} and ${M('c_1='+q.B)}: ${M(`c_{2n}=\\frac{${q.A}\\cdot ${rr}^n}{(2n)!}`)}, ${M(q.B===0?'c_{2n+1}=0':`c_{2n+1}=\\frac{${q.B}\\cdot ${rr}^n}{(2n+1)!}`)}.`;}
+};
+function harmTex(A,B,w,v='t'){const sq=Math.sqrt(w),isSq=Number.isInteger(sq);const arg=isSq?(sq===1?v:`${sq}${v}`):`\\sqrt{${w}}\\,${v}`;   /* 4t, or sqrt(3) t */
+  const items=[];if(A)items.push({neg:A<0,tex:`${Math.abs(A)===1?'':Math.abs(A)}\\cos(${arg})`});
+  if(B){if(isSq){const f=Fr(Math.abs(B),sq);items.push({neg:B<0,tex:`${fone(f)?'':ftex(f)}\\sin(${arg})`});}
+    else if(B%w===0){const q=Math.abs(B/w);items.push({neg:B<0,tex:`${q===1?'':q}\\sqrt{${w}}\\,\\sin(${arg})`});}   /* 5/sqrt(5) = sqrt(5) */
+    else items.push({neg:B<0,tex:`\\frac{${Math.abs(B)}}{\\sqrt{${w}}}\\sin(${arg})`});}
+  return signedJoin(items);}
+Q.harmClosed={name:'harmonic motion in closed form',
+  gen(){return tryGen(()=>{const m=pick([1,1,2,3]),w=pick([1,2,3,4,5,9,16]);const A=rint(-5,6),B=rint(-4,6);if(!A&&!B)return null;
+      const terms=[T(m,0,2),T(m*w,0,0)];const an=analyze(terms);const sq=Math.sqrt(w);const rt=Number.isInteger(sq)?String(sq):`sqrt(${w})`;
+      const str=`(${A})*cos(${rt}*t)+(${B})/(${rt})*sin(${rt}*t)`;const fn=t=>A*Math.cos(sq*t)+B/sq*Math.sin(sq*t);
+      const cf=coeffsF(an,[A,B],40);if(![0.5,1.1].every(t=>{let s=0;cf.forEach((c,i)=>{s+=c*Math.pow(t,i);});return near(s,fn(t),1e-9);}))return null;
+      if(!near(Expr.compile(str)({t:0.7}),fn(0.7),1e-12))return null;
+      return {m,w,A,B,terms,an,str,fn,tex:harmTex(A,B,w)};},()=>{const terms=[T(1,0,2),T(3,0,0)];return {m:1,w:3,A:7,B:2,terms,an:analyze(terms),str:'7cos(sqrt(3)t)+2/sqrt(3)*sin(sqrt(3)t)',fn:t=>7*Math.cos(Math.sqrt(3)*t)+2/Math.sqrt(3)*Math.sin(Math.sqrt(3)*t),tex:harmTex(7,2,3)};});},
+  render(q,el){el.innerHTML=`<p class="prompt">Solve by power series and write the answer in closed form:</p>${D(odeTex(q.terms,{f:'h',v:'t'})+`,\\qquad h(0)=${q.A},\\ h'(0)=${q.B}`)}<p class="small muted">Use <code>cos</code>, <code>sin</code>, and <code>sqrt</code>, like <code>2cos(sqrt(3)t) + sin(sqrt(3)t)/sqrt(3)</code>.</p>`;
+    numIn(el,'h',M('h(t)='),{xwide:true,placeholder:'a function of t'});},
+  check(q,el){return G(el,'h',checkExpr(val(el,'h'),env=>q.fn(env.t),['t'],{domain:{t:[0,3]}}));},
+  hint(q,el){hintBox(el,`${q.m>1?`Divide by ${M(String(q.m))} first: ${M(`h''+${q.w}h=0`)}, so ${M('\\omega='+q.w)}. `:''}The even chain starts at ${M('c_0=h(0)')} and rebuilds a cosine; the odd chain starts at ${M("c_1=h'(0)")} and rebuilds a sine.`);},
+  solution(q){const sq=Math.sqrt(q.w),isSq=Number.isInteger(sq);const rt=isSq?String(sq):`\\sqrt{${q.w}}`;const arg=isSq?(sq===1?'t':sq+'t'):`\\sqrt{${q.w}}\\,t`;
+    return `${q.m>1?`Divide by ${M(String(q.m))}: ${M(`h''+${q.w}h=0`)}, so ${M('\\omega='+q.w)}. `:`Here ${M('\\omega='+q.w)}. `}The recurrence ${M(`c_{n+2}=-\\frac{${q.w}c_n}{(n+2)(n+1)}`)} gives ${M(`c_{2n}=\\frac{(-1)^n${q.w}^nA}{(2n)!}`)} and ${M(`c_{2n+1}=\\frac{(-1)^n${q.w}^nB}{(2n+1)!}`)}, so ${M(`h=A\\cos(${arg})+\\frac{B}{${rt}}\\sin(${arg})`)} with ${M('A=h(0)='+q.A)}, ${M("B=h'(0)="+q.B)}: ${M('h(t)='+q.tex)}. Check: ${M("h'(0)="+q.B)}.`;}
+};
+Q.harmIC={name:'initial conditions of a spring',
+  gen(){return tryGen(()=>{const w=pick([2,3,4,5,6,9]),m=pick([1,2,4]);const k=m*w;const sc=pick(['rest','eq','both']);let A,B,desc;
+      if(sc==='rest'){A=rnz(-5,5);B=0;desc=`is pulled to ${M('h='+A)} and released from rest`;}
+      else if(sc==='eq'){A=0;B=rnz(-6,6);desc=`starts at equilibrium and is given an initial velocity of ${M(String(B))}`;}
+      else{A=rnz(-4,4);B=rnz(-4,4);desc=`starts at ${M('h='+A)} with velocity ${M(String(B))}`;}
+      const j=pick([2,3,4,5]);const terms=[T(1,0,2),T(w,0,0)];const an=analyze(terms);const c=coeffs(an,[A,B],6);if(!c||!solvesODE(terms,c))return null;
+      return {w,m,k,A,B,desc,j,terms,an,c};},()=>{const terms=[T(1,0,2),T(4,0,0)];const an=analyze(terms);return {w:4,m:1,k:4,A:3,B:0,desc:'is pulled to h = 3 and released from rest',j:2,terms,an,c:coeffs(an,[3,0],6)};});},
+  render(q,el){el.innerHTML=`<p class="prompt">A ${q.m} kg mass hangs on a spring of stiffness ${q.k} N/m with no friction, so its displacement satisfies ${M("h''+\\omega h=0")} with ${M('\\omega=k/m')}. The mass ${q.desc}.</p><p class="prompt">Writing ${M(R`h=\sum c_nt^n`)}, find ${M('c_0')}, ${M('c_1')}, and ${M('c_{'+q.j+'}')}.</p><p class="small muted">Exact values; fractions are fine.</p>`;
+    numIn(el,'c0',M('c_0='));numIn(el,'c1',M('c_1='));numIn(el,'cj',M('c_{'+q.j+'}='));},
+  check(q,el){return Gall(el,[['c0',checkNumber(val(el,'c0'),q.A)],['c1',checkNumber(val(el,'c1'),q.B)],['cj',checkNumber(val(el,'cj'),fv(q.c[q.j]))]]);},
+  hint(q,el){hintBox(el,`${M('c_0=h(0)')} is the starting position and ${M("c_1=h'(0)")} the starting velocity. Here ${M('\\omega='+q.k+'/'+q.m+'='+q.w)}.`);},
+  solution(q){const chain=q.j%2===0?'even':'odd';const steps=[];for(let i=2+(q.j%2);i<=q.j;i+=2)steps.push(M(stepTex(q.an,q.c,i-2)));
+    return `${M('c_0=h(0)='+q.A)} (position) and ${M("c_1=h'(0)="+q.B)} (velocity${q.B===0?': released from rest':''}). With ${M('\\omega='+q.k+'/'+q.m+'='+q.w)}, the recurrence is ${M(`c_{n+2}=-\\frac{${q.w}c_n}{(n+2)(n+1)}`)}, and ${M('c_{'+q.j+'}')} is on the ${chain} chain: ${steps.join(', ')}.`;}
+};
+Q.dampedNext=makeNext('coefficients of a damped spring',['dampedPhys'],{f:'h',v:'t',note:terms=>{const a=terms.find(t=>t.d===1).k,b=terms.find(t=>t.d===0).k;
+  return `Damped motion ${M("h''+2\\lambda h'+\\omega h=0")} with ${M('\\lambda='+ftex(fmul(a,Fr(1,2))))} and ${M('\\omega='+ftex(b))}. `;}});
+const SHM_ITEMS=[
+  {tag:'Problem session Nov 23 · Simple harmonic motion worksheet',
+   html:()=>`<p class="prompt">Find the position of the object using a Maclaurin series.</p>${D("h''+3h=0,\\qquad t\\ge0,\\qquad h(0)=7,\\ h'(0)=2.")}<p class="prompt">Give the even and odd coefficients as formulas in ${M('n')}, then ${M('h(t)')} in closed form.</p>`,
+   inputs:[['e',M('c_{2n}='),{wide:true}],['o',M('c_{2n+1}='),{wide:true}],['h',M('h(t)='),{xwide:true}]],
+   check:el=>Gall(el,[['e',checkExprInt(val(el,'e'),'7*(-3)^n/(2n)!',['n'],{domain:{n:[0,7]}})],['o',checkExprInt(val(el,'o'),'2*(-3)^n/(2n+1)!',['n'],{domain:{n:[0,7]}})],
+     ['h',checkExpr(val(el,'h'),env=>7*Math.cos(Math.sqrt(3)*env.t)+2/Math.sqrt(3)*Math.sin(Math.sqrt(3)*env.t),['t'],{domain:{t:[0,3]}})]]),
+   solve:()=>({e:'7*(-3)^n/(2n)!',o:'2*(-3)^n/(2n+1)!',h:'7cos(sqrt(3)t)+2/sqrt(3)*sin(sqrt(3)t)'}),
+   sol:()=>`Shift ${M("h''=\\sum(n+2)(n+1)c_{n+2}t^n")} and combine: ${M('(n+2)(n+1)c_{n+2}+3c_n=0')}. The even chain gives ${M('c_{2n}=\\frac{(-3)^n}{(2n)!}c_0')}, the odd chain ${M('c_{2n+1}=\\frac{(-3)^n}{(2n+1)!}c_1')}. With ${M('c_0=7')} and ${M('c_1=2')}: ${M('c_{2n}=\\frac{7(-3)^n}{(2n)!}')}, ${M('c_{2n+1}=\\frac{2(-3)^n}{(2n+1)!}')}. Put ${M('u=\\sqrt3\\,t')}: ${M('h(t)=7\\cos(\\sqrt3\\,t)+\\frac{2}{\\sqrt3}\\sin(\\sqrt3\\,t)')}.`,
+   verify:()=>{const tm=[T(1,0,2),T(3,0,0)];const c=coeffs(analyze(tm),[7,2],9);const gE=Expr.compile('7*(-3)^n/(2n)!'),gO=Expr.compile('2*(-3)^n/(2n+1)!');
+     return solvesODE(tm,c)&&[0,1,2,3,4].every(n=>near(gE({n}),fv(c[2*n]),1e-12)&&near(gO({n}),fv(c[2*n+1]),1e-12));}},
+];
+Q.shmSheet=poolType('worksheet: simple harmonic motion',SHM_ITEMS);
+
+/* ============================================================ chapter 1: models explorer */
+function rk4(f,Y0,t0,t1,n){const h=(t1-t0)/n;let Y=Y0.slice(),t=t0;const out=[[t,Y[0]]];
+  for(let i=0;i<n;i++){const k1=f(t,Y),k2=f(t+h/2,Y.map((v,j)=>v+h/2*k1[j])),k3=f(t+h/2,Y.map((v,j)=>v+h/2*k2[j])),k4=f(t+h,Y.map((v,j)=>v+h*k3[j]));
+    Y=Y.map((v,j)=>v+h/6*(k1[j]+2*k2[j]+2*k3[j]+k4[j]));t+=h;if(!Y.every(Number.isFinite)||Math.abs(Y[0])>1e6)break;out.push([t,Y[0]]);}
+  return out;}
+const clipPts=(pts,o)=>{const span=o.ymax-o.ymin;return pts.map(([x,y])=>[x,clamp(y,o.ymin-span,o.ymax+span)]);};
+function drawPath(plot,pts,opts){plot.poly(clipPts(pts,plot.o),{fill:null,stroke:opts.color,width:opts.width||2,close:false});}
+(function(){
+  const plot=new Plot2D('#modPlot',{xmin:0,xmax:10,ymin:0,ymax:12});
+  const MODELS=[
+    {lab:'Exponential',P:{k:0.3,y0:1},sl:[['k','k',-0.6,0.6,0.05],['y0','y(0)',0.5,6,0.5]],win:{xmin:0,xmax:8,ymin:0,ymax:12},
+      rhs:(t,Y,P)=>[P.k*Y[0]],Y0:P=>[P.y0],fam:P=>[0.5,1.5,2.5,3.5,5].map(v=>[v]),eqs:P=>[0],
+      txt:P=>`dy/dt = k·y with k = ${fmtDec(P.k,2)}<br>y(0) = ${fmtDec(P.y0,1)}, y′(0) = k·y(0) = ${fmtDec(P.k*P.y0,3)}<br>${P.k>0?'k &gt; 0: growth, and faster growth as y gets bigger':P.k<0?'k &lt; 0: decay toward 0':'k = 0: y never changes'}`},
+    {lab:'Logistic',P:{r:1,M:8,y0:0.5},sl:[['r','r',0.2,2,0.1],['M','M',2,11,0.5],['y0','y(0)',0.2,14,0.2]],win:{xmin:0,xmax:10,ymin:0,ymax:15},
+      rhs:(t,Y,P)=>[P.r*Y[0]*(1-Y[0]/P.M)],Y0:P=>[P.y0],fam:P=>[0.3,1,2,4,6,9,12,14].map(v=>[v]),eqs:P=>[0,P.M],
+      txt:P=>`dy/dt = r·y·(1 − y/M) with r = ${fmtDec(P.r,2)}, M = ${fmtDec(P.M,1)}<br>(course form k·y·(M − y) with k = r/M = ${fmtDec(P.r/P.M,3)})<br>y(0) = ${fmtDec(P.y0,1)}, y′(0) = ${fmtDec(P.r*P.y0*(1-P.y0/P.M),3)}<br>${Math.abs(P.y0-P.M)<1e-9?'y(0) = M: a constant solution':P.y0<P.M?'0 &lt; y &lt; M: y′ &gt; 0, rising toward M':'y &gt; M: y′ &lt; 0, falling toward M'}`},
+    {lab:'Simple harmonic',P:{w:4,A:2,B:0},sl:[['w','ω',0.25,9,0.25],['A','A = h(0)',-4,4,0.5],['B','B = h′(0)',-6,6,0.5]],win:{xmin:0,xmax:10,ymin:-6,ymax:6},
+      rhs:(t,Y,P)=>[Y[1],-P.w*Y[0]],Y0:P=>[P.A,P.B],fam:null,eqs:P=>[0],
+      txt:P=>`h″ = −ω·h with ω = ${fmtDec(P.w,2)}<br>frequency √ω = ${fmtDec(Math.sqrt(P.w),3)}, period 2π/√ω ≈ ${fmtDec(2*Math.PI/Math.sqrt(P.w),3)}<br>A = h(0) = ${fmtDec(P.A,1)}, B = h′(0) = ${fmtDec(P.B,1)}<br>amplitude √(A² + B²/ω) ≈ ${fmtDec(Math.sqrt(P.A*P.A+P.B*P.B/P.w),3)}`},
+    {lab:'Damped',P:{l:0.3,w:4,A:3,B:0},sl:[['l','λ',0,2.5,0.05],['w','ω',0.25,9,0.25],['A','A = h(0)',-4,4,0.5],['B','B = h′(0)',-6,6,0.5]],win:{xmin:0,xmax:10,ymin:-6,ymax:6},
+      rhs:(t,Y,P)=>[Y[1],-2*P.l*Y[1]-P.w*Y[0]],Y0:P=>[P.A,P.B],fam:null,eqs:P=>[0],
+      txt:P=>`h″ + 2λh′ + ωh = 0 with λ = ${fmtDec(P.l,2)}, ω = ${fmtDec(P.w,2)}<br>A = h(0) = ${fmtDec(P.A,1)}, B = h′(0) = ${fmtDec(P.B,1)}<br>${P.l===0?'λ = 0: no damping, this is simple harmonic motion':P.l*P.l<P.w?'λ² &lt; ω: it still swings, but each swing is smaller':'λ² ≥ ω: so much damping that it creeps back without swinging'}`},
+  ];
+  let cur=MODELS[1];
+  const box=$('#modPresets');
+  MODELS.forEach(mdl=>{const b=el('button',{class:'btn small'},mdl.lab);b.onclick=()=>{cur=mdl;$$('.btn',box).forEach(x=>x.classList.remove('on'));b.classList.add('on');buildSliders();draw();};box.appendChild(b);});
+  $$('.btn',box)[1].classList.add('on');
+  function buildSliders(){const sm=$('#modSliders');sm.innerHTML='';
+    cur.sl.forEach(([key,label,min,max,step])=>sliderRow(sm,{label,min,max,step,value:cur.P[key],onInput:v=>{cur.P[key]=v;draw();}}));}
+  function draw(){
+    Object.assign(plot.o,cur.win);plot.begin();const P=cur.P,o=cur.win;
+    cur.eqs(P).forEach(e=>{if(e>o.ymin&&e<o.ymax)plot.fn(()=>e,{color:'#16a34a',width:1.6,dash:[6,4]});});
+    if(cur.fam)cur.fam(P).forEach(Y0=>drawPath(plot,rk4((t,Y)=>cur.rhs(t,Y,P),Y0,0,o.xmax,300),{color:'#cbd2dc',width:1.4}));
+    drawPath(plot,rk4((t,Y)=>cur.rhs(t,Y,P),cur.Y0(P),0,o.xmax,600),{color:'#7c3aed',width:2.6});
+    const y0=cur.Y0(P)[0];if(y0>=o.ymin&&y0<=o.ymax)plot.point([0,y0],{color:'#7c3aed',r:5});
+    $('#modOut').innerHTML=cur.txt(P);
+  }
+  buildSliders();redrawOnShow('models',draw);draw();
+  new Drill({mount:'#drill-models',section:'models',goal:6,...mixDrill([Q.modelWords,Q.modelWords,Q.logistic,Q.springParams,Q.trial,Q.trial])});
+})();
+
+/* ============================================================ chapter 2: recurrence walkthrough + residual explorer */
+(function(){
+  let W,step=0;
+  const WT_FAMS=['xyp','xyp','airy','legendre','damped','exp1','gauss1','binom1','harm'];
+  function newW(){W=tryGen(()=>{const terms=FAMS[pick(WT_FAMS)]();const an=analyze(terms);
+      if(!checkRecur(recStr(an),refFromTerms(terms),{allowed:[-3,-2,-1,0,1].filter(o=>o<an.S),n0:an.m0}).ok)return null;return an;},()=>analyze(PFQ8));step=0;drawW();}
+  function drawW(){const an=W,D2=an.D;const L=[];
+    L.push(`<span class="t b">${M(odeTex(an.terms))}</span>`);
+    const ders=[R`y=\sum_{n=0}^{\infty}c_nx^n`,R`y'=\sum_{n=1}^{\infty}nc_nx^{n-1}`];if(D2>1)ders.push(R`y''=\sum_{n=2}^{\infty}n(n-1)c_nx^{n-2}`);
+    L.push(`<span class="${step>=1?'':'faint'}">1. ${ders.map(s=>M(s)).join(', &nbsp;')}</span>`);
+    L.push(`<span class="${step>=2?'':'faint'}">2. ${an.terms.map(t=>M(termSumTex(t,'y','x'))).join('<br>&nbsp;&nbsp;&nbsp;&nbsp;')}</span>`);
+    L.push(`<span class="${step>=3?'':'faint'}">3. ${M(`\\sum_{n}\\Big[${bracketTex(an.terms)}\\Big]x^n=0`)}${an.m0?` &nbsp;(every bracket is complete for ${M('n\\ge '+an.m0)})`:''}</span>`);
+    L.push(`<span class="${step>=4?'':'faint'}">4. ${M(recEqTex(an))}${an.cancelled.length?' &nbsp;(the factor '+an.cancelled.map(r=>M(rootT(r))).join(', ')+' cancels)':''}</span>`);
+    L.push(`<span class="${step>=5?'':'faint'}">5. <span class="t c">${M(recTex(an))}</span>${an.m0?` for ${M('n\\ge '+an.m0)}`:''}</span>`);
+    L.push(`<span class="${step>=6?'':'faint'}">6. ${an.forced.length?`The ${M('x^0')} equation has only one term, so ${an.forced.map(i=>M(`c_{${i}}=0`)).join(', ')}.`:`Every power uses the same formula, so it holds from ${M('n=0')}.`} Then ${M('c_0=y(0)')}${an.S===2?' and '+M("c_1=y'(0)")+' start it':' starts it'}.</span>`);
+    $('#wtExpr').innerHTML=L.join('<br>');
+    const st=['An ODE with polynomial coefficients. Press Next to assume a power series.',
+      'Differentiate term by term. Each derivative sum starts one index later.',
+      'Rewrite every term so it shows x^n. Multiplying by x^p raises the power; each derivative lowers it.',
+      'Add the sums. Like powers combine inside one bracket.',
+      'A power series equal to 0 has every coefficient 0. Set the bracket to 0.',
+      'Solve for the highest-index coefficient: that is the recurrence.',
+      'Check the lowest powers, then the initial conditions start the recurrence.'];
+    $('#wtStatus').textContent=st[step];
+    $('#wtPrev').disabled=step===0;$('#wtNext').disabled=step===6;
+    typeset($('#wtExpr'));
+  }
+  $('#wtNext').onclick=()=>{step=Math.min(6,step+1);drawW();};
+  $('#wtPrev').onclick=()=>{step=Math.max(0,step-1);drawW();};
+  $('#wtNew').onclick=newW;
+  newW();
+
+  /* residual explorer */
+  const RP=[
+    {n:"y″ − xy′ + y = 0",terms:PFQ8,c0:2,c1:0},
+    {n:"y″ − xy = 0",terms:[T(1,0,2),T(-1,1,0)],c0:1,c1:1},
+    {n:"y″ + 3xy′ − y = 0",terms:ACT2,c0:2,c1:0},
+    {n:"y″ + 4y = 0",terms:[T(1,0,2),T(4,0,0)],c0:1,c1:1},
+  ];
+  const plot=new Plot2D('#resPlot',{xmin:-1.5,xmax:1.5,ymin:-4,ymax:4});
+  let cur=RP[0],cs=[0,0,0];const sliders=[];
+  const box=$('#resPresets');
+  RP.forEach(p=>{const b=el('button',{class:'btn small'},p.n);b.onclick=()=>{cur=p;$$('.btn',box).forEach(x=>x.classList.remove('on'));b.classList.add('on');setup();};box.appendChild(b);});
+  $$('.btn',box)[0].classList.add('on');
+  ['c₂','c₃','c₄'].forEach((lab,i)=>sliders.push(sliderRow($('#resSliders'),{label:lab,min:-3,max:3,step:0.01,value:0,fmt:v=>fmtDec(v,2),onInput:v=>{cs[i]=v;draw();}})));
+  const coefsNow=()=>[cur.c0,cur.c1,...cs];
+  const truth=()=>coeffsF(analyze(cur.terms),[cur.c0,cur.c1],4);
+  function setup(){cs=[0,0,0];sliders.forEach(s=>s.set(0));
+    /* the coefficient equations for x^0, x^1, x^2, combined by index */
+    const lines=[0,1,2].map(m=>{const byI={};cur.terms.forEach(t=>{const i=m+t.d-t.p;if(i<0)return;const f=ff(i,t.d);if(!f)return;byI[i]=(byI[i]||0)+fv(t.k)*f;});
+      const items=Object.keys(byI).map(Number).sort((a,b)=>b-a).filter(i=>byI[i]!==0).map(i=>({neg:byI[i]<0,tex:(Math.abs(byI[i])===1?'':fmt(Math.abs(byI[i])))+`c_{${i}}`}));
+      return M(`x^{${m}}:\\ ${signedJoin(items)}=0`);});
+    $('#resEqs').innerHTML=`${M(`c_0=${cur.c0},\\ c_1=${cur.c1}`)}<br>`+lines.join('<br>');typeset($('#resEqs'));draw();}
+  function draw(){
+    plot.begin();const c=coefsNow();const r=residualF(cur.terms,c,9);
+    const Rf=x=>r.reduce((s,a,i)=>s+a*Math.pow(x,i),0);
+    plot.fn(Rf,{color:'#d97706',width:2.6});
+    const tr=truth();
+    const mark=(m)=>{const v=r[m];return Math.abs(v)<1e-9?'0 ✓':fmtDec(v,3);};
+    $('#resOut').innerHTML=`x⁰ coefficient: ${mark(0)}<br>x¹ coefficient: ${mark(1)}<br>x² coefficient: ${mark(2)}<br>`+
+      `higher powers: left over (they need c₅, c₆, …)<br>`+
+      (cs.every((v,i)=>Math.abs(v-tr[i+2])<1e-12)?`recurrence values: c₂ = ${fmt(tr[2])}, c₃ = ${fmt(tr[3])}, c₄ = ${fmt(tr[4])}`:'press "Use the recurrence" to see the exact values');
+  }
+  $('#resSnap').onclick=()=>{const tr=truth();cs=[tr[2],tr[3],tr[4]];sliders.forEach((s,i)=>s.set(cs[i]));draw();};
+  $('#resZero').onclick=setup;
+  redrawOnShow('series',draw);setup();
+  new Drill({mount:'#drill-series',section:'series',goal:6,...mixDrill([Q.shiftTerm,Q.shiftTerm,Q.recurrence,Q.recurrence,Q.recurrence])});
+})();
+
+/* ============================================================ chapter 3: the series solution closing in */
+function linearRHS(terms){const D=Math.max(...terms.map(t=>t.d));const P=d=>x=>terms.filter(t=>t.d===d).reduce((s,t)=>s+fv(t.k)*Math.pow(x,t.p),0);
+  const Ps=[];for(let d=0;d<=D;d++)Ps.push(P(d));
+  return {D,f:(x,Y)=>{const out=[];for(let i=0;i<D-1;i++)out.push(Y[i+1]);let s=0;for(let d=0;d<D;d++)s+=Ps[d](x)*Y[d];out.push(-s/Ps[D](x));return out;}};}
+function tableFn(pts){pts=pts.slice().sort((a,b)=>a[0]-b[0]);return x=>{if(x<pts[0][0]||x>pts[pts.length-1][0])return NaN;let lo=0,hi=pts.length-1;
+  while(hi-lo>1){const mid=(lo+hi)>>1;if(pts[mid][0]<=x)lo=mid;else hi=mid;}const [x0,y0]=pts[lo],[x1,y1]=pts[hi];return x1===x0?y0:y0+(y1-y0)*(x-x0)/(x1-x0);};}
+(function(){
+  const IVP=[
+    {n:'Practice final Q8',eq:"y″ − xy′ + y = 0, y(0) = 2, y′(0) = 0",terms:PFQ8,ics:[2,0],win:{xmin:-2.5,xmax:2.5,ymin:-12,ymax:4}},
+    {n:'Activity 2',eq:"f″ + 3xf′ − f = 0, f(0) = 2, f′(0) = 0",terms:ACT2,ics:[2,0],win:{xmin:-3,xmax:3,ymin:-1,ymax:6}},
+    {n:"y″ = xy",eq:"y″ − xy = 0, y(0) = 1, y′(0) = 0",terms:[T(1,0,2),T(-1,1,0)],ics:[1,0],win:{xmin:-8,xmax:2.5,ymin:-2,ymax:6}},
+    {n:"y′ = 2xy",eq:"y′ = 2xy, y(0) = 1 (exact: e^(x²))",terms:[T(1,0,1),T(-2,1,0)],ics:[1],win:{xmin:-1.6,xmax:1.6,ymin:-1,ymax:14},exact:x=>Math.exp(x*x)},
+    {n:'Week 15 logistic',eq:"P′ = 2P(1 − P/3500), P(0) = 100",logistic:true,win:{xmin:-1.5,xmax:4,ymin:-600,ymax:4200},exact:logisticTrue(2,3500,100)},
+  ];
+  IVP.forEach(p=>{
+    if(p.logistic){const cf=[100];for(let n=0;n<18;n++){let conv=0;for(let i=0;i<=n;i++)conv+=cf[i]*cf[n-i];cf.push((2*cf[n]-conv/1750)/(n+1));}p.cf=cf;
+      const ce=logisticCoefs(Fr(2),Fr(3500),Fr(100),3);p.show=cf.map((v,i)=>i<=3&&ce?fstr(ce[i]):fmtDec(v,4));}
+    else{const an=analyze(p.terms);p.cf=coeffsF(an,p.ics,18);const ce=coeffs(an,p.ics,10);p.show=p.cf.map((v,i)=>ce&&i<ce.length&&ce[i].d<1e6?fstr(ce[i]):fmtDec(v,6));}
+    if(!p.exact){const sys=linearRHS(p.terms);const Y0=p.ics.slice();const right=[],left=[];
+      let Y=Y0.slice(),x=0;const h=0.005;const step=(sgn)=>{const hh=sgn*h;const f=sys.f;const k1=f(x,Y),k2=f(x+hh/2,Y.map((v,j)=>v+hh/2*k1[j])),k3=f(x+hh/2,Y.map((v,j)=>v+hh/2*k2[j])),k4=f(x+hh,Y.map((v,j)=>v+hh*k3[j]));Y=Y.map((v,j)=>v+hh/6*(k1[j]+2*k2[j]+2*k3[j]+k4[j]));x+=hh;};
+      right.push([0,Y[0]]);while(x<p.win.xmax){step(1);right.push([x,Y[0]]);}
+      Y=Y0.slice();x=0;while(x>p.win.xmin){step(-1);left.push([x,Y[0]]);}
+      p.exact=tableFn(right.concat(left));}
+  });
+  const plot=new Plot2D('#ivpPlot',{xmin:-2.5,xmax:2.5,ymin:-12,ymax:4});
+  let cur=IVP[0],N=4,x0=1;
+  const TN=x=>{let s=0;for(let k=0;k<=N;k++)s+=cur.cf[k]*Math.pow(x,k);return s;};
+  const box=$('#ivpPresets');
+  IVP.forEach(p=>{const b=el('button',{class:'btn small'},p.n);b.onclick=()=>{cur=p;$$('.btn',box).forEach(x=>x.classList.remove('on'));b.classList.add('on');
+    sx.input.min=p.win.xmin;sx.input.max=p.win.xmax;x0=clamp(x0,p.win.xmin,p.win.xmax);sx.set(x0);draw();};box.appendChild(b);});
+  $$('.btn',box)[0].classList.add('on');
+  const sN=sliderRow($('#ivpSliders'),{label:'degree N',min:0,max:16,step:1,value:N,fmt:v=>String(v),onInput:v=>{N=v;draw();}});
+  const sx=sliderRow($('#ivpSliders'),{label:'x₀',min:-2.5,max:2.5,step:0.05,value:x0,onInput:v=>{x0=v;draw();}});
+  function draw(){
+    Object.assign(plot.o,cur.win);plot.begin();
+    plot.fn(cur.exact,{color:'#9db8e8',width:3.4});
+    plot.fn(TN,{color:'#d97706',width:2.2});
+    const t=TN(x0),v=cur.exact(x0);
+    if(Number.isFinite(v))plot.point([x0,v],{color:'#7c3aed',r:5});
+    const shown=[];for(let k=0;k<=Math.min(N,8);k++)shown.push(`c${String(k).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d])} = ${cur.show[k]}`);
+    $('#ivpOut').innerHTML=`${cur.eq}<br>${shown.join(', ')}${N>8?', …':''}<br>x₀ = ${fmtDec(x0,2)}: T<sub>N</sub>(x₀) = ${Number.isFinite(t)?fmtDec(t,5):'overflow'}, true value ${Number.isFinite(v)?fmtDec(v,5):'n/a'}<br>`+
+      `error = ${Number.isFinite(t)&&Number.isFinite(v)?fmtDec(Math.abs(t-v),6):'n/a'}`;
+  }
+  let acc=0;const anim=animator('ivp',dt=>{acc+=dt;if(acc<0.4)return;acc=0;N=N>=16?0:N+1;sN.set(N);draw();});
+  $('#ivpPlay').onclick=()=>{anim.toggle();$('#ivpPlay').textContent=anim.running?'❚❚ Pause':'▶ Play';};
+  redrawOnShow('ivp',draw);draw();
+  new Drill({mount:'#drill-ivp',section:'ivp',goal:7,...mixDrill([Q.next,Q.next,Q.firstNonzero,Q.firstNonzero,Q.taylorDeg,Q.closedForm,Q.closedForm,Q.logisticT,Q.ivpPool,Q.ivpPool])});
+})();
+
+/* ============================================================ chapter 4: harmonic explorer */
+(function(){
+  const plot=new Plot2D('#harPlot',{xmin:-1,xmax:12,ymin:-8,ymax:8});
+  let w=3,A=4,B=2,N=6;
+  const sw=sliderRow($('#harSliders'),{label:'ω',min:0.25,max:9,step:0.25,value:w,onInput:v=>{w=v;draw();}});
+  sliderRow($('#harSliders'),{label:'A = h(0)',min:-5,max:5,step:0.5,value:A,onInput:v=>{A=v;draw();}});
+  sliderRow($('#harSliders'),{label:'B = h′(0)',min:-6,max:6,step:0.5,value:B,onInput:v=>{B=v;draw();}});
+  const sN=sliderRow($('#harSliders'),{label:'degree N',min:0,max:30,step:1,value:N,fmt:v=>String(v),onInput:v=>{N=v;draw();}});
+  const cf=()=>{const c=[A,B];for(let n=0;n+2<=30;n++)c.push(-w*c[n]/((n+2)*(n+1)));return c;};
+  function draw(){
+    plot.begin();const r=Math.sqrt(w),c=cf();
+    const even=t=>A*Math.cos(r*t),odd=t=>B/r*Math.sin(r*t);
+    plot.fn(t=>even(t)+odd(t),{color:'#9db8e8',width:3.4});
+    plot.fn(even,{color:'#16a34a',width:1.6,dash:[6,4]});
+    plot.fn(odd,{color:'#7c3aed',width:1.6,dash:[6,4]});
+    plot.fn(t=>{let s=0;for(let k=0;k<=N;k++)s+=c[k]*Math.pow(t,k);return s;},{color:'#d97706',width:2.2});
+    plot.point([0,A],{color:'#2563eb',r:4});
+    const sub='₀₁₂₃₄₅';
+    $('#harOut').innerHTML=`h″ + ${fmtDec(w,2)}h = 0, √ω = ${fmtDec(r,3)}<br>`+[0,1,2,3,4,5].map(k=>`c${sub[k]} = ${fmtDec(c[k],4)}`).join(', ')+
+      `<br>period 2π/√ω ≈ ${fmtDec(2*Math.PI/r,3)}, amplitude ≈ ${fmtDec(Math.sqrt(A*A+B*B/w),3)}<br>`+
+      (B===0?'B = 0: every odd coefficient is 0, pure cosine':A===0?'A = 0: every even coefficient is 0, pure sine':'both chains are active');
+  }
+  let acc=0;const anim=animator('harmonic',dt=>{acc+=dt;if(acc<0.3)return;acc=0;N=N>=30?0:N+1;sN.set(N);draw();});
+  $('#harPlay').onclick=()=>{anim.toggle();$('#harPlay').textContent=anim.running?'❚❚ Pause':'▶ Play';};
+  redrawOnShow('harmonic',draw);draw();
+  new Drill({mount:'#drill-harmonic',section:'harmonic',goal:6,...mixDrill([Q.evenOdd,Q.evenOdd,Q.harmClosed,Q.harmClosed,Q.harmIC,Q.dampedNext,Q.shmSheet])});
+})();
+
+/* ============================================================ quiz */
+makeQuiz('#quizBox',{n:12,pass:10,section:'quiz',types:[
+  Q.modelWords,Q.logistic,Q.springParams,Q.trial,Q.shiftTerm,Q.recurrence,Q.next,Q.firstNonzero,Q.taylorDeg,
+  Q.closedForm,Q.logisticT,Q.ivpPool,Q.evenOdd,Q.harmClosed,Q.harmIC,Q.dampedNext,Q.shmSheet]});
+
+/* ============================================================ memory card */
+$('#memcard').replaceWith(memoryCard('c2-taylor',[
+  R`\(y'=\sum_{n=0}^{\infty}(n+1)c_{n+1}x^n\) and \(y''=\sum_{n=0}^{\infty}(n+2)(n+1)c_{n+2}x^n\): shift so every sum shows \(x^n\).`,
+  R`\(c_0=y(0)\), \(c_1=y'(0)\), and in general \(c_n=y^{(n)}(0)/n!\).`,
+  R`Multiplying by \(x^p\) raises powers: \(xy'=\sum nc_nx^n\), \(x^2y''=\sum n(n-1)c_nx^n\), \(xy=\sum_{n\ge1}c_{n-1}x^n\).`,
+  R`Models: \(y'=ky\) (exponential), \(y'=ky(M-y)\) (logistic), \(h''+\omega h=0\) with \(\omega=k/m\) (spring), \(h''+2\lambda h'+\omega h=0\) with \(\lambda=b/(2m)\) (damped), \(RC+L\,C'=E\) (circuit).`,
+  R`\(h''+\omega h=0,\ h(0)=A,\ h'(0)=B\ \Rightarrow\ h=A\cos(\sqrt\omega\,t)+\frac{B}{\sqrt\omega}\sin(\sqrt\omega\,t)\).`,
+  R`A recurrence that jumps by 2 splits into an even chain (from \(c_0\)) and an odd chain (from \(c_1\)).`,
+  R`"First \(k\) nonzero terms" counts terms; "degree \(d\)" counts powers. They differ when coefficients vanish.`,
+  R`\(\sum\frac{x^n}{n!}=e^x\), \(\sum\frac{(-1)^nx^{2n}}{(2n)!}=\cos x\), \(\sum\frac{(-1)^nx^{2n+1}}{(2n+1)!}=\sin x\), \(\sum x^n=\frac{1}{1-x}\).`,
+]));
+
+/* ============================================================ test hook */
+window.__solvers=(()=>{const S=v=>String(v);const nx=q=>Object.fromEntries(q.idx.map(i=>['c'+i,fstr(q.c[i])]));return {
+  'model from a description':q=>q.two?{_btn:q.model,l:fstr(q.lam),w:S(q.w)}:{_btn:q.model,f:q.ans},
+  'logistic: where it rises and falls':q=>({inc:`(0, ${q.Mx})`,dec:`(${q.Mx}, inf)`,eq:`0, ${q.Mx}`}),
+  'read a spring equation':q=>({l:fstr(q.lam),w:S(q.w)}),
+  'test a trial solution':q=>({r:q.roots.join(', ')}),
+  'shift a term to x^n':q=>({co:q.str,st:S(q.starts[0])}),
+  'recurrence from the ODE':q=>{const o={r:q.str};q.an.forced.forEach(i=>{o['z'+i]='0';});return o;},
+  'next coefficients':nx,
+  'first nonzero terms':q=>({p:q.poly.str}),
+  'Taylor polynomial from the ODE':q=>({p:q.poly.str}),
+  'recognize the closed form':q=>({y:q.str}),
+  'logistic Taylor polynomial':q=>({c1:fstr(q.c[1]),c2:fstr(q.c[2]),c3:fstr(q.c[3])}),
+  'course problems: series solutions':q=>q.it.solve(),
+  'even and odd coefficient formulas':q=>({e:q.ev,o:q.od}),
+  'harmonic motion in closed form':q=>({h:q.str}),
+  'initial conditions of a spring':q=>({c0:S(q.A),c1:S(q.B),cj:fstr(q.c[q.j])}),
+  'coefficients of a damped spring':nx,
+  'worksheet: simple harmonic motion':q=>q.it.solve(),
+};})();
+
+initModule({key:'c2-odes',title:'ODEs and Power Series',sub:'Series solutions of differential equations · lecture notes and Final Review sections 22 to 24'});
+</script>
+</body>
+</html>
