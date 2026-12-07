@@ -161,6 +161,29 @@
   <div class="formula">\(\displaystyle e^{-x^2}=\sum_{n=0}^{\infty}\frac{(-x^2)^n}{n!}=\sum_{n=0}^{\infty}\frac{(-1)^nx^{2n}}{n!}\qquad x\cos x=\sum_{n=0}^{\infty}\frac{(-1)^nx^{2n+1}}{(2n)!}\qquad \sin(x^2)=\sum_{n=0}^{\infty}\frac{(-1)^nx^{4n+2}}{(2n+1)!}\)<span class="cap">Substitute into the table entry, then push the outside factor into the exponent. Never differentiate \(e^{-x^2}\) nine times to get its ninth coefficient.</span></div>
   <p><b>Where a built series converges.</b> When you substitute \(u=g(x)\) into a table series, take the table's interval for \(u\), rewrite it as a condition on \(x\), and check any endpoints that result. For example \(\ln(1-x)=-\sum_{n\ge1}\frac{x^n}{n}\) comes from \(u=-x\) with \(-1\lt u\le 1\), so it holds for \(-1\le x\lt 1\). And \(\ln(1+x^2)\) needs \(-1\lt x^2\le 1\), which is \(-1\le x\le 1\): both ends are in, because \(x=\pm1\) both give \(u=1\). Multiplying by a power of \(x\) never changes the interval.</p>
 
+  <h3>Multiplying two series</h3>
+  <p>Two power series with the same center multiply like polynomials: collect the products by total power.</p>
+  <div class="formula">\(\displaystyle f(x)g(x)=\sum_{n=0}^{\infty}d_n(x-a)^n,\qquad d_n=\sum_{k=0}^{n}b_k\,c_{n-k}\)<span class="cap">Here \(f=\sum b_n(x-a)^n\) with radius \(R_1\) and \(g=\sum c_n(x-a)^n\) with radius \(R_2\). The product series is valid for \(|x-a|&lt;\min(R_1,R_2)\), but that minimum is only a lower bound for the product's own radius: \((1-x)\cdot\frac{1}{1-x}=1+0x+0x^2+\cdots\) has radius \(\infty\). To find the actual radius, work with the product's coefficients.</span></div>
+  <p>For a degree-\(N\) polynomial of a product, write each factor through degree \(N\), multiply, and keep only the products of total degree at most \(N\). Terms above degree \(N\) are not part of \(T_N\), and they would be wrong anyway, because they ignore the higher terms of each factor that you never wrote down.</p>
+  <div class="card tint">
+    <h4>Worked example: Practice Final (Fall 2025), Question 12</h4>
+    <p>Find the degree 3 Maclaurin polynomial of \(f(x)=\arctan(x)\,e^x\).</p>
+    <ol class="steps">
+      <li>Through degree 3: \(\arctan x=x-\tfrac{x^3}{3}+\cdots\) and \(e^x=1+x+\tfrac{x^2}{2}+\tfrac{x^3}{6}+\cdots\).</li>
+      <li>Degree 1: \(x\cdot 1=x\). Degree 2: \(x\cdot x=x^2\). Degree 3: \(x\cdot\tfrac{x^2}{2}-\tfrac{x^3}{3}\cdot 1=\left(\tfrac12-\tfrac13\right)x^3=\tfrac{x^3}{6}\).</li>
+      <li>\(T_3(x)=x+x^2+\tfrac{x^3}{6}\). The answer choices that run up to \(x^6\) multiplied everything out and kept terms a degree 3 polynomial does not have.</li>
+    </ol>
+  </div>
+  <div class="card tint">
+    <h4>Worked example: Week 15 quiz (Dec 2)</h4>
+    <p>Find the degree 3 Maclaurin polynomial of \(e^x\ln(1+x)\), then use it to approximate \(\int_0^1 e^x\ln(1+x)\,dx\).</p>
+    <ol class="steps">
+      <li>\(\left(1+x+\tfrac{x^2}{2}+\tfrac{x^3}{6}\right)\left(x-\tfrac{x^2}{2}+\tfrac{x^3}{3}\right)\): degree 1 gives \(x\); degree 2 gives \(\left(-\tfrac12+1\right)x^2=\tfrac{x^2}{2}\); degree 3 gives \(\left(\tfrac13-\tfrac12+\tfrac12\right)x^3=\tfrac{x^3}{3}\).</li>
+      <li>\(T_3(x)=x+\tfrac{x^2}{2}+\tfrac{x^3}{3}\).</li>
+      <li>Approximate the integrand by its polynomial, then integrate the polynomial (review sheet, section 21): \(\int_0^1\left(x+\tfrac{x^2}{2}+\tfrac{x^3}{3}\right)dx=\tfrac12+\tfrac16+\tfrac{1}{12}=\tfrac34\).</li>
+    </ol>
+  </div>
+
   <h3>The binomial series</h3>
   <p>For any real \(k\), with the <b>binomial coefficients</b> \(\displaystyle\binom{k}{n}=\frac{k(k-1)(k-2)\cdots(k-n+1)}{n!}\) and \(\binom{k}{0}=1\):</p>
   <div class="formula">\((1+x)^k=1+kx+\dfrac{k(k-1)}{2!}x^2+\dfrac{k(k-1)(k-2)}{3!}x^3+\cdots,\qquad |x|&lt;1\)<span class="cap">The numerator has exactly \(n\) factors, each one less than the last, starting at \(k\). When \(k\) is a positive integer the factors eventually hit zero and the series stops: that is the ordinary binomial theorem.</span></div>
@@ -867,6 +890,59 @@ Q.builtInterval={name:'interval of a series built from the table',
   hint(q,el){let h=$('.hintbox',el);if(!h){h=document.createElement('div');h.className='hintbox note';el.appendChild(h);}h.innerHTML=q.how;},
   solution(q){return `${q.how} ${q.ends} Interval of convergence: ${M(ivTex(q.iv))}.`;}
 };
+/* ---------- chapter 3: products of power series (review sheet 20, Practice Final Q12, Week 15 quiz) ---------- */
+const PF_FAC={
+  ex:{tex:'e^x',f:Math.exp,c:k=>1/fact(k)},
+  emx:{tex:'e^{-x}',f:x=>Math.exp(-x),c:k=>(k%2?-1:1)/fact(k)},
+  e2x:{tex:'e^{2x}',f:x=>Math.exp(2*x),c:k=>Math.pow(2,k)/fact(k)},
+  em3x:{tex:'e^{-3x}',f:x=>Math.exp(-3*x),c:k=>Math.pow(-3,k)/fact(k)},
+  sin:{tex:'\\sin x',f:Math.sin,c:MAC.sin},
+  sin2:{tex:'\\sin(2x)',f:x=>Math.sin(2*x),c:k=>Math.pow(2,k)*MAC.sin(k)},
+  cos:{tex:'\\cos x',f:Math.cos,c:MAC.cos},
+  ln:{tex:'\\ln(1+x)',f:x=>Math.log(1+x),c:MAC.ln1p},
+  atan:{tex:'\\arctan(x)',f:Math.atan,c:MAC.atan},
+  geo:{tex:'\\frac{1}{1-x}',f:x=>1/(1-x),c:k=>1,geo:true},
+};
+const PF_PAIRS=[['ex','ln'],['ex','ln'],['ex','atan'],['atan','ex'],['ex','sin'],['ex','cos'],['emx','sin'],['em3x','sin2'],['e2x','cos'],
+  ['ln','geo'],['atan','geo'],['ex','geo'],['cos','ln'],['emx','ln'],['sin','cos']];
+const pfTerm=(v,k)=>{const base=k===0?'':k===1?'x':`x^{${k}}`;const co=ratTex(Math.abs(v));return (v<0?'-':'')+(base&&co==='1'?'':co)+base;};
+Q.productPoly={name:'Maclaurin polynomial of a product',
+  gen(){
+    for(let g=0;g<40;g++){
+      const [i,j]=pick(PF_PAIRS),F=PF_FAC[i],Gf=PF_FAC[j],N=pick([2,3,3,4]);
+      const d=[];for(let n=0;n<=N;n++){let s=0;for(let k=0;k<=n;k++)s+=F.c(k)*Gf.c(n-k);d.push(Math.abs(s)<1e-14?0:s);}
+      if(d.every(v=>v===0))continue;
+      const cs=d.map(v=>({v,s:ratStr(v),t:ratTex(Math.abs(v))}));
+      const T=x=>{let s=0;for(let n=0;n<=N;n++)s+=d[n]*Math.pow(x,n);return s;};
+      const f=x=>F.f(x)*Gf.f(x);
+      /* f - T_N must vanish to order N+1 at 0 */
+      const h=0.1,r1=(f(h)-T(h))/Math.pow(h,N+1),r2=(f(h/2)-T(h/2))/Math.pow(h/2,N+1);
+      if(!Number.isFinite(r1)||Math.abs(r1-r2)>0.35*Math.max(1,Math.abs(r1)))continue;
+      const ftex=Gf.geo?`\\frac{${F.tex}}{1-x}`:F.tex+Gf.tex;
+      /* the integral variant stays inside the interval of validity (no b=1 with 1/(1-x)) and only where T_N is a fair approximation */
+      const b=Gf.geo?0.5:pick([1,0.5]);
+      let I=0;for(let n=0;n<=N;n++)I+=d[n]*Math.pow(b,n+1)/(n+1);
+      const trueI=simpson(f,0,b,400);
+      const withInt=Math.random()<0.4&&/^-?\d+(\/\d+)?$/.test(ratStr(I))&&Math.abs(I-trueI)<=0.15*Math.abs(trueI);
+      return {F,Gf,N,d,cs,T,ftex,str:polyStr(cs,0,N),tex:polyTex(cs,0,N),withInt,b,I};}
+  },
+  render(q,el){el.innerHTML=`<p class="prompt">Find the degree ${q.N} Maclaurin polynomial of ${M('f(x)='+q.ftex)} by multiplying the two Maclaurin series.${q.withInt?` Then use it to approximate ${M(texInt(0,texNum(q.b),'f(x)','x'))}.`:''}</p>
+    <p class="small muted">Keep only terms of degree at most ${q.N}.${q.withInt?' Give the integral as an exact fraction.':''}</p>`;
+    numIn(el,'p',M('T_{'+q.N+'}(x)='),{xwide:true,placeholder:'a polynomial in x'});
+    if(q.withInt)numIn(el,'I',M(texInt(0,texNum(q.b),'f(x)','x')+'\\approx'));},
+  check(q,el){const pairs=[['p',checkExpr($('[data-k=p]',el).value,env=>q.T(env.x),['x'],{domain:{x:[-0.5,0.5]}})]];
+    if(q.withInt)pairs.push(['I',checkExact($('[data-k=I]',el).value,q.I)]);
+    return Gall(el,pairs);},
+  hint(q,el){let h=$('.hintbox',el);if(!h){h=document.createElement('div');h.className='hintbox note';el.appendChild(h);}
+    const tr=fc=>{const parts=[];for(let k=0;k<=q.N;k++){const v=fc.c(k);if(Math.abs(v)>1e-14)parts.push(pfTerm(v,k));}return parts.join('+').replace(/\+-/g,'-')+'+\\cdots';};
+    h.innerHTML=`Through degree ${q.N}: ${M(q.F.tex+'='+tr(q.F))} and ${M((q.Gf.geo?'\\frac{1}{1-x}':q.Gf.tex)+'='+tr(q.Gf))}.`;},
+  solution(q){
+    const pr=v=>v<0?`\\left(${ratTex(v)}\\right)`:ratTex(v);
+    const lines=[];for(let n=0;n<=q.N;n++){const prods=[];for(let k=0;k<=n;k++){const b=q.F.c(k),c=q.Gf.c(n-k);if(Math.abs(b)>1e-14&&Math.abs(c)>1e-14)prods.push(pr(b)+'\\cdot'+pr(c));}
+      if(prods.length)lines.push(M(`${n===0?'1':n===1?'x':'x^{'+n+'}'}:\\ ${prods.join('+')}=${ratTex(q.d[n])}`));}
+    return `Multiply the two series and collect by total degree, using ${M('d_n=\\sum_{k=0}^{n} b_k c_{n-k}')} (first factor's coefficient times the second's): ${lines.join('; ')}. So ${M('T_{'+q.N+'}(x)='+q.tex)}.`+
+      (q.withInt?` Integrate the polynomial: ${M(texInt(0,texNum(q.b),'T_{'+q.N+'}(x)','x')+'='+ratTex(q.I))}.`:'');}
+};
 /* ---------- chapter 4: error bounds and applications ---------- */
 const TB_POOL=[
   ()=>{const tri=pick([{ftex:'\\sin x',f:Math.sin,c:MAC.sin},{ftex:'\\cos x',f:Math.cos,c:MAC.cos}]);
@@ -1316,7 +1392,7 @@ Q.taylorIneqCenter={name:"Taylor's inequality away from 0",
   $('#tayPlay').onclick=()=>{anim.toggle();$('#tayPlay').textContent=anim.running?'❚❚ Pause':'▶ Play';};
   redrawOnShow('taylor',draw);draw();
   new Drill({mount:'#drill-taylor',section:'taylor',goal:8,
-    ...mixDrill([Q.maclaurinFromTable,Q.maclaurinFromTable,Q.taylorDef,Q.taylorDef,Q.taylorPoly,Q.taylorPoly,Q.builtInterval,Q.builtInterval,Q.binomial,Q.sumFromTable])});
+    ...mixDrill([Q.maclaurinFromTable,Q.maclaurinFromTable,Q.taylorDef,Q.taylorDef,Q.taylorPoly,Q.taylorPoly,Q.builtInterval,Q.builtInterval,Q.productPoly,Q.productPoly,Q.binomial,Q.sumFromTable])});
 })();
 
 /* ============================================================ chapter 4: the remainder and its bound */
@@ -1356,7 +1432,7 @@ Q.taylorIneqCenter={name:"Taylor's inequality away from 0",
 makeQuiz('#quizBox',{n:14,pass:11,section:'quiz',types:[
   Q.radius,Q.interval,Q.endpointTest,Q.geometricRewrite,Q.differentiateIntegrate,Q.coefficient,Q.seriesIntegral,Q.sumSeries,
   Q.maclaurinFromTable,Q.taylorDef,Q.taylorPoly,Q.binomial,Q.sumFromTable,Q.taylorBound,Q.termsForAccuracy,Q.seriesLimit,
-  Q.integralBySeries,Q.derivativeFromSeries,Q.lagrangeSign,Q.taylorIneqCenter,Q.deltaInterval,Q.builtInterval,Q.opInterval]});
+  Q.integralBySeries,Q.derivativeFromSeries,Q.lagrangeSign,Q.taylorIneqCenter,Q.deltaInterval,Q.builtInterval,Q.opInterval,Q.productPoly]});
 
 /* ============================================================ memory card */
 $('#memcard').replaceWith(memoryCard('c2-taylor',[
@@ -1395,6 +1471,7 @@ window.__solvers=(()=>{const S=v=>String(v);return {
   'largest interval for a tolerance':q=>({d:q.dStr}),
   'interval of a series built from the table':q=>({iv:q.ans}),
   'interval after differentiating or integrating':q=>({iv:q.ans}),
+  'Maclaurin polynomial of a product':q=>q.withInt?{p:q.str,I:String(q.I)}:{p:q.str},
 };})();
 
 initModule({key:'c2-taylor',title:'Power Series and Taylor Series',sub:'Module 11 · Stewart 11.8 to 11.11'});
