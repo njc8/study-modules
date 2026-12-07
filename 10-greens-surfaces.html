@@ -197,6 +197,7 @@
   <div class="formula">\(\displaystyle\iint_S f\,dS=\iint_D f\big(\mathbf{r}(u,v)\big)\,\big|\mathbf{r}_u\times\mathbf{r}_v\big|\,dA\)<span class="cap">Substitute the parametrization into \(f\), multiply by the stretch factor, integrate over the flat parameter domain.</span></div>
   <p>For a graph \(z=g(x,y)\) over a region \(D\) in the \(xy\)-plane:</p>
   <div class="formula">\(\displaystyle\iint_S f\,dS=\iint_D f\big(x,y,g(x,y)\big)\,\sqrt{1+g_x^2+g_y^2}\;dA\)<span class="cap">The \(z\) inside \(f\) gets replaced by \(g(x,y)\). Nothing is left over the surface: everything is now a function of \(x\) and \(y\).</span></div>
+  <p><b>Solve for whichever variable works.</b> The surface \(x^2-y+z^2=0\) fails the function test for \(z\), but it is \(y=x^2+z^2\), a graph over the \(xz\)-plane. Parametrize it by \(\langle x,\,g(x,z),\,z\rangle\); then \(dS=\sqrt{1+g_x^2+g_z^2}\,dA\) with \(dA\) in the \(xz\)-plane, and the shadow is a region of the \(xz\)-plane (for \(y\le 4\), the disk \(x^2+z^2\le 4\)). Surfaces wrapped around the \(y\)-axis go the same way: the cone \(y=\sqrt{x^2+z^2}\) is \(\langle r\cos\theta,\,r,\,r\sin\theta\rangle\) with \(dS=\sqrt2\,r\,dr\,d\theta\), and the cylinder \(x^2+z^2=a^2\) is \(\langle a\cos\theta,\,y,\,a\sin\theta\rangle\) with \(dS=a\,d\theta\,dy\).</p>
 
   <p>Three things this computes:</p>
   <ul>
@@ -872,15 +873,20 @@ const PLANE_AB=[[1,1],[2,1],[1,2],[2,2],[3,1],[1,3],[2,3],[3,2],[1,0],[0,1],[2,0
 const planeSetup=(a,b,c,p,q)=>`Parametrize the piece as ${M(R`\mathbf r(u,v)=\langle u,\,v,\,${texLin([a,b],['u','v'],{constant:c})}\rangle`)} over ${M(`0\\le u\\le ${p}`)}, ${M(`0\\le v\\le ${q}`)}. Then ${M(R`\mathbf r_u\times\mathbf r_v=\langle ${-a},\,${-b},\,1\rangle`)} and ${M(R`|\mathbf r_u\times\mathbf r_v|=\sqrt{1+(${a})^2+(${b})^2}=\sqrt{${1+a*a+b*b}}`)}.`;
 
 Q.scalarPlane={name:'surface integral over a plane piece',
-  gen(){const [a,b]=pick(PLANE_AB);const c=rint(0,3),p=rint(1,3),q=rint(1,3);const f=pick(['z','s']);
+  gen(){const [a,b]=pick(PLANE_AB);const c=rint(0,3),p=rint(1,3),q=rint(1,3);const f=pick(['z','s','xy','xz']);
     const D=1+a*a+b*b;
-    const I=f==='z'?a*p*p*q/2+b*p*q*q/2+c*p*q:(1+a)*p*p*q/2+(1+b)*p*q*q/2+c*p*q;
-    return {a,b,c,p,q,f,D,I,val:Math.sqrt(D)*I};},
-  render(q,el){el.innerHTML=`<p class="prompt">Evaluate ${M(R`\displaystyle\iint_S ${q.f==='z'?'z':'(x+y+z)'}\,dS`)} where ${M('S')} is the part of the plane ${M(`z=${texLin([q.a,q.b],['x','y'],{constant:q.c})}`)} that lies above the rectangle ${M(`0\\le x\\le ${q.p}`)}, ${M(`0\\le y\\le ${q.q}`)}. ${EXACT}</p>`;
+    const I=f==='z'?a*p*p*q/2+b*p*q*q/2+c*p*q:f==='s'?(1+a)*p*p*q/2+(1+b)*p*q*q/2+c*p*q
+      :f==='xy'?p*p*q*q/4:a*p**3*q/3+b*p*p*q*q/4+c*p*p*q/2;
+    return {a,b,c,p,q,f,D,I,val:Math.sqrt(D)*I,fT:{z:'z',s:'(x+y+z)',xy:'xy',xz:'xz'}[f]};},
+  render(q,el){el.innerHTML=`<p class="prompt">Evaluate ${M(R`\displaystyle\iint_S ${q.fT}\,dS`)} where ${M('S')} is the part of the plane ${M(`z=${texLin([q.a,q.b],['x','y'],{constant:q.c})}`)} that lies above the rectangle ${M(`0\\le x\\le ${q.p}`)}, ${M(`0\\le y\\le ${q.q}`)}. ${EXACT}</p>`;
     numIn(el,'v','Value =');},
   check(q,el){return G(el,'v',checkNumber($('[data-k=v]',el).value,q.val,TOL));},
-  solution(q){const inner=q.f==='z'?texLin([q.a,q.b],['u','v'],{constant:q.c}):texLin([1+q.a,1+q.b],['u','v'],{constant:q.c});
-    return `${planeSetup(q.a,q.b,q.c,q.p,q.q)} On the surface ${q.f==='z'?M(`z=${texLin([q.a,q.b],['u','v'],{constant:q.c})}`):M(`x+y+z=u+v+(${texLin([q.a,q.b],['u','v'],{constant:q.c})})=${inner}`)}, so ${D(R`\iint_S f\,dS=\sqrt{${q.D}}\int_0^{${q.q}}\!\!\int_0^{${q.p}}\big(${inner}\big)\,du\,dv=\sqrt{${q.D}}\,\big(${texNum(q.I)}\big)=${radTex(q.I,q.D)}\approx ${fmtDec(q.val,3)}`)} The stretch factor is constant on a plane, so it comes straight out of the integral.`;}
+  solution(q){const zz=texLin([q.a,q.b],['u','v'],{constant:q.c});
+    const inner={z:zz,s:texLin([1+q.a,1+q.b],['u','v'],{constant:q.c}),xy:'uv',xz:R`u\,(${zz})`}[q.f];
+    const on={z:`${M(`z=${zz}`)}`,s:M(`x+y+z=u+v+(${zz})=${inner}`),xy:`${M('xy=uv')} (there is no ${M('z')} to replace)`,xz:M(R`xz=u\,(${zz})`)}[q.f];
+    const parts={xy:R`\int_0^{${q.p}}u\,du\int_0^{${q.q}}v\,dv=\tfrac{${q.p}^2}{2}\cdot\tfrac{${q.q}^2}{2}=`,
+      xz:R`(${q.a})\tfrac{${q.p}^3}{3}(${q.q})+(${q.b})\tfrac{${q.p}^2}{2}\tfrac{${q.q}^2}{2}+(${q.c})\tfrac{${q.p}^2}{2}(${q.q})=`}[q.f]||'';
+    return `${planeSetup(q.a,q.b,q.c,q.p,q.q)} On the surface ${on}, so ${D(R`\iint_S f\,dS=\sqrt{${q.D}}\int_0^{${q.q}}\!\!\int_0^{${q.p}}\big(${inner}\big)\,du\,dv=\sqrt{${q.D}}\,\big(${parts}${texNum(q.I)}\big)=${radTex(q.I,q.D)}\approx ${fmtDec(q.val,3)}`)} The stretch factor is constant on a plane, so it comes straight out of the integral.`;}
 };
 
 const SPH_SCALAR=[
@@ -921,8 +927,51 @@ Q.scalarCylinder={name:'surface integral over a cylinder',
   solution(q){return `Use ${M(R`\mathbf r=\langle ${C1(q.a)}\cos\theta,\,${C1(q.a)}\sin\theta,\,z\rangle`)}, whose normal ${M(R`\langle ${C1(q.a)}\cos\theta,\,${C1(q.a)}\sin\theta,\,0\rangle`)} has length ${q.a}, so ${M(R`dS=${C1(q.a)}\,d\theta\,dz`)}. ${q.it.why(q.a,q.h)} The general formula is ${M(q.it.tex)}.`;}
 };
 
+/* ---- surfaces around the y-axis: solve for y. val = c * pi * (sqrt2 if rad) ---- */
+const YAX=[
+  {s:'cone',f:'y',on:'r',ig:R`\sqrt2\,r^2`,ev:h=>R`\sqrt2\,(2\pi)\tfrac{${h}^3}{3}`,c:h=>2*h**3/3},
+  {s:'cone',f:'x^2+z^2',on:'r^2',ig:R`\sqrt2\,r^3`,ev:h=>R`\sqrt2\,(2\pi)\tfrac{${h}^4}{4}`,c:h=>h**4/2},
+  {s:'cone',f:'x^2',on:R`r^2\cos^2\theta`,ig:R`\sqrt2\,r^3\cos^2\theta`,ev:h=>R`\sqrt2\,(\pi)\tfrac{${h}^4}{4}`,c:h=>h**4/4},
+  {s:'cone',f:'yz^2',on:R`r\cdot r^2\sin^2\theta`,ig:R`\sqrt2\,r^4\sin^2\theta`,ev:h=>R`\sqrt2\,(\pi)\tfrac{${h}^5}{5}`,c:h=>h**5/5},
+  {s:'parab',f:'1',hs:[2,6],on:'1',ig:R`r\sqrt{1+4r^2}`,
+   ev:h=>R`2\pi\cdot\tfrac1{12}\Big[(1+4r^2)^{3/2}\Big]_0^{\sqrt{${h}}}=\tfrac{\pi}{6}\big(${1+4*h}^{3/2}-1\big)`,c:h=>(Math.pow(1+4*h,1.5)-1)/6},
+  {s:'parab',f:R`\sqrt{1+4y}`,hs:[1,2,3],on:R`\sqrt{1+4r^2}`,ig:R`(1+4r^2)\,r`,
+   ev:h=>R`2\pi\Big[\tfrac{r^2}{2}+r^4\Big]_0^{\sqrt{${h}}}=2\pi\big(\tfrac{${h}}{2}+${h}^2\big)`,c:h=>h+2*h*h},
+  {s:'parab',f:'y',hs:[2,6],on:'r^2',ig:R`r^3\sqrt{1+4r^2}`,
+   ev:h=>R`2\pi\cdot\tfrac{1}{32}\Big[\tfrac25w^{5/2}-\tfrac23w^{3/2}\Big]_{1}^{${1+4*h}}\ \ (w=1+4r^2,\ r^2=\tfrac{w-1}{4},\ r\,dr=\tfrac{dw}{8})`,
+   c:h=>((2/5)*(Math.pow(1+4*h,2.5)-1)-(2/3)*(Math.pow(1+4*h,1.5)-1))/16},
+  {s:'cyl',f:'y',on:'y',ig:a=>R`${a}y`,ev:(h,a)=>R`${a}\,(2\pi)\tfrac{${h}^2}{2}`,c:(h,a)=>a*h*h},
+  {s:'cyl',f:'x^2+y',on:a=>R`${a*a}\cos^2\theta+y`,ig:a=>R`(${a*a}\cos^2\theta+y)\,${a}`,ev:(h,a)=>R`${a}\big(${a*a}\pi\cdot ${h}+2\pi\cdot\tfrac{${h}^2}{2}\big)`,c:(h,a)=>a**3*h+a*h*h}
+];
+Q.scalarYAxis={name:'surface integral over a surface solved for y',
+  gen(){const it=pick(YAX);const h=it.hs?pick(it.hs):rint(1,3);const a=rint(1,3);const rad=it.s==='cone';
+    const c=it.c(h,a);const val=c*PI*(rad?Math.SQRT2:1);
+    const surf=it.s==='cone'?`the part of the cone ${M(R`y=\sqrt{x^2+z^2}`)} with ${M(`0\\le y\\le ${h}`)}`
+      :it.s==='parab'?`the surface ${M('x^2-y+z^2=0')} with ${M(`y\\le ${h}`)}`
+      :`the part of the cylinder ${M(`x^2+z^2=${a*a}`)} with ${M(`0\\le y\\le ${h}`)}`;
+    return {it,h,a,rad,c,val,surf,exT:rad?R`${texNum(c)}\sqrt2\,\pi`:piTex(val)};},
+  render(q,el){el.innerHTML=`<p class="prompt">Evaluate ${M(R`\displaystyle\iint_S ${q.it.f}\,dS`)}, where ${M('S')} is ${q.surf}. ${EXACT}</p>`;
+    numIn(el,'v','Value =');},
+  check(q,el){return G(el,'v',checkNumber($('[data-k=v]',el).value,q.val,TOL));},
+  hint(q,el){let hb=$('.hintbox',el);if(!hb){hb=el.appendChild(el2());}
+    hb.innerHTML=`This surface wraps around the ${M('y')}-axis, so ${M('y')} is the formula and the circle lives in ${M('x')} and ${M('z')}.`;},
+  solution(q){const {it,h,a}=q;let setup;
+    if(it.s==='cone')setup=`Around the ${M('y')}-axis: ${M(R`\mathbf r(r,\theta)=\langle r\cos\theta,\,r,\,r\sin\theta\rangle`)}, and ${M(`y\\le ${h}`)} is ${M(`0\\le r\\le ${h}`)}. Then ${M(R`\mathbf r_r\times\mathbf r_\theta=\langle r\cos\theta,\,-r,\,r\sin\theta\rangle`)}, so ${M(R`dS=\sqrt2\,r\,dr\,d\theta`)}.`;
+    else if(it.s==='parab')setup=`The equation fails the function test for ${M('z')} but solves for ${M('y')}: ${M('y=x^2+z^2')}, a graph over the ${M('xz')}-plane. With ${M(R`\mathbf r(r,\theta)=\langle r\cos\theta,\,r^2,\,r\sin\theta\rangle`)}, ${M(`y\\le ${h}`)} is ${M(R`0\le r\le\sqrt{${h}}`)}, and ${M(R`\mathbf r_r\times\mathbf r_\theta=\langle 2r^2\cos\theta,\,-r,\,2r^2\sin\theta\rangle`)} has length ${M(R`r\sqrt{1+4r^2}`)}.`;
+    else setup=`Around the ${M('y')}-axis: ${M(R`\mathbf r(\theta,y)=\langle ${a}\cos\theta,\,y,\,${a}\sin\theta\rangle`)}, ${M(R`0\le\theta\le 2\pi`)}, ${M(`0\\le y\\le ${h}`)}, and ${M(R`|\mathbf r_\theta\times\mathbf r_y|=${a}`)}, so ${M(R`dS=${a}\,d\theta\,dy`)}.`;
+    const on=typeof it.on==='function'?it.on(a):it.on,ig=typeof it.ig==='function'?it.ig(a):it.ig;
+    const lim=it.s==='cyl'?R`\int_0^{${h}}\!\!\int_0^{2\pi}`:it.s==='parab'?R`\int_0^{2\pi}\!\!\int_0^{\sqrt{${h}}}`:R`\int_0^{2\pi}\!\!\int_0^{${h}}`;
+    const dd=it.s==='cyl'?R`d\theta\,dy`:R`dr\,d\theta`;
+    return `${setup} On the surface the integrand is ${M(on)}, so ${D(R`\iint_S ${it.f}\,dS=${lim}${ig}\;${dd}=${it.ev(h,a)}=${q.exT}\approx ${fmtDec(q.val,3)}`)}`;}
+};
+
 Q.scalarMass={name:'mass of a thin sheet',
-  gen(){const k=pick(['coneZ','coneK','planeK']);
+  gen(){const k=pick(['coneZ','coneK','planeK','sheet','sheet']);
+    if(k==='sheet'){const kk=pick([1,1,2]),p=rint(1,2),q=rint(1,3);const c=4*kk*kk;const W=1+c*p*p;
+      const val=q/(3*c)*(Math.pow(W,1.5)-1);const zt=kk===1?'x^2':'2x^2';
+      return {k,val,
+        prompt:`A thin curved sheet has the shape of the surface ${M(`z=${zt}`)} for ${M(`0\\le x\\le ${p}`)}, ${M(`0\\le y\\le ${q}`)}, with density ${M(R`\rho(x,y,z)=x`)}. Find its mass.`,
+        sol:`Parametrize ${M(R`\mathbf r(s,t)=\langle s,\,t,\,${zt.replace('x','s')}\rangle`)} over ${M(`0\\le s\\le ${p}`)}, ${M(`0\\le t\\le ${q}`)}. For a graph ${M(R`dS=\sqrt{1+f_x^2+f_y^2}\,dA=\sqrt{1+(${2*kk}s)^2}\,dA=\sqrt{1+${c}s^2}\,dA`)}, and ${M(R`\rho=s`)}. With ${M(`w=1+${c}s^2`)}, ${M(R`\int s\sqrt{1+${c}s^2}\,ds=\tfrac{1}{${3*c}}(1+${c}s^2)^{3/2}`)}, so ${M(R`m=\int_0^{${q}}\!\!\int_0^{${p}}s\sqrt{1+${c}s^2}\,ds\,dt=${q}\cdot\tfrac{1}{${3*c}}\big(${W}^{3/2}-1\big)\approx ${fmtDec(val,3)}`)}. The density ${M('x')} is exactly what makes the ${M('w')}-substitution work.`};}
     if(k==='coneZ'){const h=rint(2,4);return {k,h,val:2*PI*Math.SQRT2*h**3/3,
       prompt:`A thin sheet has the shape of the cone ${M(R`z=\sqrt{x^2+y^2}`)}, ${M(`0\\le z\\le ${h}`)}, with density ${M(R`\rho(x,y,z)=z`)}. Find its mass.`,
       sol:`Parametrize ${M(R`\mathbf r=\langle u\cos v,u\sin v,u\rangle`)}, so ${M(R`|\mathbf r_u\times\mathbf r_v|=u\sqrt2`)} and ${M(R`\rho=z=u`)}. Then ${M(R`m=\int_0^{2\pi}\!\!\int_0^{${h}} u\cdot\sqrt2\,u\,du\,dv=\sqrt2\,(2\pi)\tfrac{${h}^3}{3}=\tfrac{2\pi\sqrt2\,(${h})^3}{3}\approx ${fmtDec(2*PI*Math.SQRT2*h**3/3,3)}`)}.`};}
@@ -1239,13 +1288,13 @@ const SSURF=[
   build(0);
   redrawOnShow('scalar',draw);
   new Drill({mount:'#drill-scalar',section:'scalar',goal:5,
-    ...mixDrill([Q.scalarPlane,Q.scalarPlane,Q.scalarSphere,Q.scalarSphere,Q.scalarCylinder,Q.scalarMass,Q.funnelMass])});
+    ...mixDrill([Q.scalarPlane,Q.scalarPlane,Q.scalarSphere,Q.scalarSphere,Q.scalarCylinder,Q.scalarYAxis,Q.scalarYAxis,Q.scalarMass,Q.funnelMass])});
 })();
 
 /* ============================================================ quiz */
 makeQuiz('#quizBox',{n:12,pass:10,section:'quiz',types:[
   Q.greenRect,Q.greenDisk,Q.greenTri,Q.greenArea,Q.greenOrient,Q.greenClose,Q.greenOrderTrap,Q.greenIntegrand,
-  Q.idSurface,Q.normalParam,Q.tangentPlane,Q.surfArea,Q.polarStretch,Q.writeParam,Q.scalarPlane,Q.scalarSphere,Q.intersectTangent,Q.spherePiece]});
+  Q.idSurface,Q.normalParam,Q.tangentPlane,Q.surfArea,Q.polarStretch,Q.writeParam,Q.scalarPlane,Q.scalarSphere,Q.scalarYAxis,Q.intersectTangent,Q.spherePiece]});
 
 /* ============================================================ test hook */
 window.__solvers={
@@ -1266,6 +1315,7 @@ window.__solvers={
   'surface integral over a plane piece':q=>({v:String(q.val)}),
   'surface integral over a sphere':q=>({v:String(q.val)}),
   'surface integral over a cylinder':q=>({v:String(q.val)}),
+  'surface integral over a surface solved for y':q=>({v:String(q.val)}),
   'mass of a thin sheet':q=>({m:String(q.val)}),
   'tangent line where two surfaces meet':q=>({L:'<'+q.P.map((x,i)=>x+'+('+q.v[i]+')t').join(',')+'>'}),
   'a piece of a sphere: bounds and area':q=>({p1:String(q.p1),p2:String(q.p2),t1:String(q.t1),t2:String(q.t2),A:String(q.area)}),
