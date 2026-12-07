@@ -55,6 +55,15 @@
     </div>
   </div>
 
+  <h3>Subsequences: how to prove a sequence diverges</h3>
+  <p>If \(n_1&lt;n_2&lt;n_3&lt;\cdots\) are increasing indices, then \(\{a_{n_j}\}\) is a <b>subsequence</b>: some of the terms, kept in their original order. The even terms \(a_{2k}\) and the odd terms \(a_{2k-1}\) are the two you will use most. If \(a_n\to L\), every subsequence goes to \(L\) as well. Read backwards, that gives the two divergence tests for sequences:</p>
+  <ul>
+    <li><b>Two convergent subsequences with different limits</b> mean \(\{a_n\}\) diverges.</li>
+    <li><b>One divergent subsequence</b> means \(\{a_n\}\) diverges. (Every unbounded sequence has one.)</li>
+  </ul>
+  <div class="formula">\(a_n=(-1)^n:\qquad a_{2k}=1\to1,\qquad a_{2k-1}=-1\to-1\qquad\Longrightarrow\qquad\{a_n\}\text{ diverges}\)<span class="cap">In the other direction, the even and odd terms together are all the terms. So if \(a_{2k}\) and \(a_{2k-1}\) both approach the same \(L\), then \(a_n\to L\). That is one way to see \((-1)^n/n\to0\); the other is \(|a_n|=1/n\to0\), since \(|a_n|\to0\) forces \(a_n\to0\).</span></div>
+  <div class="warn"><b>Bounded is not convergent, and "diverges" does not mean "goes to infinity".</b> \((-1)^n\) is bounded and diverges, and any repeating pattern that is not constant has no limit (a constant sequence repeats too, and converges). A changing sign alone does not prove divergence: \((-1)^n/n\) converges. And these are statements about terms: never use a series test to find the limit of a sequence.</div>
+
   <h3>Monotone and bounded</h3>
   <p>A sequence is <b>increasing</b> if \(a_n&lt;a_{n+1}\) for all \(n\), <b>decreasing</b> if \(a_n&gt;a_{n+1}\) for all \(n\), and <b>monotonic</b> if it is one or the other. It is <b>bounded above</b> if some \(M\) has \(a_n\le M\) for all \(n\), <b>bounded below</b> if some \(m\) has \(m\le a_n\), and <b>bounded</b> if both.</p>
   <div class="formula">Monotonic + bounded \(\Longrightarrow\) convergent<span class="cap">The <b>Monotonic Sequence Theorem</b>. An increasing sequence that never passes a ceiling has to pile up against a least ceiling, and that number is the limit. This is the one convergence result you can use without knowing the limit.</span></div>
@@ -317,6 +326,20 @@ const SEQ_FAMS=[
       why:`The size is \\(\\frac{1}{n^{${k}}}\\to 0\\), and a sequence whose absolute value goes to \\(0\\) goes to \\(0\\). Alternating signs do not matter here.`};},
   ()=>({tex:R`\frac{\sin n}{n}`,f:n=>Math.sin(n)/n,ans:0,
     why:`Squeeze: \\(-\\frac1n\\le\\frac{\\sin n}{n}\\le\\frac1n\\), and both outer sequences go to \\(0\\).`}),
+  /* an nth root: take logarithms first (final review section 14) */
+  ()=>{const v=pick([['1','n',1,1],['c','n',pick([2,3,5]),1],['k','n',1,pick([2,3])]]);const c=v[2],k=v[3];
+    const tex=c>1?R`\left(${c}n\right)^{1/n}`:(k>1?R`n^{${k}/n}`:R`n^{1/n}`);
+    const lnT=c>1?R`\frac{\ln(${c}n)}{n}`:(k>1?R`\frac{${k}\ln n}{n}`:R`\frac{\ln n}{n}`);
+    return {tex,f:n=>Math.exp(k*Math.log(c*n)/n),ans:1,
+      why:`The terms are positive, so take logarithms: \\(b_n=\\ln a_n=${lnT}\\to 0\\), because logs lose to powers. Since \\(e^x\\) is continuous, \\(a_n=e^{b_n}\\to e^{0}=1\\).`};},
+  /* a ratio of factorials: cancel the common factorial first */
+  ()=>pick([
+    {tex:R`\frac{(n+1)!}{(n+3)!}`,f:n=>1/((n+2)*(n+3)),ans:0,
+     why:`Cancel the common factorial: \\((n+3)!=(n+3)(n+2)(n+1)!\\), so \\(a_n=\\frac{1}{(n+2)(n+3)}\\to 0\\).`},
+    {tex:R`\frac{n^2\,n!}{(n+2)!}`,f:n=>n*n/((n+1)*(n+2)),ans:1,
+     why:`\\((n+2)!=(n+2)(n+1)\\,n!\\), so \\(a_n=\\frac{n^2}{(n+1)(n+2)}\\). Divide by \\(n^2\\): the limit is \\(1\\).`},
+    {tex:R`\frac{(3n-1)!}{(3n+1)!}`,f:n=>1/((3*n)*(3*n+1)),ans:0,
+     why:`\\((3n+1)!=(3n+1)(3n)(3n-1)!\\), so \\(a_n=\\frac{1}{3n(3n+1)}\\to 0\\). This is the Week 8 quiz sequence \\(\\frac{2!}{4!},\\frac{5!}{7!},\\frac{8!}{10!},\\dots\\)`}]),
 ];
 Q.seqLimit={name:'limit of a sequence',
   gen(){
@@ -450,6 +473,57 @@ Q.recursive={name:'recursively defined sequence',
   hint(q,el){let h=$('.hintbox',el);if(!h){h=el.appendChild(document.createElement('div'));h.className='hintbox note';}
     h.innerHTML=`For ${M('a_2')}, put ${M(R`n=1`)} into the recursion. For the limit, replace both ${M('a_{n+1}')} and ${M('a_n')} by ${M('L')} and solve the resulting equation.`;},
   solution(q){return `Put ${M('n=1')}: ${M(R`a_2=${q.a2Tex}`)}${Math.abs(q.a2-Math.round(q.a2))<1e-9?'':M(R`\approx ${fmtDec(q.a2,4)}`)}. `+q.why+` The limit is ${M(q.LTex)}${Math.abs(q.L-Math.round(q.L))<1e-9?'':M(R`\approx ${fmtDec(q.L,5)}`)}, and iterating the recursion does settle there.`;}
+};
+
+/* even and odd subsequences decide the limit (final review section 14).
+   Each family gives the even-term limit, the odd-term limit, and the verdict, with exact strings. */
+const qS=(n,d)=>{const [a,b]=fr(n,d);return b===1?String(a):`${a}/${b}`;};
+const qT=(n,d)=>texFrac(n,d,{tf:true});
+const SUBSEQ=[
+  ()=>{const p=rint(1,4),q=rint(-3,3),r=rint(1,4),s=rint(1,4),cosF=Math.random()<0.4;
+    const sgn=cosF?R`\cos(n\pi)`:'(-1)^n';
+    return {tex:`${sgn}\\,\\frac{${linT(p,q)}}{${linT(r,s)}}`,f:n=>Math.pow(-1,n)*(p*n+q)/(r*n+s),
+      ev:p/r,od:-p/r,evS:qS(p,r),odS:qS(-p,r),evT:qT(p,r),odT:qT(-p,r),L:'DNE',
+      evW:`\\frac{${linT(2*p,q,'k')}}{${linT(2*r,s,'k')}}`,odW:`-\\frac{${linT(2*p,q-p,'k')}}{${linT(2*r,s-r,'k')}}`,
+      note:cosF?R`Here \(\cos(n\pi)=(-1)^n\). `:''};},
+  ()=>{const p=rint(1,3),q=rint(1,3),r=rint(1,3),s=rint(1,3);
+    return {tex:`\\frac{${p===1?'':p}n+${q===1?'':q}(-1)^n\\,n}{${linT(r,s)}}`,f:n=>(p*n+q*Math.pow(-1,n)*n)/(r*n+s),
+      ev:(p+q)/r,od:(p-q)/r,evS:qS(p+q,r),odS:qS(p-q,r),evT:qT(p+q,r),odT:qT(p-q,r),L:'DNE',
+      evW:`\\frac{${linT(2*(p+q),0,'k')}}{${linT(2*r,s,'k')}}`,odW:`\\frac{${p-q===0?'0':`${p-q===1?'':p-q===-1?'-':p-q}(2k-1)`}}{${linT(2*r,s-r,'k')}}`,note:''};},
+  ()=>{const c=rint(1,5),q=rint(0,3);
+    return {tex:`\\frac{${c===1?'':c}(-1)^n}{${q===0?'n':`n+${q}`}}`,f:n=>c*Math.pow(-1,n)/(n+q),
+      ev:0,od:0,evS:'0',odS:'0',evT:'0',odT:'0',L:0,LS:'0',
+      evW:`\\frac{${c}}{${q===0?'2k':`2k+${q}`}}`,odW:`-\\frac{${c}}{${linT(2,q-1,'k')}}`,note:''};},
+  ()=>{const a=rint(1,4),b=rint(1,3),c=rint(1,5);
+    return {tex:`\\frac{${a===1?'':a}n${b===1?'':'^{'+b+'}'}+${c===1?'':c}(-1)^n}{n${b===1?'':'^{'+b+'}'}}`,f:n=>(a*Math.pow(n,b)+c*Math.pow(-1,n))/Math.pow(n,b),
+      ev:a,od:a,evS:String(a),odS:String(a),evT:String(a),odT:String(a),L:a,LS:String(a),
+      evW:`${a}+\\frac{${c}}{(2k)${b===1?'':'^{'+b+'}'}}`,odW:`${a}-\\frac{${c}}{(2k-1)${b===1?'':'^{'+b+'}'}}`,note:''};},
+  ()=>({tex:'n^{(-1)^n}',f:n=>Math.pow(n,Math.pow(-1,n)),ev:'inf',od:0,evS:'inf',odS:'0',evT:R`\infty`,odT:'0',L:'DNE',
+      evW:'2k',odW:R`\frac{1}{2k-1}`,note:''})
+];
+Q.subsequences={name:'even and odd subsequences',
+  gen(){
+    for(let t=0;t<40;t++){const F=pick(SUBSEQ)();
+      const E=k=>F.f(2*k),O=k=>F.f(2*k-1);
+      if(!verifyLim(E,F.ev)||!verifyLim(O,F.od))continue;
+      if(F.L==='DNE'&&F.ev!=='inf'&&Math.abs(F.ev-F.od)<1e-9)continue;
+      if(F.L!=='DNE'&&!verifyLim(F.f,F.L))continue;
+      F.LS=F.L==='DNE'?'DNE':F.LS;return F;}
+    throw new Error('subsequences: no family verified');},
+  render(q,el){el.innerHTML=`<p class="prompt">Let ${M(R`a_n=${q.tex}`)} for ${M(R`n\ge1`)}. Find the limit of the even terms ${M('a_{2k}')}, the limit of the odd terms ${M('a_{2k-1}')}, and ${M(R`\displaystyle\lim_{n\to\infty}a_n`)}. Fractions are fine; type <code>inf</code> for infinity and <code>DNE</code> if a limit does not exist.</p>`;
+    numIn(el,'ev',M(R`\lim_{k\to\infty}a_{2k}=`));numIn(el,'od',M(R`\lim_{k\to\infty}a_{2k-1}=`));numIn(el,'L',M(R`\lim_{n\to\infty}a_n=`));},
+  check(q,el){return Gall(el,[
+    ['ev',checkLimit($('[data-k=ev]',el).value,q.ev)],
+    ['od',checkLimit($('[data-k=od]',el).value,q.od)],
+    ['L',checkLimit($('[data-k=L]',el).value,q.L)]]);},
+  hint(q,el){let h=$('.hintbox',el);if(!h){h=el.appendChild(document.createElement('div'));h.className='hintbox note';}
+    h.innerHTML=`For even ${M('n=2k')}, ${M('(-1)^n=1')}; for odd ${M('n=2k-1')}, ${M('(-1)^n=-1')}. Substitute and take each limit separately.`;},
+  solution(q){
+    const verdict=q.L==='DNE'
+      ?(q.ev==='inf'?`The even terms form a divergent subsequence, so ${M(R`\{a_n\}`)} <b>diverges</b>: the limit does not exist.`
+        :`Two subsequences with different limits, ${M(q.evT)} and ${M(q.odT)}, so ${M(R`\{a_n\}`)} <b>diverges</b>: the limit does not exist.`)
+      :`Both subsequences approach ${M(q.evT)}, and together they contain every term, so ${M(R`a_n\to ${q.evT}`)}.`;
+    return `${q.note}For even ${M('n=2k')}, ${M('(-1)^n=1')} and ${M(R`a_{2k}=${q.evW}\to ${q.evT}`)}. For odd ${M('n=2k-1')}, ${M('(-1)^n=-1')} and ${M(R`a_{2k-1}=${q.odW}\to ${q.odT}`)}. `+verdict;}
 };
 
 /* ---------- chapter 2 ---------- */
@@ -946,7 +1020,7 @@ Q.improvedEstimate={name:'estimate the sum with the integral correction',
   function recAt(n){let a=0;for(let i=1;i<n;i++)a=Math.sqrt(2+a);return a;}
   redrawOnShow('sequences',draw);draw();
   new Drill({mount:'#drill-sequences',section:'sequences',goal:7,
-    ...mixDrill([Q.seqLimit,Q.seqLimit,Q.seqLimit,Q.nthTerm,Q.nthTerm,Q.seqBounds,Q.recursive])});
+    ...mixDrill([Q.seqLimit,Q.seqLimit,Q.seqLimit,Q.nthTerm,Q.nthTerm,Q.subsequences,Q.subsequences,Q.seqBounds,Q.recursive])});
 })();
 
 /* ============================================================ chapter 2 widget: terms vs partial sums */
@@ -1078,7 +1152,7 @@ Q.improvedEstimate={name:'estimate the sum with the integral correction',
 
 /* ============================================================ quiz */
 makeQuiz('#quizBox',{n:12,pass:10,section:'quiz',types:[
-  Q.seqLimit,Q.nthTerm,Q.seqBounds,Q.recursive,
+  Q.seqLimit,Q.nthTerm,Q.subsequences,Q.seqBounds,Q.recursive,
   Q.geometricSum,Q.telescoping,Q.divergenceTest,Q.repeatingDecimal,Q.seriesOfSums,
   Q.pSeries,Q.integralTestApply,Q.remainderBound,Q.termsNeeded,Q.improvedEstimate]});
 
@@ -1102,6 +1176,7 @@ window.__solvers={
   'find a formula for the nth term':q=>({a:q.ref}),
   'bounds and limit of a monotone sequence':q=>({a1:String(q.a1),L:String(q.L)}),
   'recursively defined sequence':q=>({a2:String(q.a2),L:String(q.L)}),
+  'even and odd subsequences':q=>({ev:q.evS,od:q.odS,L:q.LS}),
   'sum a geometric series':q=>({a:String(q.a),r:String(q.r),S:q.conv?String(q.S):'diverges'}),
   'telescoping sum':q=>({s:q.sStr,S:q.ansStr}),
   'test for divergence':q=>({lim:q.ansStr,_btn:q.verdict}),
