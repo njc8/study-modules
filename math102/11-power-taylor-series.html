@@ -216,7 +216,16 @@
     </ol>
   </div>
   <div class="formula">\(\displaystyle T_3 \text{ for } \sin x \text{ on } |x|\le 0.5:\quad |R_3(x)|\le\frac{1\cdot(0.5)^4}{4!}=\frac{0.0625}{24}\approx 0.0026\)<span class="cap">Three decimal places from two nonzero terms. The true error at \(x=0.5\) is about \(0.00026\), ten times smaller: the bound is a guarantee, not a prediction.</span></div>
-  <p><b>When the series alternates, use the alternating series estimate instead.</b> If the terms alternate and decrease in size to zero, the error from stopping is smaller than the first term you dropped. It is easier to compute than Taylor's inequality and usually much sharper.</p>
+  <p><b>Running the inequality backwards.</b> Two more questions use the same bound with a different unknown. Fix the accuracy and ask how far from the center you may go (solve for the distance \(\delta\)), or fix the point and ask how many derivatives you need (solve for the degree \(N\)).</p>
+  <div class="card tint">
+    <h4>Worked example: Nov 9 worksheet, \(f(x)=\cos x\) centered at \(a=\pi/6\)</h4>
+    <ol class="steps">
+      <li><b>Largest interval.</b> For \(x\) in \([\pi/6-\delta,\pi/6+\delta]\) we have \(|x-\pi/6|\le\delta\), and \(M=1\), so \(|R_3(x)|\le\dfrac{\delta^4}{4!}\). Require \(\dfrac{\delta^4}{24}\le 10^{-8}\): \(\delta\le(24\times10^{-8})^{1/4}\approx 0.0221\). The interval is \(\big[\pi/6-(24\times10^{-8})^{1/4},\ \pi/6+(24\times10^{-8})^{1/4}\big]\).</li>
+      <li><b>Smallest degree.</b> To guarantee \(|\cos(0.6)-T_N(0.6)|\le10^{-8}\), use \(|R_N(0.6)|\le\dfrac{|0.6-\pi/6|^{N+1}}{(N+1)!}\) with \(|0.6-\pi/6|\approx 0.0764\). At \(N=4\) the bound is about \(2.2\times10^{-8}\), too big; at \(N=5\) it is about \(2.8\times10^{-10}\). So \(N=5\).</li>
+      <li>With \(e^x\) at \(0\) the course uses \(M=3\) (since \(e^t\le e&lt;3\) on \([0,1]\)): for \(e^{0.1}\) within \(0.00001\), \(\dfrac{3(0.1)^{n+1}}{(n+1)!}\le 10^{-5}\) first holds at \(n=4\) (Week 12 HW).</li>
+    </ol>
+  </div>
+  <p><b>When the series alternates, use the Alternating Series Remainder Theorem instead.</b> Under the alternating series test conditions (\(b_n&gt;0\), decreasing, \(b_n\to0\)) the remainder after \(N\) terms satisfies \(|R_N|\le b_{N+1}\): the error is at most the first term you dropped, and the true sum lies between \(S_N\) and \(S_{N+1}\). It is easier to compute than Taylor's Inequality and usually much sharper.</p>
 
   <div class="card">
     <h4>Explore: the error and the bound that traps it</h4>
@@ -715,30 +724,73 @@ Q.taylorBound={name:"Taylor's inequality",
     h.innerHTML=`You need ${M('M')} with ${M('|f^{('+(q.n+1)+')}(t)|\\le M')} on the interval: here ${q.Mwhy}.`;},
   solution(q){return `Taylor's inequality is ${M(R`|R_n(x)|\le\frac{M}{(n+1)!}|x|^{n+1}`)}. Here ${q.Mwhy}, and the largest ${M('|x|')} on the interval is ${M(texNum(Math.max(Math.abs(q.lo),q.hi)))}, so ${M('|R_{'+q.n+'}(x)|\\le '+q.Btex+'\\approx '+sciTex(q.B))}. The true maximum error is only about ${M(sciTex(q.trueErr,3))}, so the bound is honest but generous.`;}
 };
+/* smallest degree n (or number of terms N) whose guaranteed error is below the tolerance */
+const TA_CEN=[{v:Math.PI/6,tex:'\\tfrac{\\pi}{6}',xs:[0.5,0.6]},{v:Math.PI/4,tex:'\\tfrac{\\pi}{4}',xs:[0.7,0.8]},{v:Math.PI/3,tex:'\\tfrac{\\pi}{3}',xs:[1,1.1]}];
 Q.termsForAccuracy={name:'how many terms',
   gen(){
-    const kind=pick(['e1','ehalf','sin','cos']),k=pick([4,5,6,8]);const tol=Math.pow(10,-k);
-    let n=0,ans=0,detail='',prompt='';
-    if(kind==='e1'){for(n=1;n<40;n++)if(3/fact(n+1)<tol){ans=n;break;}
-      detail=`\\dfrac{3}{(n+1)!}\\lt 10^{-${k}}`;}
-    else if(kind==='ehalf'){for(n=1;n<40;n++)if(2*Math.pow(0.5,n+1)/fact(n+1)<tol){ans=n;break;}
-      detail=`\\dfrac{2\\,(0.5)^{n+1}}{(n+1)!}\\lt 10^{-${k}}`;}
-    else if(kind==='sin'){for(n=1;n<40;n++)if(Math.pow(0.1,2*n+1)/fact(2*n+1)<tol){ans=n;break;}
-      detail=`\\dfrac{(0.1)^{2N+1}}{(2N+1)!}\\lt 10^{-${k}}`;}
-    else{for(n=1;n<40;n++)if(1/fact(2*n)<tol){ans=n;break;}
-      detail=`\\dfrac{1}{(2N)!}\\lt 10^{-${k}}`;}
-    return {kind,k,tol,ans,detail};},
+    for(let guard=0;guard<80;guard++){
+      const kind=pick(['e1','ehalf','esmall','sin','cos','ln','trig','trig']);
+      const k=kind==='ln'?pick([3,4,5,6]):kind==='trig'?pick([6,7,8,9,10]):pick([4,5,6,8]);const tol=Math.pow(10,-k);
+      const q={kind,k,tol,v:'N',rel:'\\lt',from:1};
+      if(kind==='e1'){q.v='n';q.bound=n=>3/fact(n+1);q.detail='\\dfrac{3}{(n+1)!}';}
+      else if(kind==='ehalf'){q.v='n';q.bound=n=>2*Math.pow(0.5,n+1)/fact(n+1);q.detail='\\dfrac{2\\,(0.5)^{n+1}}{(n+1)!}';}
+      else if(kind==='esmall'){q.v='n';q.x0=pick([0.1,0.2,0.3]);q.rel='\\le';q.bound=n=>3*Math.pow(q.x0,n+1)/fact(n+1);q.detail=`\\dfrac{3\\,(${q.x0})^{n+1}}{(n+1)!}`;}
+      else if(kind==='sin'){q.bound=N=>Math.pow(0.1,2*N+1)/fact(2*N+1);q.detail='\\dfrac{(0.1)^{2N+1}}{(2N+1)!}';}
+      else if(kind==='cos'){q.bound=N=>1/fact(2*N);q.detail='\\dfrac{1}{(2N)!}';}
+      else if(kind==='ln'){q.x0=pick([0.1,0.2,0.3,0.4,0.5]);q.bound=N=>Math.pow(q.x0,N+1)/(N+1);q.detail=`\\dfrac{(${q.x0})^{N+1}}{N+1}`;}
+      else{const c=pick(TA_CEN);q.cen=c;q.x0=pick(c.xs);q.fn=pick(['\\cos','\\sin']);q.dist=Math.abs(q.x0-c.v);q.rel='\\le';q.from=0;
+        q.bound=N=>Math.pow(q.dist,N+1)/fact(N+1);q.detail=`\\dfrac{|${q.x0}-${c.tex}|^{N+1}}{(N+1)!}`;}
+      let ans=-1;for(let m=q.from;m<40;m++)if(q.bound(m)<tol){ans=m;break;}
+      if(ans<q.from)continue;
+      /* no near ties: the answer must be clear-cut at both neighbours */
+      if(q.bound(ans)>0.95*tol||(ans>q.from&&q.bound(ans-1)<1.05*tol))continue;
+      q.ans=ans;return q;}
+  },
   render(q,el){
+    const tol=M('10^{-'+q.k+'}');
     const p={
-      e1:`Approximate ${M('e')} by ${M('T_n(1)')} for ${M('f(x)=e^x')} at ${M('a=0')}. Using Taylor's inequality with ${M('M=3')} on ${M('[0,1]')} (Stewart's ${M('e<3')}), what is the smallest degree ${M('n')} whose bound guarantees an error less than ${M('10^{-'+q.k+'}')}?`,
-      ehalf:`Approximate ${M('e^{0.5}')} by ${M('T_n(0.5)')} at ${M('a=0')}. Using Taylor's inequality with ${M('M=2')} on ${M('[0,0.5]')}, what is the smallest degree ${M('n')} whose bound guarantees an error less than ${M('10^{-'+q.k+'}')}?`,
-      sin:`How many nonzero terms of the Maclaurin series for ${M('\\sin x')} must you add so that the alternating series estimate guarantees an error less than ${M('10^{-'+q.k+'}')} at ${M('x=0.1')}?`,
-      cos:`How many nonzero terms of the Maclaurin series for ${M('\\cos x')} must you add so that the alternating series estimate guarantees an error less than ${M('10^{-'+q.k+'}')} at ${M('x=1')}?`}[q.kind];
+      e1:`Approximate ${M('e')} by ${M('T_n(1)')} for ${M('f(x)=e^x')} at ${M('a=0')}. Using Taylor's Inequality with ${M('M=3')} on ${M('[0,1]')} (Stewart's ${M('e\\lt 3')}), what is the smallest degree ${M('n')} whose bound guarantees an error less than ${tol}?`,
+      ehalf:`Approximate ${M('e^{0.5}')} by ${M('T_n(0.5)')} at ${M('a=0')}. Using Taylor's Inequality with ${M('M=2')} on ${M('[0,0.5]')}, what is the smallest degree ${M('n')} whose bound guarantees an error less than ${tol}?`,
+      esmall:`Use the lowest-degree Maclaurin polynomial ${M('T_n')} for ${M('e^x')} to approximate ${M('e^{'+q.x0+'}')} to within ${tol}. On ${M('[0,'+q.x0+']')} every derivative is ${M('e^t\\le e\\lt 3')}, so take ${M('M=3')}. What is the smallest ${M('n')} for which Taylor's Inequality guarantees it?`,
+      sin:`How many nonzero terms of the Maclaurin series for ${M('\\sin x')} must you add so that the Alternating Series Remainder Theorem guarantees an error less than ${tol} at ${M('x=0.1')}?`,
+      cos:`How many nonzero terms of the Maclaurin series for ${M('\\cos x')} must you add so that the Alternating Series Remainder Theorem guarantees an error less than ${tol} at ${M('x=1')}?`,
+      ln:`How many nonzero terms of the Maclaurin series for ${M('\\ln(1+x)')} do you need so that the Alternating Series Remainder Theorem guarantees an error less than ${tol} in estimating ${M('\\ln('+(1+q.x0).toFixed(1)+')')}?`,
+      trig:`Let ${M('T_N(x)')} be the degree ${M('N')} Taylor polynomial of ${M('f(x)='+q.fn+' x')} centered at ${M('a='+(q.cen?q.cen.tex:''))}. Find the smallest integer ${M('N')} for which Taylor's Inequality guarantees ${M('|'+q.fn+'('+q.x0+')-T_N('+q.x0+')|\\le '+'10^{-'+q.k+'}')}.`}[q.kind];
     el.innerHTML=`<p class="prompt">${p}</p><p class="small muted">A whole number.</p>`;
-    numIn(el,'n',(q.kind==='e1'||q.kind==='ehalf')?M('n='):M('N='));},
+    numIn(el,'n',M(q.v+'='));},
   check(q,el){return G(el,'n',checkNumber($('[data-k=n]',el).value,q.ans));},
-  solution(q){const v=(q.kind==='e1'||q.kind==='ehalf')?'n':'N';
-    return `Solve ${M(q.detail)} by testing values. At ${M(v+'='+(q.ans-1))} the quantity is still too big and at ${M(v+'='+q.ans)} it drops below ${M('10^{-'+q.k+'}')}, so the answer is ${M(v+'='+q.ans)}.`;}
+  hint(q,el){let h=$('.hintbox',el);if(!h){h=document.createElement('div');h.className='hintbox note';el.appendChild(h);}
+    h.innerHTML=q.kind==='trig'?`Every derivative of ${M(q.fn+' x')} is ${M('\\pm\\sin')} or ${M('\\pm\\cos')}, so ${M('M=1')}, and ${M('|'+q.x0+'-'+q.cen.tex+'|\\approx '+q.dist.toFixed(4))}. Test ${M('N=0,1,2,\\ldots')}`
+      :q.kind==='sin'||q.kind==='cos'||q.kind==='ln'?`With ${M(q.v)} nonzero terms, the error is at most the first term you drop: ${M(q.detail)}.`
+      :`The bound is ${M(q.detail)}. Test ${M('n=1,2,3,\\ldots')}`;},
+  solution(q){const v=q.v,tol='10^{-'+q.k+'}';
+    const why={trig:`Every derivative of ${M(q.fn+' x')} is bounded by 1, so ${M('M=1')} and ${M('|R_N('+q.x0+')|\\le'+q.detail)}. `,
+      sin:'The series alternates with decreasing terms, so the error is at most the first omitted term. ',cos:'The series alternates with decreasing terms, so the error is at most the first omitted term. ',
+      ln:`At ${M('x='+q.x0)} the series alternates with decreasing terms, so with ${M('N')} terms the error is at most the first omitted term. `}[q.kind]||'';
+    const prev=q.ans>q.from?`At ${M(v+'='+(q.ans-1))} it is ${M('\\approx '+sciTex(q.bound(q.ans-1),2))}, still too big; at `:'At ';
+    return `${why}Require ${M(q.detail+q.rel+' '+tol)} and test values. ${prev}${M(v+'='+q.ans)} it is ${M('\\approx '+sciTex(q.bound(q.ans),2))}, below ${M(tol)}. So ${M(v+'='+q.ans)}.`;}
+};
+/* largest interval [a - delta, a + delta] on which Taylor's Inequality guarantees a tolerance */
+const DL_CEN=[{v:0,tex:'0'},{v:Math.PI/6,tex:'\\tfrac{\\pi}{6}'},{v:Math.PI/4,tex:'\\tfrac{\\pi}{4}'},{v:Math.PI/3,tex:'\\tfrac{\\pi}{3}'}];
+Q.deltaInterval={name:'largest interval for a tolerance',
+  gen(){
+    for(let g=0;g<40;g++){
+      const tri=pick([{ftex:'\\cos x',f:Math.cos},{ftex:'\\sin x',f:Math.sin}]),cen=pick(DL_CEN),n=pick([2,3,4,5]),k=pick([4,5,6,8]);
+      const tol=Math.pow(10,-k),d=Math.pow(fact(n+1)*tol,1/(n+1));
+      const T=x=>{let s=0;for(let j=0;j<=n;j++)s+=tri.f(cen.v+j*Math.PI/2)/fact(j)*Math.pow(x-cen.v,j);return s;};
+      const e=Math.max(Math.abs(tri.f(cen.v+d)-T(cen.v+d)),Math.abs(tri.f(cen.v-d)-T(cen.v-d)));
+      if(!(e<=tol*(1+1e-9)))continue;
+      return {...tri,cen,n,k,tol,d,dTex:`\\left(${fact(n+1)}\\times 10^{-${k}}\\right)^{1/${n+1}}`,dStr:`(${fact(n+1)}*10^(-${k}))^(1/${n+1})`};}
+  },
+  render(q,el){const iv=q.cen.v===0?'[-\\delta,\\delta]':`[${q.cen.tex}-\\delta,\\ ${q.cen.tex}+\\delta]`;
+    el.innerHTML=`<p class="prompt">Let ${M('T_{'+q.n+'}(x)')} be the degree ${q.n} Taylor polynomial of ${M('f(x)='+q.ftex)} centered at ${M('a='+q.cen.tex)}. Use Taylor's Inequality to find the largest ${M('\\delta')} for which you can guarantee ${M('|f(x)-T_{'+q.n+'}(x)|\\le 10^{-'+q.k+'}')} for every ${M('x')} in ${M(iv)}.</p>
+    <p class="small muted">An exact form like <code>(24*10^(-8))^(1/4)</code>, or a decimal to four significant figures.</p>`;
+    numIn(el,'d',M('\\delta='),{wide:true});},
+  check(q,el){return G(el,'d',checkExact($('[data-k=d]',el).value,q.d,5e-4));},
+  hint(q,el){let h=$('.hintbox',el);if(!h){h=document.createElement('div');h.className='hintbox note';el.appendChild(h);}
+    h.innerHTML=`On that interval ${M('|x-a|\\le\\delta')}, and ${M('M=1')} for ${M(q.ftex)}. Make ${M('\\frac{\\delta^{'+(q.n+1)+'}}{'+(q.n+1)+'!}')} at most ${M('10^{-'+q.k+'}')}.`;},
+  solution(q){return `For ${M('x')} in the interval, ${M('|x-'+q.cen.tex+'|\\le\\delta')}. Every derivative of ${M(q.ftex)} is ${M('\\pm\\sin')} or ${M('\\pm\\cos')}, so ${M('M=1')} and Taylor's Inequality gives ${M('|R_{'+q.n+'}(x)|\\le\\frac{\\delta^{'+(q.n+1)+'}}{'+(q.n+1)+'!}')}. `+
+    `Require ${M('\\frac{\\delta^{'+(q.n+1)+'}}{'+fact(q.n+1)+'}\\le 10^{-'+q.k+'}')}: ${M('\\delta\\le '+q.dTex+'\\approx '+q.d.toPrecision(4))}. That is the largest guaranteed ${M('\\delta')}.`;}
 };
 const SL_POOL=[
   {tex:'\\frac{\\sin x-x}{x^3}',f:x=>(Math.sin(x)-x)/Math.pow(x,3),val:-1/6,ans:'-\\tfrac16',
@@ -1125,14 +1177,14 @@ Q.taylorIneqCenter={name:"Taylor's inequality away from 0",
   }
   redrawOnShow('error',draw);draw();
   new Drill({mount:'#drill-error',section:'error',goal:7,
-    ...mixDrill([Q.taylorBound,Q.taylorIneqCenter,Q.taylorIneqCenter,Q.lagrangeSign,Q.lagrangeSign,Q.termsForAccuracy,Q.seriesLimit,Q.integralBySeries,Q.derivativeFromSeries])});
+    ...mixDrill([Q.taylorBound,Q.taylorIneqCenter,Q.taylorIneqCenter,Q.lagrangeSign,Q.lagrangeSign,Q.termsForAccuracy,Q.termsForAccuracy,Q.deltaInterval,Q.seriesLimit,Q.integralBySeries,Q.derivativeFromSeries])});
 })();
 
 /* ============================================================ quiz */
 makeQuiz('#quizBox',{n:14,pass:11,section:'quiz',types:[
   Q.radius,Q.interval,Q.endpointTest,Q.geometricRewrite,Q.differentiateIntegrate,Q.coefficient,Q.seriesIntegral,Q.sumSeries,
   Q.maclaurinFromTable,Q.taylorDef,Q.taylorPoly,Q.binomial,Q.sumFromTable,Q.taylorBound,Q.termsForAccuracy,Q.seriesLimit,
-  Q.integralBySeries,Q.derivativeFromSeries,Q.lagrangeSign,Q.taylorIneqCenter]});
+  Q.integralBySeries,Q.derivativeFromSeries,Q.lagrangeSign,Q.taylorIneqCenter,Q.deltaInterval]});
 
 /* ============================================================ memory card */
 $('#memcard').replaceWith(memoryCard('c2-taylor',[
@@ -1168,6 +1220,7 @@ window.__solvers=(()=>{const S=v=>String(v);return {
   'read off a derivative from the series':q=>({d:S(q.d)}),
   'over- or underestimate (Lagrange)':q=>({T:S(q.T),_btn:q.over?0:1}),
   "Taylor's inequality away from 0":q=>({M:S(q.Mv),B:S(q.B)}),
+  'largest interval for a tolerance':q=>({d:q.dStr}),
 };})();
 
 initModule({key:'c2-taylor',title:'Power Series and Taylor Series',sub:'Module 11 · Stewart 11.8 to 11.11'});
