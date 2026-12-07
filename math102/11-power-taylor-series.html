@@ -178,9 +178,43 @@
   <h2>Error bounds and applications</h2>
   <p class="lead">An approximation with no error bound is a guess. This chapter is how you know that \(\int_0^1 e^{-x^2}dx=0.746824\ldots\) is right to six places.</p>
 
-  <p>Define the <b>remainder</b> \(R_n(x)=f(x)-T_n(x)\). It is the exact error made by stopping at degree \(n\). Taylor's inequality bounds it:</p>
-  <div class="formula">\(\displaystyle |R_n(x)|\le \frac{M}{(n+1)!}\,|x-a|^{n+1}\qquad\text{whenever } |f^{(n+1)}(t)|\le M \text{ for all } t \text{ between } a \text{ and } x\)<span class="cap">Three ingredients: a bound \(M\) on the next derivative over the whole interval, the distance \(|x-a|\) raised to the next power, and the factorial that eventually crushes everything.</span></div>
-  <p>Finding \(M\) is the only creative step. For \(\sin\) and \(\cos\) every derivative is \(\pm\sin\) or \(\pm\cos\), so \(M=1\) always works. For \(e^x\) on \([0,b]\) the derivatives are all \(e^x\), increasing, so \(M=e^b\) (and Stewart often writes \(e&lt;3\) to keep the arithmetic clean).</p>
+  <p>Define the <b>remainder</b> \(R_n(x)=f(x)-T_n(x)\). It is the exact error made by stopping at degree \(n\). Two results describe it: one gives its sign, the other bounds its size.</p>
+  <div class="formula">\(\displaystyle R_n(x)=\frac{f^{(n+1)}(c)}{(n+1)!}\,(x-a)^{n+1}\qquad\text{for some } c \text{ between } a \text{ and } x\)<span class="cap"><b>Lagrange's Remainder Formula.</b> It holds when \(f^{(n+1)}\) is continuous on an interval containing \(a\) and \(x\). The point \(c\) is unknown and depends on \(x\): this is an exact formula, not permission to pick a convenient \(c\). It looks like the next Taylor term, except the derivative is taken at \(c\) instead of at \(a\).</span></div>
+
+  <h3>Overestimate or underestimate</h3>
+  <p>You never learn \(c\), but you often know the sign of \(f^{(n+1)}\) on the whole interval between \(a\) and \(b\). Then Lagrange's formula gives the sign of the error, and the sign tells you which side of the truth \(T_n(b)\) lands on:</p>
+  <div class="formula">\(R_n(b)&gt;0\ \Rightarrow\ T_n(b)&lt;f(b)\ \text{(underestimate)},\qquad R_n(b)&lt;0\ \Rightarrow\ T_n(b)&gt;f(b)\ \text{(overestimate)}\)<span class="cap">Check the sign of <b>both</b> factors: \(f^{(n+1)}\) between \(a\) and \(b\), and \((b-a)^{n+1}\). An odd power is negative when \(b\) is to the left of the center, which is exactly where people slip.</span></div>
+  <div class="card tint">
+    <h4>Worked example: Practice Final (Fall 2025), Question 3</h4>
+    <p>Use a degree 2 Taylor polynomial centered at \(a=9\) to approximate \(\sqrt{8}\). Then use Lagrange's remainder formula to decide whether it is an overestimate or an underestimate.</p>
+    <ol class="steps">
+      <li>\(f(x)=\sqrt{x}\): \(f(9)=3\), \(f'(x)=\tfrac{1}{2}x^{-1/2}\) gives \(f'(9)=\tfrac16\), and \(f''(x)=-\tfrac14x^{-3/2}\) gives \(f''(9)=-\tfrac{1}{108}\).</li>
+      <li>\(T_2(x)=3+\tfrac16(x-9)-\tfrac{1}{216}(x-9)^2\), so \(T_2(8)=3-\tfrac16-\tfrac{1}{216}=\tfrac{611}{216}\approx 2.82870\).</li>
+      <li>Lagrange: \(R_2(8)=\dfrac{f'''(c)}{3!}(8-9)^3\) for some \(c\) in \((8,9)\). Here \(f'''(x)=\tfrac38x^{-5/2}&gt;0\) for every \(x&gt;0\), and \((8-9)^3=-1&lt;0\).</li>
+      <li>So \(R_2(8)=\sqrt8-T_2(8)&lt;0\): \(T_2(8)\) is an <b>overestimate</b>. (Indeed \(\sqrt8\approx 2.82843\).)</li>
+    </ol>
+  </div>
+
+  <h3>Taylor's Inequality</h3>
+  <div class="formula">\(\displaystyle |R_n(x)|\le \frac{M}{(n+1)!}\,|x-a|^{n+1}\qquad\text{whenever } |f^{(n+1)}(t)|\le M \text{ for all } t \text{ between } a \text{ and } x\)<span class="cap"><b>Taylor's Inequality.</b> Three ingredients: a bound \(M\) on the next derivative over the whole interval, the distance \(|x-a|\) from the <b>center</b> raised to the next power, and the factorial that eventually crushes everything.</span></div>
+  <p>Finding \(M\) is the only creative step, and the rule is strict: \(M\) must bound \(|f^{(n+1)}(t)|\) for <b>every</b> \(t\) between the center \(a\) and the point \(x\), not just at \(a\). Write that interval down first. Then:</p>
+  <ul>
+    <li>\(\sin\) and \(\cos\): every derivative is \(\pm\sin\) or \(\pm\cos\), so \(M=1\) always works.</li>
+    <li>\(e^t\) is increasing, so its largest value is at the <b>right</b> end of the interval. On \([0.9,1]\) that is \(M=e^1\); on \([1,1.2]\) it is \(e^{1.2}\); on \([-0.5,0]\) it is \(e^0=1\). Stewart often uses \(e&lt;3\) to keep the arithmetic clean.</li>
+    <li>Powers like \(t^{-7/2}\), \(\dfrac{n!}{t^{n+1}}\) (from \(\ln t\)) or \(\dfrac{(n+1)!}{t^{n+2}}\) (from \(1/t\)) shrink as \(t\) grows, so their largest value is at the <b>left</b> end.</li>
+  </ul>
+  <p>The review sheet puts it as a recipe: identify \(n\), \(a\) and \(b\); find the \((n+1)\)st derivative; bound it on the interval between \(a\) and \(b\); substitute. \(M\) does not have to be the smallest possible bound, but it has to be a bound on the whole interval.</p>
+  <div class="card tint">
+    <h4>Worked example: Week 13 quiz (Nov 16)</h4>
+    <p>Find \(T_3(x)\) for \(f(x)=e^x\) centered at \(a=1\), then use Taylor's inequality to bound the error in approximating \(e^{0.9}\) by \(T_3(0.9)\).</p>
+    <ol class="steps">
+      <li>Every derivative of \(e^x\) is \(e^x\), so \(f^{(k)}(1)=e\) and \(T_3(x)=e+e(x-1)+\tfrac{e}{2}(x-1)^2+\tfrac{e}{6}(x-1)^3\). Every \(x\) stays inside \((x-1)\).</li>
+      <li>\(n=3\), \(a=1\), \(x=0.9\). The interval between them is \([0.9,1]\), and \(|f^{(4)}(t)|=e^t\) is largest at its right end, so \(M=e\).</li>
+      <li>\(|R_3(0.9)|\le\dfrac{e}{4!}\,|0.9-1|^4=\dfrac{e}{4!}\,|0.1|^4\approx 1.13\times10^{-5}\).</li>
+      <li>The wrong choices on the quiz each carry one slip: \(\tfrac{1}{4!}|0.1|^4\) copies \(M=1\) from \(\sin\) and \(\cos\); \(\tfrac{e}{3!}|0.9|^3\) uses the power \(n\) instead of \(n+1\) and the distance from 0 instead of from the center.</li>
+      <li>Bonus, from Lagrange: \(f^{(4)}(c)=e^c&gt;0\) and \((0.9-1)^4&gt;0\), so \(R_3(0.9)&gt;0\) and \(T_3(0.9)\) is an underestimate.</li>
+    </ol>
+  </div>
   <div class="formula">\(\displaystyle T_3 \text{ for } \sin x \text{ on } |x|\le 0.5:\quad |R_3(x)|\le\frac{1\cdot(0.5)^4}{4!}=\frac{0.0625}{24}\approx 0.0026\)<span class="cap">Three decimal places from two nonzero terms. The true error at \(x=0.5\) is about \(0.00026\), ten times smaller: the bound is a guarantee, not a prediction.</span></div>
   <p><b>When the series alternates, use the alternating series estimate instead.</b> If the terms alternate and decrease in size to zero, the error from stopping is smaller than the first term you dropped. It is easier to compute than Taylor's inequality and usually much sharper.</p>
 
@@ -679,7 +713,7 @@ Q.taylorBound={name:"Taylor's inequality",
   check(q,el){return G(el,'B',checkExact($('[data-k=B]',el).value,q.B));},
   hint(q,el){let h=$('.hintbox',el);if(!h){h=document.createElement('div');h.className='hintbox note';el.appendChild(h);}
     h.innerHTML=`You need ${M('M')} with ${M('|f^{('+(q.n+1)+')}(t)|\\le M')} on the interval: here ${q.Mwhy}.`;},
-  solution(q){return `Taylor's inequality is ${M(R`|R_n(x)|\le\frac{M}{(n+1)!}|x|^{n+1}`)}. Here ${q.Mwhy}, and the largest ${M('|x|')} on the interval is ${M(texNum(Math.max(Math.abs(q.lo),q.hi)))}, so ${M('|R_{'+q.n+'}(x)|\\le '+q.Btex+'='+fmtDec(q.B,6))}. The true maximum error is only about ${fmtDec(q.trueErr,6)}, so the bound is honest but generous.`;}
+  solution(q){return `Taylor's inequality is ${M(R`|R_n(x)|\le\frac{M}{(n+1)!}|x|^{n+1}`)}. Here ${q.Mwhy}, and the largest ${M('|x|')} on the interval is ${M(texNum(Math.max(Math.abs(q.lo),q.hi)))}, so ${M('|R_{'+q.n+'}(x)|\\le '+q.Btex+'\\approx '+sciTex(q.B))}. The true maximum error is only about ${M(sciTex(q.trueErr,3))}, so the bound is honest but generous.`;}
 };
 Q.termsForAccuracy={name:'how many terms',
   gen(){
@@ -806,6 +840,105 @@ Q.derivativeFromSeries={name:'read off a derivative from the series',
   hint(q,el){let h=$('.hintbox',el);if(!h){h=document.createElement('div');h.className='hintbox note';el.appendChild(h);}
     h.innerHTML=`Match coefficients: ${M('c_k=f^{(k)}(0)/k!')}, so ${M('f^{(k)}(0)=k!\\,c_k')}. Here ${q.why}.`;},
   solution(q){return `${q.why}. The coefficient of ${M('x^{'+q.k+'}')} is ${M('c_{'+q.k+'}='+ratTex(q.ck))}, and ${M('f^{(k)}(0)=k!\\,c_k')}, so ${M('f^{('+q.k+')}(0)='+q.k+'!\\cdot '+ratTex(q.ck)+'='+ratTex(q.d))}.`;}
+};
+
+/* ---------- chapter 4: the remainder away from the center 0 (Lagrange sign, Taylor's inequality with M on [a, b]) ---------- */
+const powD=(p,k)=>{let c=1;for(let j=0;j<k;j++)c*=(p-j);return c;};   /* the k-th derivative of t^p is powD(p,k) t^(p-k) */
+const coefTex=c=>c===1?'':c===-1?'-':ratTex(c);
+const roundH=h=>Math.round(h*1e9)/1e9;
+/* TeX for a positive decimal: fixed for 0.001 to 1000, else mantissa times a power of ten */
+const sciTex=(x,p=4)=>{if(x===0)return '0';if(x>=1e-3&&x<1e3)return String(+x.toPrecision(p+1));const e=Math.floor(Math.log10(Math.abs(x)));return `${(x/Math.pow(10,e)).toFixed(p-1)}\\times 10^{${e}}`;};
+/* remainder families: f, its k-th derivative d(k,t), the TeX of f^(k)(x), and how f(b) is written */
+const REM={
+  pow:(p,ftex,vtex)=>({ftex,f:t=>Math.pow(t,p),d:(k,t)=>powD(p,k)*Math.pow(t,p-k),
+    dtex:k=>`${coefTex(powD(p,k))}x^{${ratStr(p-k)}}`,vtex,
+    absTex:(k,t)=>t===1?ratTex(Math.abs(powD(p,k))):`${ratTex(Math.abs(powD(p,k)))}\\,(${t})^{${ratStr(p-k)}}`}),
+  ln:{ftex:'\\ln x',f:Math.log,d:(k,t)=>k===0?Math.log(t):(k%2?1:-1)*fact(k-1)/Math.pow(t,k),
+    dtex:k=>`${k%2?'':'-'}\\frac{${fact(k-1)}}{x^{${k}}}`,vtex:b=>`\\ln ${b}`,absTex:(k,t)=>`\\frac{${fact(k-1)}}{(${t})^{${k}}}`},
+  exp:{ftex:'e^x',f:Math.exp,d:(k,t)=>Math.exp(t),dtex:k=>'e^x',vtex:b=>`e^{${b}}`,absTex:(k,t)=>t===0?'1':t===1?'e':`e^{${t}}`},
+  sin:{ftex:'\\sin x',f:Math.sin,d:(k,t)=>Math.sin(t+k*Math.PI/2),dtex:k=>['\\sin x','\\cos x','-\\sin x','-\\cos x'][k%4],vtex:b=>`\\sin(${b})`},
+  cos:{ftex:'\\cos x',f:Math.cos,d:(k,t)=>Math.cos(t+k*Math.PI/2),dtex:k=>['\\cos x','-\\sin x','-\\cos x','\\sin x'][k%4],vtex:b=>`\\cos(${b})`},
+};
+const REM_SQRT=REM.pow(0.5,'\\sqrt{x}',b=>`\\sqrt{${b}}`),REM_CBRT=REM.pow(1/3,'\\sqrt[3]{x}',b=>`\\sqrt[3]{${b}}`),
+  REM_INV=REM.pow(-1,'\\frac{1}{x}',b=>`\\frac{1}{${b}}`),REM_ISQ=REM.pow(-0.5,'\\frac{1}{\\sqrt{x}}',b=>`\\frac{1}{\\sqrt{${b}}}`),
+  REM_X23=REM.pow(2/3,'x^{2/3}',b=>`(${b})^{2/3}`);
+/* Taylor data shared by the two remainder drills: coefficients, T_n(b), and its TeX */
+function remSetup(fam,a,h,n){
+  const b=roundH(a+h);const cs=[];
+  for(let k=0;k<=n;k++){const v=fam.d(k,a)/fact(k);cs.push({v,s:ratStr(v),t:ratTex(Math.abs(v))});}
+  let T=0;for(let k=0;k<=n;k++)T+=cs[k].v*Math.pow(h,k);
+  return {b,cs,T,polyT:polyTex(cs,a,n)};
+}
+const LS_POOL=[
+  ()=>({fam:REM_SQRT,a:pick([4,9,16,25]),h:pick([-1,1]),n:pick([1,2])}),
+  ()=>({fam:REM_CBRT,a:pick([8,27]),h:pick([-1,1]),n:pick([1,2])}),
+  ()=>({fam:REM_INV,a:pick([1,2,4]),h:pick([-0.5,0.5]),n:pick([1,2,3])}),
+  ()=>({fam:REM_ISQ,a:pick([4,9]),h:pick([-1,-0.5,0.5,1]),n:pick([1,2])}),
+  ()=>({fam:REM.ln,a:1,h:pick([-0.5,-0.2,0.2,0.5]),n:pick([1,2,3])}),
+  ()=>({fam:REM.exp,a:0,h:pick([-1,-0.5,-0.2,0.2,0.5,1]),n:pick([1,2,3])}),
+  ()=>({fam:pick([REM.sin,REM.cos]),a:0,h:pick([-1,-0.5,0.5,1]),n:pick([1,2,3])}),
+];
+Q.lagrangeSign={name:'over- or underestimate (Lagrange)',
+  gen(){let q;
+    for(let i=0;i<60;i++){
+      const p=pick(LS_POOL)(),{fam,a,h,n}=p;const S=remSetup(fam,a,h,n);
+      /* f^(n+1) must keep one strict sign on the open interval between a and b */
+      let sg=0,ok=true;for(let j=1;j<40;j++){const v=fam.d(n+1,a+h*j/40);const s=v>1e-12?1:v<-1e-12?-1:0;if(!s||(sg&&s!==sg)){ok=false;break;}sg=s;}
+      if(!ok)continue;
+      const pw=(n+1)%2===0||h>0?1:-1;const R=sg*pw;
+      const trueR=fam.f(S.b)-S.T;if(Math.abs(trueR)<1e-9||Math.sign(trueR)!==R)continue;
+      q={...p,...S,sg,pw,R,over:R<0,fb:fam.f(S.b)};break;}
+    return q;},
+  render(q,el){el.innerHTML=`<p class="prompt">Use the degree ${q.n} Taylor polynomial of ${M('f(x)='+q.fam.ftex)} centered at ${M('a='+q.a)} to approximate ${M(q.fam.vtex(q.b))}. Then use Lagrange's Remainder Formula to decide whether your approximation is an overestimate or an underestimate.</p>
+    <p class="small muted">Exact value (a fraction is fine), or at least six decimal places.</p>`;
+    numIn(el,'T',M(`T_{${q.n}}(${q.b})=`));
+    q.get=choiceButtons(el,[{label:'overestimate',value:true},{label:'underestimate',value:false}]);},
+  check(q,el){const r=G(el,'T',checkNumber($('[data-k=T]',el).value,q.T,{tol:6e-7}));
+    const v=q.get();if(v===null)return {ok:false,msg:'Pick overestimate or underestimate.'};
+    if(!r.ok)return r;
+    if(v!==q.over)return {ok:false,msg:'Check the sign of both factors in Lagrange\'s formula.'};
+    return {ok:true};},
+  hint(q,el){let h=$('.hintbox',el);if(!h){h=document.createElement('div');h.className='hintbox note';el.appendChild(h);}
+    h.innerHTML=`${M(`R_{${q.n}}(${q.b})=\\frac{f^{(${q.n+1})}(c)}{${q.n+1}!}(${q.b}-${q.a})^{${q.n+1}}`)} with ${M('c')} between ${M(String(q.a))} and ${M(String(q.b))}. Here ${M(`f^{(${q.n+1})}(x)=${q.fam.dtex(q.n+1)}`)}.`;},
+  solution(q){const fr=/\//.test(ratStr(q.T)),Tt=fr?ratTex(q.T):String(+q.T.toFixed(7));
+    return `${M(`T_{${q.n}}(x)=${q.polyT}`)}, so ${M(`T_{${q.n}}(${q.b})=${Tt}`+(fr?`\\approx ${fmtDec(q.T,6)}`:''))}. Lagrange: ${M(`R_{${q.n}}(${q.b})=\\frac{f^{(${q.n+1})}(c)}{${q.n+1}!}(${q.b}-${q.a})^{${q.n+1}}`)} for some ${M('c')} between ${M(String(q.a))} and ${M(String(q.b))}. `+
+      `Here ${M(`f^{(${q.n+1})}(x)=${q.fam.dtex(q.n+1)}`)} is ${q.sg>0?'positive':'negative'} on that whole interval, and ${M(`(${roundH(q.b-q.a)})^{${q.n+1}}`)} is ${q.pw>0?'positive':'negative'}. `+
+      `So ${M(`R_{${q.n}}(${q.b})`)} is ${q.R>0?'positive':'negative'}, which means ${M(q.fam.vtex(q.b)+(q.R>0?'\\gt ':'\\lt ')+`T_{${q.n}}(${q.b})`)}: the approximation is an <b>${q.over?'overestimate':'underestimate'}</b>. (Check: ${M(q.fam.vtex(q.b)+'\\approx '+fmtDec(q.fb,6))}.)`;}
+};
+const TC_POOL=[
+  ()=>({fam:REM.exp,a:pick([1,1,2]),h:pick([-0.5,-0.2,-0.1,0.1,0.2,0.5]),n:pick([2,3])}),
+  ()=>({fam:REM.exp,a:0,h:pick([-1,-0.5]),n:pick([2,3])}),
+  ()=>({fam:pick([REM_SQRT,REM_ISQ]),a:pick([1,4,9]),h:pick([-0.5,-0.2,0.2,0.5]),n:pick([1,2,3])}),
+  ()=>({fam:pick([REM_CBRT,REM_X23]),a:pick([1,8]),h:pick([-0.2,0.2]),n:pick([2,3])}),
+  ()=>({fam:REM.ln,a:pick([1,2]),h:pick([-0.5,-0.2,0.2,0.5]),n:pick([1,2,3])}),
+  ()=>({fam:REM_INV,a:pick([1,2]),h:pick([-0.5,-0.2,0.2,0.5]),n:pick([1,2,3])}),
+];
+Q.taylorIneqCenter={name:"Taylor's inequality away from 0",
+  gen(){let q;
+    for(let i=0;i<60;i++){
+      const p=pick(TC_POOL)(),{fam,a,h,n}=p;const S=remSetup(fam,a,h,n);
+      const lo=Math.min(a,S.b),hi=Math.max(a,S.b);
+      /* |f^(n+1)| is monotone on [lo, hi] for every family here, so the sharpest M sits at an end; confirm by sampling */
+      const mag=t=>Math.abs(fam.d(n+1,t));const at=mag(lo)>=mag(hi)?lo:hi;const Mv=mag(at);
+      let ok=true;for(let j=0;j<=40;j++)if(mag(lo+(hi-lo)*j/40)>Mv*(1+1e-12))ok=false;
+      if(!ok)continue;
+      const B=Mv*Math.pow(Math.abs(h),n+1)/fact(n+1);
+      if(!(Math.abs(fam.f(S.b)-S.T)<=B*(1+1e-9)))continue;
+      q={...p,...S,lo,hi,at,Mv,B,inc:at===hi,err:Math.abs(fam.f(S.b)-S.T)};break;}
+    return q;},
+  render(q,el){el.innerHTML=`<p class="prompt">${M(`T_{${q.n}}`)} is the Taylor polynomial of ${M('f(x)='+q.fam.ftex)} centered at ${M('a='+q.a)}, and ${M(`T_{${q.n}}(${q.b})`)} is used to approximate ${M(q.fam.vtex(q.b))}. Use Taylor's Inequality to bound the error ${M(`|R_{${q.n}}(${q.b})|`)}.</p>
+    <p class="prompt">First give the sharpest ${M('M')}: the largest value of ${M(`|f^{(${q.n+1})}(t)|`)} for ${M('t')} between ${M(String(q.a))} and ${M(String(q.b))}.</p>
+    <p class="small muted">Exact expressions like <code>e^(1.2)</code> or <code>15/8*3.5^(-7/2)</code> are fine, or decimals to five significant figures.</p>`;
+    numIn(el,'M',M('M='),{wide:true});numIn(el,'B',M(`|R_{${q.n}}(${q.b})|\\le`),{wide:true});},
+  check(q,el){return Gall(el,[['M',checkExact($('[data-k=M]',el).value,q.Mv,2e-4)],['B',checkExact($('[data-k=B]',el).value,q.B,2e-4)]]);},
+  hint(q,el){let h=$('.hintbox',el);if(!h){h=document.createElement('div');h.className='hintbox note';el.appendChild(h);}
+    h.innerHTML=`The interval is ${M(`[${q.lo},${q.hi}]`)}. ${M(`f^{(${q.n+1})}(t)=${q.fam.dtex(q.n+1).replace(/x/g,'t')}`)}; is its size growing or shrinking as ${M('t')} increases?`;},
+  solution(q){const Mt=q.fam.absTex(q.n+1,q.at);
+    return `Taylor's Inequality: ${M(`|R_{${q.n}}(x)|\\le\\frac{M}{${q.n+1}!}${absT(q.a)}^{${q.n+1}}`)}, where ${M('M')} bounds ${M(`|f^{(${q.n+1})}(t)|`)} for every ${M('t')} in ${M(`[${q.lo},${q.hi}]`)}. `+
+      `Here ${M(`f^{(${q.n+1})}(t)=${q.fam.dtex(q.n+1).replace(/x/g,'t')}`)}, whose size ${q.inc?'grows':'shrinks'} as ${M('t')} increases, so the largest value is at ${M('t='+q.at)}: ${M(`M=${Mt}`+(Number.isInteger(q.Mv)?'':`\\approx ${sciTex(q.Mv)}`))}. `+
+      `Then ${M(`|R_{${q.n}}(${q.b})|\\le\\frac{M}{${q.n+1}!}\\,|${roundH(q.b-q.a)}|^{${q.n+1}}\\approx ${sciTex(q.B)}`)}. `+
+      (q.at===q.a?'':`Using the value at the center ${M('t='+q.a)} instead would not bound the derivative on the whole interval. `)+
+      `Any larger ${M('M')} is still valid, it just gives a weaker bound. (The actual error is about ${M(sciTex(q.err,3))}.)`;}
 };
 
 /* ============================================================ chapter 1: partial sums + ratio-test walkthrough */
@@ -992,14 +1125,14 @@ Q.derivativeFromSeries={name:'read off a derivative from the series',
   }
   redrawOnShow('error',draw);draw();
   new Drill({mount:'#drill-error',section:'error',goal:7,
-    ...mixDrill([Q.taylorBound,Q.taylorBound,Q.termsForAccuracy,Q.seriesLimit,Q.seriesLimit,Q.integralBySeries,Q.derivativeFromSeries])});
+    ...mixDrill([Q.taylorBound,Q.taylorIneqCenter,Q.taylorIneqCenter,Q.lagrangeSign,Q.lagrangeSign,Q.termsForAccuracy,Q.seriesLimit,Q.integralBySeries,Q.derivativeFromSeries])});
 })();
 
 /* ============================================================ quiz */
 makeQuiz('#quizBox',{n:14,pass:11,section:'quiz',types:[
   Q.radius,Q.interval,Q.endpointTest,Q.geometricRewrite,Q.differentiateIntegrate,Q.coefficient,Q.seriesIntegral,Q.sumSeries,
   Q.maclaurinFromTable,Q.taylorDef,Q.taylorPoly,Q.binomial,Q.sumFromTable,Q.taylorBound,Q.termsForAccuracy,Q.seriesLimit,
-  Q.integralBySeries,Q.derivativeFromSeries]});
+  Q.integralBySeries,Q.derivativeFromSeries,Q.lagrangeSign,Q.taylorIneqCenter]});
 
 /* ============================================================ memory card */
 $('#memcard').replaceWith(memoryCard('c2-taylor',[
@@ -1033,6 +1166,8 @@ window.__solvers=(()=>{const S=v=>String(v);return {
   'limit by series':q=>({L:S(q.val)}),
   'integrate by series with an error guarantee':q=>({N:S(q.N),v:S(q.val)}),
   'read off a derivative from the series':q=>({d:S(q.d)}),
+  'over- or underestimate (Lagrange)':q=>({T:S(q.T),_btn:q.over?0:1}),
+  "Taylor's inequality away from 0":q=>({M:S(q.Mv),B:S(q.B)}),
 };})();
 
 initModule({key:'c2-taylor',title:'Power Series and Taylor Series',sub:'Module 11 · Stewart 11.8 to 11.11'});
