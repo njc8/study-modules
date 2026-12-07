@@ -32,7 +32,8 @@
   <p>For a graph \(z=g(x,y)\) with the <b>upward</b> normal, use \(\mathbf{r}_u\times\mathbf{r}_v=\langle -g_x,-g_y,1\rangle\) and \(\mathbf{F}=\langle P,Q,R\rangle\):</p>
   <div class="formula">\(\displaystyle\iint_S \mathbf{F}\cdot d\mathbf{S}=\iint_D\big(-P\,g_x-Q\,g_y+R\big)\,dA\)<span class="cap">Everything inside is evaluated at \((x,y,g(x,y))\). For the downward normal, negate the whole thing.</span></div>
   <p>A curved graph changes nothing but the algebra. For \(\mathbf F=\langle y,\,x,\,z\rangle\) through \(z=2-x^2-y^2\) above the square \(0\le x,y\le 1\), upward: \(-g_x=2x\), \(-g_y=2y\), and \(z\) becomes \(2-x^2-y^2\), so the integrand is \(2xy+2xy+2-x^2-y^2\) and the flux is \(\int_0^1\!\int_0^1\left(4xy+2-x^2-y^2\right)dy\,dx=1+2-\tfrac13-\tfrac13=\tfrac73\). Replace \(z\) <b>before</b> you integrate; a leftover \(z\) means the setup is wrong.</p>
-  <p>For a <b>closed</b> surface (a sphere, the skin of a box, a capped cylinder) the convention is fixed: <b>positive orientation means the outward normal</b>. Flux through a closed surface then measures net outflow.</p>
+  <p>For a <b>closed</b> surface (a sphere, the skin of a box, a capped cylinder) the convention is fixed: <b>positive orientation means the outward normal</b>. Flux through a closed surface then measures net outflow. Not every surface can be oriented at all: a <b>Möbius strip</b> has only one side, so no continuous choice of \(\mathbf n\) exists and flux through it is not defined. The class notes write \(d\vec S=(\vec r_s\times\vec r_t)\,dA\), "so long as \(\vec r_s\times\vec r_t\) produces the correct orientation"; that last clause is the check below.</p>
+  <p><b>Check which way your cross product points.</b> On the sphere of radius \(a\), \(\mathbf r(\phi,\theta)=\langle a\sin\phi\cos\theta,\,a\sin\phi\sin\theta,\,a\cos\phi\rangle\) gives \(\mathbf r_\phi\times\mathbf r_\theta=a\sin\phi\;\mathbf r(\phi,\theta)\), a positive multiple of the position vector, so it points <b>outward</b> (on the upper hemisphere, outward is also upward). In the other order, \(\mathbf r_\theta\times\mathbf r_\phi\) points inward. On the cone \(\mathbf r(r,\theta)=\langle r\cos\theta,\,r\sin\theta,\,r\rangle\), \(\mathbf r_r\times\mathbf r_\theta=\langle -r\cos\theta,\,-r\sin\theta,\,r\rangle\) has positive \(z\)-component, so it is the <b>upward</b> normal, tilted in toward the axis; the downward normal is its negative. Class example: the outward flux of \(\langle 0,0,1\rangle\) through the upper unit hemisphere is \(\int_0^{2\pi}\!\int_0^{\pi/2}\sin\phi\cos\phi\,d\phi\,d\theta=\pi\), the area of the unit disk underneath, because the same constant upward flow crosses both.</p>
   <p>A box, or a cylinder with lids, is handled one face at a time: each face is its own parametrized surface with its own outward normal, and the fluxes add. On the face \(x=a\) of a box the outward normal is \(\mathbf{i}\), so that face contributes \(\iint P\,dA\) with \(x=a\) substituted; on the face \(x=0\) it is \(-\mathbf{i}\).</p>
 
   <div class="card">
@@ -471,7 +472,9 @@ Q.fluxCube={name:'flux through a cube',
 };
 
 Q.fluxOrient={name:'orientation and the sign of flux',
-  gen(){const mode=pick(['num','num','choice']);
+  gen(){const mode=pick(['num','num','choice','mobius']);
+    if(mode==='mobius'){const opts=shuffle([{label:'a Möbius strip',value:1},{label:'a sphere',value:0},{label:'a paraboloid cap',value:0},{label:'a torus',value:0}]);
+      return {mode,opts,ai:opts.findIndex(o=>o.value===1)};}
     if(mode==='num'){const n=rnz(-12,12),d=pick([1,1,2,3,5]);const pi=pick([true,false]);
       const val=pi?n*PI/d:n/d;
       return {mode,val:-val,shown:val,tex:pi?piTex(val):texNum(val),ansTex:pi?piTex(-val):texNum(-val)};}
@@ -481,12 +484,13 @@ Q.fluxOrient={name:'orientation and the sign of flux',
   render(q,el){
     if(q.mode==='num'){el.innerHTML=`<p class="prompt">The flux of ${M(R`\mathbf F`)} through a surface ${M('S')} with the <b>upward</b> normal is ${M(q.tex)}. What is the flux through the same surface with the <b>downward</b> normal? ${EXACT}</p>`;
       numIn(el,'v','Flux =');}
-    else{el.innerHTML=`<p class="prompt">For a <b>closed</b> surface, which orientation is the positive one by convention?</p>`;
+    else{el.innerHTML=q.mode==='mobius'?`<p class="prompt">Which of these surfaces cannot be oriented, so that a flux through it is not even defined?</p>`:`<p class="prompt">For a <b>closed</b> surface, which orientation is the positive one by convention?</p>`;
       q.get=choiceButtons(el,q.opts);}},
   check(q,el){if(q.mode==='num')return G(el,'v',checkNumber($('[data-k=v]',el).value,q.val,TOL));
     const v=q.get();if(v===null)return {ok:false,msg:'Pick one.'};
-    return {ok:v===1,msg:v===1?'':'Think about what a positive answer should mean physically for a closed surface.'};},
-  solution(q){if(q.mode==='num')return `Reversing the orientation replaces ${M(R`\mathbf n`)} by ${M(R`-\mathbf n`)}, so every term in ${M(R`\iint_S\mathbf F\cdot\mathbf n\,dS`)} changes sign and the whole integral is negated: ${M(q.ansTex)}. The surface, the field, and ${M('dS')} are untouched; only the direction of ${M(R`\mathbf n`)} moved.`;
+    return {ok:v===1,msg:v===1?'':(q.mode==='mobius'?'Which surface has only one side?':'Think about what a positive answer should mean physically for a closed surface.')};},
+  solution(q){if(q.mode==='mobius')return `<b>A Möbius strip.</b> It has only one side: carry a normal vector once around the strip and it comes back pointing the opposite way. So there is no continuous choice of unit normal, and ${M(R`\iint_S\mathbf F\cdot d\mathbf S`)} has no meaning. A sphere, a paraboloid cap, and a torus each have two sides and can be oriented.`;
+    if(q.mode==='num')return `Reversing the orientation replaces ${M(R`\mathbf n`)} by ${M(R`-\mathbf n`)}, so every term in ${M(R`\iint_S\mathbf F\cdot\mathbf n\,dS`)} changes sign and the whole integral is negated: ${M(q.ansTex)}. The surface, the field, and ${M('dS')} are untouched; only the direction of ${M(R`\mathbf n`)} moved.`;
     return `<b>The outward normal.</b> For a closed surface the standard (positive) orientation is outward, so a positive flux means net outflow: more field leaving the region than entering it. That is the convention the divergence theorem is stated in.`;}
 };
 
@@ -557,6 +561,49 @@ Q.fluxGraph={name:'flux through a paraboloid over a rectangle',
       +D(R`\mathbf F\cdot(\mathbf r_x\times\mathbf r_y)=${P2.tex(q.ig)}`)
       +`Integrate over the rectangle: ${D(R`\int_0^{${q.p}}\!\!\int_0^{${q.q}}\Big(${P2.tex(q.ig)}\Big)\,dy\,dx=${fracTex(q.raw)}`)}`
       +(q.up?`Answer: ${M(fracTex(q.val))}.`:`Downward is the opposite normal, so the flux is ${M(fracTex(q.val))}.`);}
+};
+
+/* ---- flux through an upper hemisphere or a cone band, with a stated orientation.
+   Hemisphere: N = r_phi x r_theta = a sin(phi) r (outward = upward). val(a) is the upward flux.
+   Cone z = sqrt(x^2+y^2), r1<=r<=r2: N = r_r x r_theta = <-r cos, -r sin, r> (upward). ig is F.N in r. */
+const HEMI_F=[
+  {F:R`\langle 0,\,0,\,1\rangle`,ig:a=>R`${a*a}\sin\phi\cos\phi`,ev:a=>R`2\pi\cdot ${a*a}\cdot\tfrac12`,val:a=>PI*a*a},
+  {F:R`\langle x,\,y,\,z\rangle`,ig:a=>R`${a**3}\sin\phi`,ev:a=>R`2\pi\cdot ${a**3}\cdot 1`,val:a=>2*PI*a**3},
+  {F:R`\langle 0,\,0,\,z\rangle`,ig:a=>R`${a**3}\cos^2\phi\sin\phi`,ev:a=>R`2\pi\cdot ${a**3}\cdot\tfrac13`,val:a=>2*PI*a**3/3},
+  {F:R`\langle y,\,-x,\,3z\rangle`,ig:a=>R`${3*a**3}\cos^2\phi\sin\phi`,ev:a=>R`2\pi\cdot ${3*a**3}\cdot\tfrac13`,val:a=>2*PI*a**3,
+   note:R`The swirl part \(\langle y,-x,0\rangle\) is tangent to the sphere and contributes nothing.`},
+  {F:R`\langle -y,\,x,\,z\rangle`,ig:a=>R`${a**3}\cos^2\phi\sin\phi`,ev:a=>R`2\pi\cdot ${a**3}\cdot\tfrac13`,val:a=>2*PI*a**3/3,
+   note:R`The swirl part \(\langle -y,x,0\rangle\) is tangent to the sphere and contributes nothing.`},
+  {F:R`\langle x,\,y,\,0\rangle`,ig:a=>R`${a**3}\sin^3\phi`,ev:a=>R`2\pi\cdot ${a**3}\cdot\tfrac23`,val:a=>4*PI*a**3/3},
+  {F:R`\langle 0,\,0,\,z^2\rangle`,ig:a=>R`${a**4}\cos^3\phi\sin\phi`,ev:a=>R`2\pi\cdot ${a**4}\cdot\tfrac14`,val:a=>PI*a**4/2}
+];
+const CONE_F=[
+  {F:R`\langle x,\,y,\,z\rangle`,ig:'0',I:(r1,r2)=>0,note:R`The position vector lies along the cone, so it never crosses it.`},
+  {F:R`\langle 0,\,0,\,z\rangle`,ig:'r^2',I:(r1,r2)=>(r2**3-r1**3)/3},
+  {F:R`\langle x,\,y,\,0\rangle`,ig:'-r^2',I:(r1,r2)=>-(r2**3-r1**3)/3},
+  {F:R`\langle -x,\,-y,\,z^2\rangle`,ig:'r^2+r^3',I:(r1,r2)=>(r2**3-r1**3)/3+(r2**4-r1**4)/4},
+  {F:R`\langle y,\,-x,\,z\rangle`,ig:'r^2',I:(r1,r2)=>(r2**3-r1**3)/3,note:R`The swirl part \(\langle y,-x,0\rangle\) is perpendicular to the normal and drops out.`},
+  {F:R`\langle 0,\,0,\,1\rangle`,ig:'r',I:(r1,r2)=>(r2**2-r1**2)/2,note:R`That is the area of the shadow annulus: a constant upward flow crosses the cone and its shadow equally.`}
+];
+Q.fluxHemiCone={name:'flux through a hemisphere or a cone',
+  gen(){const up=pick([true,false]);
+    if(Math.random()<0.5){const it=pick(HEMI_F),a=rint(1,3);const raw=it.val(a);return {kind:'hemi',it,a,up,raw,val:up?raw:-raw};}
+    const it=pick(CONE_F),r1=rint(0,2),r2=r1+rint(1,2);const raw=2*PI*it.I(r1,r2);return {kind:'cone',it,r1,r2,up,raw,val:up?raw:-raw};},
+  render(q,el){const surf=q.kind==='hemi'
+      ?`the hemisphere ${M(`x^2+y^2+z^2=${q.a*q.a}`)}, ${M('z\\ge 0')}, oriented <b>${q.up?'upward (outward)':'downward (toward the origin)'}</b>`
+      :`the part of the cone ${M(R`z=\sqrt{x^2+y^2}`)} ${q.r1===0?`below the plane ${M(`z=${q.r2}`)}`:`between the planes ${M(`z=${q.r1}`)} and ${M(`z=${q.r2}`)}`}, oriented <b>${q.up?'upward':'downward'}</b>`;
+    el.innerHTML=`<p class="prompt">Find the flux of ${M(R`\mathbf F=`+q.it.F)} through ${surf}. ${EXACT}</p>`;
+    numIn(el,'v',M(R`\iint_S\mathbf F\cdot d\mathbf S=`));},
+  check(q,el){return G(el,'v',checkNumber($('[data-k=v]',el).value,q.val,TOL));},
+  hint(q,el){let h=$('.hintbox',el);if(!h){h=el.appendChild(hintBox());}
+    h.innerHTML=q.kind==='hemi'?`${M(R`\mathbf r_\phi\times\mathbf r_\theta=${q.a}\sin\phi\;\mathbf r(\phi,\theta)`)} points outward, which is upward here.`
+      :`${M(R`\mathbf r_r\times\mathbf r_\theta=\langle -r\cos\theta,\,-r\sin\theta,\,r\rangle`)} has positive ${M('z')}-component: it is the upward normal.`;},
+  solution(q){const flip=q.up?'':` The surface is oriented the other way, so negate: the flux is ${M(piTex(q.val))}.`;
+    if(q.kind==='hemi'){const a=q.a;
+      return `Parametrize ${M(R`\mathbf r(\phi,\theta)=\langle ${a}\sin\phi\cos\theta,\,${a}\sin\phi\sin\theta,\,${a}\cos\phi\rangle`)} with ${M(R`0\le\phi\le\tfrac{\pi}{2}`)}, ${M(R`0\le\theta\le 2\pi`)}. Then ${M(R`\mathbf r_\phi\times\mathbf r_\theta=${a}\sin\phi\;\mathbf r(\phi,\theta)`)}: a positive multiple of the position vector, so it points outward, which on the upper hemisphere is upward. Dotting ${M(R`\mathbf F`)} with it (write ${M(R`\mathbf F`)} in terms of ${M(R`\phi,\theta`)} first) gives ${M(q.it.ig(a))}${q.it.note?'. '+q.it.note:'.'} So the upward flux is `
+        +D(R`\int_0^{2\pi}\!\!\int_0^{\pi/2}${q.it.ig(a)}\,d\phi\,d\theta=${q.it.ev(a)}=${piTex(q.raw)}`)+flip;}
+    return `Parametrize ${M(R`\mathbf r(r,\theta)=\langle r\cos\theta,\,r\sin\theta,\,r\rangle`)} with ${M(`${q.r1}\\le r\\le ${q.r2}`)} (since ${M('z=r')} on the cone) and ${M(R`0\le\theta\le 2\pi`)}. Then ${M(R`\mathbf r_r\times\mathbf r_\theta=\langle -r\cos\theta,\,-r\sin\theta,\,r\rangle`)}, whose ${M('z')}-component ${M('r')} is positive, so it is the upward normal. On the cone, ${M(R`\mathbf F\cdot(\mathbf r_r\times\mathbf r_\theta)=${q.it.ig}`)}${q.it.note?'. '+q.it.note:'.'} So the upward flux is `
+      +D(R`\int_0^{2\pi}\!\!\int_{${q.r1}}^{${q.r2}}${q.it.ig==='0'?'0':`(${q.it.ig})`}\,dr\,d\theta=2\pi\cdot ${fracTex(q.it.I(q.r1,q.r2))}=${piTex(q.raw)}`)+flip;}
 };
 
 /* ---------------------------------------------------------- chapter 2 */
@@ -1046,7 +1093,7 @@ const FFLD=[
   sel.onchange=()=>{si=+sel.value;draw();};fld.onchange=()=>{fi=+fld.value;draw();};$('#fFlip').onchange=draw;
   draw();redrawOnShow('flux',draw);
   new Drill({mount:'#drill-flux',section:'flux',goal:6,
-    ...mixDrill([Q.fluxPlane,Q.fluxGraph,Q.fluxGraph,Q.fluxSphere,Q.fluxCylinder,Q.fluxCube,Q.fluxOrient,Q.fluxSign])});
+    ...mixDrill([Q.fluxPlane,Q.fluxGraph,Q.fluxGraph,Q.fluxHemiCone,Q.fluxHemiCone,Q.fluxSphere,Q.fluxCylinder,Q.fluxCube,Q.fluxOrient,Q.fluxSign])});
 })();
 
 /* ============================================================ chapter 2 widgets */
@@ -1275,7 +1322,7 @@ const DFLD=[
 
 /* ============================================================ quiz */
 makeQuiz('#quizBox',{n:12,pass:10,section:'quiz',types:[
-  Q.fluxPlane,Q.fluxGraph,Q.fluxSphere,Q.fluxSign,
+  Q.fluxPlane,Q.fluxGraph,Q.fluxHemiCone,Q.fluxSphere,Q.fluxSign,
   Q.curlCompute,Q.divCompute,Q.conservative,Q.signPicture,Q.curl2D,Q.identity,Q.classifyOp,
   Q.stokesLine,Q.curlFlux,Q.stokesPolygon,
   Q.divSphere,Q.whichTheorem]});
@@ -1285,6 +1332,7 @@ window.__solvers={
   'flux through a plane piece':q=>({v:String(q.val)}),
   'flux through a sphere':q=>({v:String(q.val)}),
   'flux through a paraboloid over a rectangle':q=>({v:String(q.val)}),
+  'flux through a hemisphere or a cone':q=>({v:String(q.val)}),
   'flux through a cylinder':q=>({v:String(q.val)}),
   'flux through a cube':q=>({v:String(q.val)}),
   'orientation and the sign of flux':q=>q.mode==='num'?{v:String(q.val)}:{_btn:q.ai},
