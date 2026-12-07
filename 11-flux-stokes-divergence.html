@@ -94,6 +94,15 @@
   <div class="formula">\(\operatorname{curl}(\nabla f)=\mathbf{0}\qquad\qquad \operatorname{div}(\operatorname{curl}\mathbf{F})=0\)<span class="cap">Both are just Clairaut's theorem: the mixed second partials cancel in pairs. The first output is the zero <b>vector</b>, the second is the <b>number</b> zero.</span></div>
   <p>The first identity gives the <b>curl test</b>: if \(\mathbf{F}\) is conservative then \(\operatorname{curl}\mathbf{F}=\mathbf{0}\). The converse needs a condition on the domain: if \(\mathbf{F}\) has continuous partials on all of \(\mathbb{R}^3\) and \(\operatorname{curl}\mathbf{F}=\mathbf{0}\), then \(\mathbf{F}\) <b>is</b> conservative, so a potential \(f\) with \(\nabla f=\mathbf{F}\) exists.</p>
   <p>Not every combination is legal. \(\operatorname{div}\mathbf{F}\) is a scalar, so \(\operatorname{curl}(\operatorname{div}\mathbf{F})\) is meaningless. \(\operatorname{curl}\mathbf{F}\) is a vector, so \(\operatorname{div}(\operatorname{curl}\mathbf{F})\) is fine. And \(\operatorname{div}(\nabla f)=f_{xx}+f_{yy}+f_{zz}\) is the Laplacian \(\nabla^2 f\), not zero.</p>
+  <div class="card tint">
+    <table class="simple">
+      <tr><th>Operator</th><th>Takes</th><th>Gives</th></tr>
+      <tr><td>\(\nabla\) (grad)</td><td>a scalar function \(f\)</td><td>a vector field</td></tr>
+      <tr><td>\(\operatorname{curl}=\nabla\times\)</td><td>a vector field \(\mathbf F\)</td><td>a vector field</td></tr>
+      <tr><td>\(\operatorname{div}=\nabla\cdot\)</td><td>a vector field \(\mathbf F\)</td><td>a scalar function</td></tr>
+    </table>
+    <p class="hint">To classify a composition, work from the inside out and write "scalar" or "vector" under each piece. If an operator is handed the wrong kind of input, the whole expression is <b>not meaningful</b>: \(\operatorname{curl}f\), \(\operatorname{div}f\), \(\nabla\mathbf F\), \(\operatorname{div}(\operatorname{div}\mathbf F)\), and \((\nabla f)\times(\operatorname{div}\mathbf F)\) (a cross product needs two vectors) all fail. If it survives, the outermost operation decides scalar or vector. Then ask whether one of the two identities above, \(\operatorname{curl}(\nabla f)=\mathbf 0\) or \(\operatorname{div}(\operatorname{curl}\mathbf F)=0\), makes it identically zero.</p>
+  </div>
 
   <div class="note"><b>Curl of a gradient is always zero.</b> \(\operatorname{curl}(\nabla f)=\langle f_{zy}-f_{yz},\,f_{xz}-f_{zx},\,f_{yx}-f_{xy}\rangle=\mathbf{0}\) whenever the second partials are continuous. So the fastest conservative test in 3D is: compute the curl, and if any component survives, the field is not conservative and no potential exists.</div>
 
@@ -679,6 +688,44 @@ Q.identity={name:'vector identities',
   solution(q){return `The correct choice is ${q.opts[q.ansIdx][0]}. ${q.why}`;}
 };
 
+/* ---- classify a composition of grad, curl, div (Week 15 HW 1): 0 not meaningful, 1 scalar = 0, 2 scalar, 3 vector = 0, 4 vector ---- */
+const OPCLASS=['not meaningful','a scalar function, identically 0','a scalar function, not necessarily 0','a vector field, identically 0','a vector field, not necessarily 0'];
+const OPC=R`\operatorname{curl}`,OPD=R`\operatorname{div}`;
+const OPS=[
+  {t:R`${OPC}\,f`,c:0,w:`curl needs a vector field, and ${M('f')} is a scalar.`},
+  {t:R`${OPD}\,f`,c:0,w:`div needs a vector field, and ${M('f')} is a scalar.`},
+  {t:R`\nabla f`,c:4,w:`the gradient of a scalar is a vector field, and it is not zero unless ${M('f')} is constant.`},
+  {t:R`${OPD}\,\mathbf F`,c:2,w:`div of a vector field is a scalar, for example ${M(R`${OPD}\langle x,y,z\rangle=3`)}.`},
+  {t:R`${OPC}\,\mathbf F`,c:4,w:`curl of a vector field is a vector field, for example ${M(R`${OPC}\langle -y,x,0\rangle=\langle 0,0,2\rangle`)}.`},
+  {t:R`${OPC}(\nabla f)`,c:3,w:`${M(R`\nabla f`)} is a vector field, so curl applies, and the curl of a gradient is always ${M(R`\mathbf 0`)} (Clairaut).`},
+  {t:R`${OPD}(${OPC}\,\mathbf F)`,c:1,w:`${M(R`${OPC}\,\mathbf F`)} is a vector field, so div applies, and the divergence of a curl is always ${M('0')}.`},
+  {t:R`\nabla(${OPD}\,\mathbf F)`,c:4,w:`${M(R`${OPD}\,\mathbf F`)} is a scalar, so its gradient is a vector field, and nothing forces it to vanish (try ${M(R`\mathbf F=\langle x^2,0,0\rangle`)}: ${M(R`\nabla(2x)=\langle 2,0,0\rangle`)}).`},
+  {t:R`${OPD}(\nabla f)`,c:2,w:`${M(R`\nabla f`)} is a vector field and its divergence is the Laplacian ${M(R`f_{xx}+f_{yy}+f_{zz}`)}, a scalar that is not always 0 (try ${M('f=x^2')}).`},
+  {t:R`${OPC}(${OPC}\,\mathbf F)`,c:4,w:`curl of a vector field is a vector field, so curl applies again. No identity makes it zero (try ${M(R`\mathbf F=\langle 0,0,x^2\rangle`)}: ${M(R`${OPC}\,\mathbf F=\langle 0,-2x,0\rangle`)}, whose curl is ${M(R`\langle 0,0,-2\rangle`)}).`},
+  {t:R`\nabla\mathbf F`,c:0,w:`the gradient takes a scalar function. The gradient of a vector field is not defined in this course.`},
+  {t:R`${OPD}(${OPD}\,\mathbf F)`,c:0,w:`${M(R`${OPD}\,\mathbf F`)} is a scalar, and div needs a vector field.`},
+  {t:R`${OPC}(${OPD}\,\mathbf F)`,c:0,w:`${M(R`${OPD}\,\mathbf F`)} is a scalar, and curl needs a vector field.`},
+  {t:R`\nabla(${OPD}\,f)`,c:0,w:`the inside already fails: ${M(R`${OPD}\,f`)} is not defined for a scalar ${M('f')}.`},
+  {t:R`(\nabla f)\times(${OPD}\,\mathbf F)`,c:0,w:`${M(R`${OPD}\,\mathbf F`)} is a scalar, and a cross product needs two vectors.`},
+  {t:R`(\nabla f)\times(${OPC}\,\mathbf F)`,c:4,w:`both factors are vector fields, so the cross product is a vector field, not zero in general.`},
+  {t:R`(\nabla f)\cdot(${OPC}\,\mathbf F)`,c:2,w:`both factors are vector fields, so the dot product is a scalar, not zero in general.`},
+  {t:R`${OPD}(${OPC}(\nabla f))`,c:1,w:`${M(R`${OPC}(\nabla f)=\mathbf 0`)}, a vector field, so div applies, and the divergence of ${M(R`\mathbf 0`)} is ${M('0')}.`},
+  {t:R`${OPC}(\nabla(${OPD}\,\mathbf F))`,c:3,w:`${M(R`${OPD}\,\mathbf F`)} is a scalar, its gradient is a vector field, and the curl of any gradient is ${M(R`\mathbf 0`)}.`},
+  {t:R`\nabla(\nabla f)`,c:0,w:`${M(R`\nabla f`)} is a vector field, and the gradient takes a scalar.`},
+  {t:R`${OPC}(${OPC}(\nabla f))`,c:3,w:`${M(R`${OPC}(\nabla f)=\mathbf 0`)}, and the curl of the zero vector field is ${M(R`\mathbf 0`)}.`},
+  {t:R`\nabla(${OPD}(${OPC}\,\mathbf F))`,c:3,w:`${M(R`${OPD}(${OPC}\,\mathbf F)=0`)}, a scalar, and the gradient of the constant 0 is ${M(R`\mathbf 0`)}.`},
+  {t:R`${OPD}(f\,\mathbf F)`,c:2,w:`${M(R`f\,\mathbf F`)} is a vector field (a scalar times a vector), so its divergence is a scalar, not zero in general.`},
+  {t:R`${OPC}(\nabla f+\mathbf F)`,c:4,w:`${M(R`\nabla f+\mathbf F`)} is a vector field, and its curl is ${M(R`\mathbf 0+${OPC}\,\mathbf F=${OPC}\,\mathbf F`)}, not zero in general.`}
+];
+Q.classifyOp={name:'meaningful? scalar or vector?',
+  gen(){const it=pick(OPS);return {...it,ai:it.c};},
+  render(q,el){el.innerHTML=`<p class="prompt">${M('f')} is a scalar function and ${M(R`\mathbf F`)} is a vector field on ${M(R`\mathbb R^3`)}, with continuous derivatives of every order. Classify</p>${D(q.t)}`;
+    q.get=choiceButtons(el,OPCLASS.map((l,i)=>({label:l,value:i})));},
+  check(q){const v=q.get();if(v===null)return {ok:false,msg:'Pick one.'};
+    return {ok:v===q.c,msg:v===q.c?'':'Work from the inside out: write scalar or vector under each piece, and check that each operator gets the input it needs.'};},
+  solution(q){return `<b>${OPCLASS[q.c][0].toUpperCase()+OPCLASS[q.c].slice(1)}.</b> ${M(q.t)}: ${q.w}`;}
+};
+
 /* ---------------------------------------------------------- chapter 3 */
 const CCURL=[
   {F:R`\langle -y,\,x,\,z\rangle`,c:[0,0,2],cT:R`\langle 0,\,0,\,2\rangle`,dot:a=>`${a*a}`},
@@ -1066,7 +1113,7 @@ const FFLD=[
   redrawOnShow('curl',draw);draw();
 
   new Drill({mount:'#drill-curl',section:'curl',goal:6,
-    ...mixDrill([Q.curlCompute,Q.curlCompute,Q.divCompute,Q.divCompute,Q.conservative,Q.signPicture,Q.curl2D,Q.identity])});
+    ...mixDrill([Q.curlCompute,Q.curlCompute,Q.divCompute,Q.divCompute,Q.conservative,Q.signPicture,Q.curl2D,Q.identity,Q.classifyOp,Q.classifyOp])});
 })();
 
 /* ============================================================ chapter 3: walkthrough + Stokes explorer */
@@ -1195,7 +1242,7 @@ const DFLD=[
 /* ============================================================ quiz */
 makeQuiz('#quizBox',{n:12,pass:10,section:'quiz',types:[
   Q.fluxPlane,Q.fluxSphere,Q.fluxSign,
-  Q.curlCompute,Q.divCompute,Q.conservative,Q.signPicture,Q.curl2D,Q.identity,
+  Q.curlCompute,Q.divCompute,Q.conservative,Q.signPicture,Q.curl2D,Q.identity,Q.classifyOp,
   Q.stokesLine,Q.curlFlux,Q.stokesPolygon,
   Q.divSphere,Q.whichTheorem]});
 
@@ -1213,6 +1260,7 @@ window.__solvers={
   'curl and divergence signs from a picture':q=>({_btn:q.ci,_btn1:q.di}),
   'scalar curl in the plane':q=>({g:q.gstr}),
   'vector identities':q=>({_btn:q.ansIdx}),
+  'meaningful? scalar or vector?':q=>({_btn:q.ai}),
   'Stokes: a line integral from a flat surface':q=>({v:String(q.val)}),
   'Stokes: a surface integral from the boundary':q=>({v:String(q.val)}),
   'curl and its flux through a disk':q=>({c:q.it.ans,v:String(q.val)}),
