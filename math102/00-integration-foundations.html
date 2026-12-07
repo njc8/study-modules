@@ -169,6 +169,8 @@
   <div class="formula">\(\displaystyle A=\int_a^b\big(y_{\text{top}}-y_{\text{bottom}}\big)\,dx\)<span class="cap">Find \(a\) and \(b\) by setting the two curves equal. Between consecutive intersections the same curve stays on top, so you never need absolute values inside one piece.</span></div>
   <p>For \(y=x^2\) and \(y=2x\): solve \(x^2=2x\) to get \(x=0\) and \(x=2\). On \((0,2)\) the line is above the parabola, so \(A=\int_0^2(2x-x^2)dx=\big[x^2-\tfrac{x^3}{3}\big]_0^2=\tfrac43\).</p>
   <div class="note"><b>Check which curve is on top by testing one point.</b> Pick any \(x\) strictly between the intersections and compare the two heights. If you get a negative area, you subtracted in the wrong order, and the fix is a sign, not a redo.</div>
+  <p>When the curves cross <b>inside</b> the interval, the top and bottom curves trade places, so split at every crossing and use upper minus lower on each piece:</p>
+  <div class="formula">\(\displaystyle A=\int_a^b\big|f(x)-g(x)\big|\,dx=\int_a^{c}\big(f-g\big)\,dx+\int_c^{b}\big(g-f\big)\,dx\quad\text{if they cross at }c\)<span class="cap">For \(y=x^3\) and \(y=x\) the crossings are \(x=-1,0,1\). Each of the two pieces has area \(\tfrac14\), so the enclosed area is \(\tfrac12\). The single integral \(\int_{-1}^{1}(x-x^3)\,dx\) is \(0\), because the two pieces cancel: that is signed accumulation, not area.</span></div>
 
   <h3>Practice</h3>
   <div class="card" id="drill-areas"></div>
@@ -836,6 +838,55 @@ Q.betweenCurves={name:'area between two curves',
       D(dint(String(q.lo),String(q.hi),`\\left(${q.topTex}-${q.botTex}\\right)`)+R`=\Big[\,${q.antiTex}\,\Big]_{${q.lo}}^{${q.hi}}=${q.valTex}${APX(q.val)}`);}
 };
 
+/* curves that swap order inside the interval: split at each crossing (final review section 7) */
+const SPLITS=[
+  ()=>{const k=rint(1,3),K=k*k,lin=K===1?'x':`${K}x`,q4=rat(ipow(k,4),4);
+    return {c1:'y=x^3',c2:`y=${lin}`,f:x=>x*x*x,g:x=>K*x,box:null,xs:[-k,0,k],xsT:[String(-k),'0',String(k)],
+      pieces:[{lo:-k,hi:0,loT:String(-k),hiT:'0',top:'f',topT:'x^3',botT:lin,val:rval(q4),valT:rtex(q4)},
+              {lo:0,hi:k,loT:'0',hiT:String(k),top:'g',topT:lin,botT:'x^3',val:rval(q4),valT:rtex(q4)}],
+      tot:rat(ipow(k,4),2)};},
+  ()=>{const a=rint(1,2),b=a+rint(1,2),lin=a===1?'x':`${a}x`;
+    const p1=rat(ipow(a,3),6),p2=radd(rsub(rat(ipow(b,3),3),rat(a*b*b,2)),rat(ipow(a,3),6));
+    return {c1:'y=x^2',c2:`y=${lin}`,f:x=>x*x,g:x=>a*x,box:[0,b],boxT:['0',String(b)],xs:[a],xsT:[String(a)],
+      pieces:[{lo:0,hi:a,loT:'0',hiT:String(a),top:'g',topT:lin,botT:'x^2',val:rval(p1),valT:rtex(p1)},
+              {lo:a,hi:b,loT:String(a),hiT:String(b),top:'f',topT:'x^2',botT:lin,val:rval(p2),valT:rtex(p2)}],
+      tot:radd(p1,p2)};},
+  ()=>{const full=Math.random()<0.5,r2=Math.SQRT2;
+    return {c1:'y=\\sin x',c2:'y=\\cos x',f:Math.sin,g:Math.cos,box:[0,full?PI:PI/2],boxT:['0',full?'\\pi':'\\tfrac{\\pi}{2}'],xs:[PI/4],xsT:['\\tfrac{\\pi}{4}'],
+      pieces:[{lo:0,hi:PI/4,loT:'0',hiT:'\\tfrac{\\pi}{4}',top:'g',topT:'\\cos x',botT:'\\sin x',val:r2-1,valT:'\\left(\\sqrt2-1\\right)'},
+              {lo:PI/4,hi:full?PI:PI/2,loT:'\\tfrac{\\pi}{4}',hiT:full?'\\pi':'\\tfrac{\\pi}{2}',top:'f',topT:'\\sin x',botT:'\\cos x',val:full?1+r2:r2-1,valT:full?'\\left(1+\\sqrt2\\right)':'\\left(\\sqrt2-1\\right)'}],
+      totNum:full?2*r2:2*r2-2,totStr:full?'2*sqrt(2)':'2*sqrt(2)-2',totT:full?'2\\sqrt2':'2\\sqrt2-2'};}
+];
+Q.betweenSplit={name:'area between curves that cross inside the interval',
+  gen(){const c=pick(SPLITS)();
+    if(c.tot){c.totNum=rval(c.tot);c.totStr=rstr(c.tot);c.totT=rtex(c.tot);}
+    /* each piece: the stated top curve is on top, and the stored value matches Simpson */
+    let sum=0;
+    c.pieces.forEach(p=>{const m=(p.lo+p.hi)/2,top=p.top==='f'?c.f:c.g,bot=p.top==='f'?c.g:c.f;
+      if(!(top(m)>bot(m)))throw new Error('betweenSplit: the stated top curve is not on top');
+      const s=simpson(x=>top(x)-bot(x),p.lo,p.hi,2000);
+      if(Math.abs(s-p.val)>1e-8*Math.max(1,Math.abs(p.val)))throw new Error('betweenSplit: piece value '+p.val+' vs '+s);
+      sum+=s;});
+    if(Math.abs(sum-c.totNum)>1e-8*Math.max(1,c.totNum))throw new Error('betweenSplit: total');
+    c.xs.forEach(x=>{if(Math.abs(c.f(x)-c.g(x))>1e-12)throw new Error('betweenSplit: stored crossing is not a crossing');});
+    return c;},
+  render(q,el){
+    el.innerHTML=q.box
+      ?`<p class="prompt">Find the area of the region between ${M(q.c1)} and ${M(q.c2)} for ${M(`${q.boxT[0]}\\le x\\le ${q.boxT[1]}`)}. First list the ${M('x')}-values strictly inside that interval where the curves cross.</p>`
+      :`<p class="prompt">Find every ${M('x')} where ${M(q.c1)} and ${M(q.c2)} meet, then the total area of the region enclosed between the two curves.</p>`;
+    numIn(el,'xs',M('x')+'-values:',{wide:true,placeholder:'comma-separated list'});
+    numIn(el,'v','Area =',{wide:true});},
+  check(q,el){return Gall(el,[
+    ['xs',checkNumberList($('[data-k=xs]',el).value,q.xs,{tol:1e-6})],
+    ['v',checkNumber($('[data-k=v]',el).value,q.totNum,{rel:1e-6})]]);},
+  hint(q,el){let h=$('.hintbox',el);if(!h){h=el.appendChild(document.createElement('div'));h.className='hintbox expr';}
+    h.innerHTML=`The curves cross at ${M('x='+q.xsT.join(',\\;'))}. Test one point in each piece to see which curve is on top there, and add the pieces.`;},
+  solution(q){
+    return `The curves cross at ${M('x='+q.xsT.join(',\\;'))}, and the top curve changes at each crossing, so split there and take upper minus lower on each piece:`+
+      D(q.pieces.map(p=>dint(p.loT,p.hiT,`\\left(${p.topT}-${p.botT}\\right)`)+'='+p.valT).join(',\\qquad '))+
+      `Adding the pieces, ${M(`A=${q.pieces.map(p=>p.valT).join('+')}=${q.totT}${APX(q.totNum)}`)}. A single integral of ${M(`\\left(${q.pieces[0].topT}\\right)-\\left(${q.pieces[0].botT}\\right)`)} across the whole interval would subtract one piece from the other instead of adding them.`;}
+};
+
 /* ============================================================ chapter 1 explore: slope of F is height of f */
 (function(){
   const P=[
@@ -1036,14 +1087,14 @@ Q.betweenCurves={name:'area between two curves',
   build();redrawOnShow('areas',draw);draw();
 
   new Drill({mount:'#drill-areas',section:'areas',goal:6,
-    ...mixDrill([Q.geometry,Q.geometry,Q.wrtY,Q.wrtY,Q.betweenCurves,Q.betweenCurves,Q.areaUnderCurve])});
+    ...mixDrill([Q.geometry,Q.geometry,Q.wrtY,Q.wrtY,Q.betweenCurves,Q.betweenCurves,Q.betweenSplit,Q.betweenSplit,Q.areaUnderCurve])});
 })();
 
 /* ============================================================ quiz */
 makeQuiz('#quizBox',{n:12,pass:10,section:'quiz',types:[
   Q.polyMix,Q.transcMix,Q.rewriteFirst,Q.definiteBasic,Q.areaUnderCurve,
   Q.ftc1Upper,Q.ftc1Lower,Q.ftc1Both,Q.definiteEval,Q.netChange,Q.displacementDistance,
-  Q.geometry,Q.wrtY,Q.betweenCurves]});
+  Q.geometry,Q.wrtY,Q.betweenCurves,Q.betweenSplit]});
 
 /* ============================================================ memory card */
 $('#memcard').replaceWith(memoryCard('c2-found',[
@@ -1073,7 +1124,8 @@ window.__solvers={
   'displacement and distance':q=>({d:q.dStr,s:q.sStr}),
   'evaluate by geometry':q=>({v:q.ansStr}),
   'area with horizontal strips':q=>({g:q.gStr,v:q.ansStr}),
-  'area between two curves':q=>({xs:q.xs.join(', '),v:q.ansStr})
+  'area between two curves':q=>({xs:q.xs.join(', '),v:q.ansStr}),
+  'area between curves that cross inside the interval':q=>({xs:q.xs.length===1&&q.c1==='y=\\sin x'?'pi/4':q.xs.join(', '),v:q.totStr})
 };
 
 initModule({key:'c2-found',title:'Integration Foundations',sub:'Module 0 · Stewart 5.3 to 5.4'});
