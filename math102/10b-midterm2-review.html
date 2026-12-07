@@ -71,6 +71,15 @@
 
   <div class="warn"><b>\(o\) is one-directional, and it is a lot of functions.</b> Every function is \(o\) of many things: \(x^2=o(x^3)\) and \(x^2=o(e^x)\) are both true. So a question that matches \(f\) to \(g\) with \(f=o(g)\) can have several right answers. Also \(x^2\) is not \(o(x^2)\): the ratio is \(1\), not \(0\). And asymptotics do not survive subtraction, which the <a href="09b-series-toolkit.html#asymptotics">Series Toolkit</a> covers.</div>
 
+  <h3>Combining the symbols</h3>
+  <ul>
+    <li>If \(f=o(g)\), then \(f+g\sim g\): a negligible piece can be dropped from a sum.</li>
+    <li>Products, quotients, and fixed real powers of positive asymptotic expressions stay asymptotic. Sums and differences need the leading-term procedure above.</li>
+    <li><b>Little-o is transitive:</b> \(f=o(g)\) and \(g=o(h)\) give \(f=o(h)\), because \(\dfrac fh=\dfrac fg\cdot\dfrac gh\to0\cdot0\). Your practice final asks exactly this as a true/false item.</li>
+    <li>If \(f=o(g)\) and \(g\sim h\), then \(f=o(h)\), <b>not</b> \(f\sim h\).</li>
+    <li>Bounded oscillation is not convergence: \(C-\cos x\) is not asymptotic to \(C\), since the ratio keeps oscillating.</li>
+  </ul>
+
   <h3>Practice</h3>
   <div class="card" id="drill-asym"></div>
 </section>
@@ -128,6 +137,10 @@
   <div class="formula">\(a_1=S_1,\qquad a_n=S_n-S_{n-1}\ \ (n\ge 2),\qquad\displaystyle\sum_{n=1}^\infty a_n=\lim_{k\to\infty}S_k\)<span class="cap">The sum comes straight from the partial sum formula. You never need to add up the \(a_n\).</span></div>
   <p>Given \(S_k=\dfrac{k-8}{k+8}\): \(\;a_1=S_1=-\dfrac79\), and for \(n\ge 2\), \(\;a_n=\dfrac{n-8}{n+8}-\dfrac{n-9}{n+7}=\dfrac{16}{(n+7)(n+8)}\). The sum is \(\lim S_k=1\).</p>
   <div class="warn"><b>The trap.</b> The difference formula needs \(S_{n-1}\), and the given formula does not define \(S_0\). So \(a_n\) for \(n\ge 2\) may not extend to \(n=1\): here it would give \(\tfrac{16}{72}=\tfrac29\), while the real \(a_1\) is \(-\tfrac79\). Always compute \(a_1\) separately.</div>
+
+  <h3>When even and odd partial sums follow different formulas</h3>
+  <p>Your practice final lists a series term by term: \(1-1+\tfrac12-\tfrac12+\tfrac13-\tfrac13+\cdots\) Pair the terms. Each pair cancels, so every even partial sum is \(0\), and an odd partial sum stops one term into a pair: \(S_{2k-1}=\tfrac1k\). So \(S_4=0\) and \(S_{54}=0\), while \(S_{55}=\tfrac1{28}\). Both formulas tend to \(0\), so the series converges to \(0\). One formula alone is not enough: for \(1-1+1-1+\cdots\) the even sums are \(0\) and the odd sums are \(1\), and the series diverges.</p>
+  <div class="note"><b>Absolutely or conditionally?</b> \(\sum|a_n|=2\left(1+\tfrac12+\tfrac13+\cdots\right)\) diverges, so \(1-1+\tfrac12-\tfrac12+\cdots\) converges <b>conditionally</b>. A claim of conditional convergence needs both parts: the series converges, and the series of absolute values diverges. With \(\tfrac{1}{k^2}\) in place of \(\tfrac1k\), the absolute series converges and so does the original, absolutely.</div>
 
   <h3>Recursive sequences: generate terms first</h3>
   <p>For \(a_1=1,\ a_2=2,\ a_{n+2}=a_{n+1}-a_n\), do not start by taking a limit. Write the terms out: \(1,2,1,-1,-2,-1,1,2,\dots\) The pair \((a_7,a_8)=(1,2)\) is the same as the first pair, so the recurrence produces the same terms again. The sequence is periodic and nonconstant, so it diverges.</p>
@@ -492,6 +505,63 @@ Q.buildDecay={name:'build a sequence with a given limit',
   solution(q){return `You need ${M('f')} to die faster than ${M(q.tr)}. One choice is ${M(R`f(n)=${q.f}`)}, since ${M(q.why)}. The computed limit is the justification. The borderline ${M(R`f(n)=${q.tr}`)} fails, because the product is 1.`;}
 };
 
+/* even and odd partial sums with different formulas (practice final Q10).
+   term(n) is [num, den]; even(k) = S_{2k} and odd(k) = S_{2k-1} as [num, den]; S is the sum or 'DNE'. */
+const fStr=([n,d])=>{const [a,b]=fr(n,d);return b===1?String(a):`${a}/${b}`;};
+const PAIRSUMS=[
+  c=>({kind:'harm',term:n=>[n%2?c:-c,Math.ceil(n/2)],even:k=>[0,1],odd:k=>[c,k],S:0,cls:1,
+    patT:R`each pair \(\tfrac{${c}}{k}-\tfrac{${c}}{k}\) cancels, so \(S_{2k}=0\), and an odd partial sum stops one term into a pair: \(S_{2k-1}=\tfrac{${c}}{k}\)`,
+    absT:R`\(\sum|a_n|=${c===1?'':c}\left(1+1+\tfrac12+\tfrac12+\tfrac13+\tfrac13+\cdots\right)=${2*c}\sum\tfrac1k\) diverges like the harmonic series`}),
+  c=>({kind:'shift',term:n=>n===1?[c,1]:(n%2?[c,(n-1)/2+1]:[-c,n/2+1]),even:k=>[c*k,k+1],odd:k=>[c,1],S:c,cls:1,
+    patT:R`after the first term, each pair \(-\tfrac{${c}}{j}+\tfrac{${c}}{j}\) cancels, so \(S_{2k-1}=${c}\) and \(S_{2k}=${c}-\tfrac{${c}}{k+1}=\tfrac{${c===1?'':c}k}{k+1}\)`,
+    absT:R`\(\sum|a_n|=${c}+${2*c}\left(\tfrac12+\tfrac13+\tfrac14+\cdots\right)\) diverges like the harmonic series`}),
+  c=>({kind:'geo',term:n=>n===1?[c,1]:(n%2?[c,2**((n-1)/2)]:[-c,2**(n/2)]),even:k=>[c*(2**k-1),2**k],odd:k=>[c,1],S:c,cls:0,small:true,
+    patT:R`after the first term, each pair \(-\tfrac{${c}}{2^j}+\tfrac{${c}}{2^j}\) cancels, so \(S_{2k-1}=${c}\) and \(S_{2k}=${c}-\tfrac{${c}}{2^k}\)`,
+    absT:R`\(\sum|a_n|=${c}+${2*c}\left(\tfrac12+\tfrac14+\tfrac18+\cdots\right)=${c}+${2*c}=${3*c}\) converges (a geometric series with \(r=\tfrac12\))`}),
+  c=>({kind:'osc',term:n=>[n%2?c:-c,1],even:k=>[0,1],odd:k=>[c,1],S:'DNE',cls:2,
+    patT:R`the partial sums alternate: \(S_{2k}=0\) and \(S_{2k-1}=${c}\)`,
+    absT:R`the terms do not even tend to \(0\)`}),
+  c=>({kind:'sq',term:n=>[n%2?c:-c,Math.ceil(n/2)**2],even:k=>[0,1],odd:k=>[c,k*k],S:0,cls:0,
+    patT:R`each pair \(\tfrac{${c}}{k^2}-\tfrac{${c}}{k^2}\) cancels, so \(S_{2k}=0\) and \(S_{2k-1}=\tfrac{${c}}{k^2}\)`,
+    absT:R`\(\sum|a_n|=${2*c}\sum\tfrac{1}{k^2}\) converges (a \(p\)-series with \(p=2\))`})
+];
+const CLS=['converges absolutely','converges conditionally','diverges'];
+Q.evenOddSums={name:'even and odd partial sums',
+  gen(){
+    const c=pick([1,1,2,3]),F=pick(PAIRSUMS)(c);
+    const Ne=F.small?pick([4,6,8,10]):pick([4,6,10,20,54,100]),No=F.small?pick([5,7,9,11]):pick([5,7,11,21,55,99]);
+    const val=([n,d])=>n/d;
+    /* partial sums by brute force must match the closed forms */
+    let s=0,sums=[0];for(let n=1;n<=Math.max(Ne,No);n++){s+=val(F.term(n));sums.push(s);}
+    const E=F.even(Ne/2),O=F.odd((No+1)/2);
+    if(Math.abs(sums[Ne]-val(E))>1e-9||Math.abs(sums[No]-val(O))>1e-9)throw new Error('evenOddSums: closed form disagrees with the partial sum');
+    /* long-run behaviour must match the stored sum */
+    let t=0,ab=0;const BIG=F.small?60:200000;let sE=0,sO=0;
+    for(let n=1;n<=BIG+1;n++){const v=val(F.term(n));t+=v;ab+=Math.abs(v);if(n===BIG)sE=t;if(n===BIG+1)sO=t;}
+    if(F.S==='DNE'){if(Math.abs(sE-sO)<0.5)throw new Error('evenOddSums: expected divergence');}
+    else if(Math.abs(sE-F.S)>1e-3||Math.abs(sO-F.S)>1e-3)throw new Error('evenOddSums: partial sums do not approach the stored sum');
+    const termsT=[];for(let n=1;n<=8;n++){const [a,b]=fr(...F.term(n));termsT.push((n===1?(a<0?'-':''):(a<0?' - ':' + '))+texFrac(Math.abs(a),b,{tf:true}));}
+    return {...F,c,Ne,No,E,O,eS:fStr(E),oS:fStr(O),eT:texFrac(...E,{tf:true}),oT:texFrac(...O,{tf:true}),
+      termsT:termsT.join('')+R`\;+\;\cdots`,sumS:F.S==='DNE'?'diverges':String(F.S)};},
+  render(q,el){el.innerHTML=`<p class="prompt">Consider ${M(R`\displaystyle\sum_{n=1}^\infty a_n=${q.termsT}`)}, where the pattern continues. Find ${M(`S_{${q.Ne}}`)} and ${M(`S_{${q.No}}`)}, the sum (type <code>diverges</code> if it diverges), and how the series behaves.</p>`;
+    numIn(el,'se',M(`S_{${q.Ne}}=`));numIn(el,'so',M(`S_{${q.No}}=`));numIn(el,'S',M(R`\sum a_n=`));
+    q.get=choiceButtons(el,CLS.map((l,i)=>({label:l,value:i})));},
+  check(q,el){
+    const r=Gall(el,[['se',checkNumber(val(el,'se'),val2(q.E))],['so',checkNumber(val(el,'so'),val2(q.O))],['S',checkLimit(val(el,'S'),q.S,{strict:true})]]);
+    const v=q.get();
+    if(v===null)return {ok:false,msg:'Fill in the numbers and pick how the series behaves.'};
+    if(!r.ok)return r;
+    if(v!==q.cls)return {ok:false,msg:q.cls===2?'The even and odd partial sums approach different values.':`The series converges. Now test ${M(R`\sum|a_n|`)}.`};
+    return {ok:true};},
+  hint(q,el){hintP(el,`Add the terms in pairs. Find one formula for the even partial sums and another for the odd ones, then let k grow in each.`);},
+  solution(q){
+    const conv=q.S!=='DNE';
+    return `Group the terms: ${q.patT}. So ${M(`S_{${q.Ne}}=${q.eT}`)} and ${M(`S_{${q.No}}=${q.oT}`)}. `+
+      (conv?`Both the even and the odd partial sums approach ${M(String(q.S))}, so the series converges to ${M(String(q.S))}. For absolute convergence, ${q.absT}, so the series <b>${CLS[q.cls]}</b>.`
+           :`The even partial sums approach ${M('0')} and the odd ones ${M(String(q.c))}, so ${M('S_N')} has no limit and the series <b>diverges</b> (also because ${q.absT}).`);}
+};
+const val2=([n,d])=>n/d;
+
 /* ============================================================ chapter 4 question types */
 const eps=(x)=>x>=0.001?String(x):x.toFixed(5).replace(/0+$/,'');
 function certN(b,e){let N=0;while(b(N+1)>e*(1+1e-12))N++;return N;}
@@ -675,7 +745,7 @@ Q.logFamily={name:'for which p or q',
     $('#recOut').innerHTML=`first terms: <b>${s.slice(0,8).map(x=>fmtDec(x,Number.isInteger(x)?0:2)).join(', ')}</b> …<br><span class="muted">${r.say}</span>`;
   }
   redrawOnShow('seqs',draw);draw();
-  new Drill({mount:'#drill-seqs',section:'seqs',goal:7,...mixDrill([Q.termFromSum,Q.termFromSum,Q.termFromSum,Q.recurrence,Q.recurrence,Q.closedForm,Q.closedForm,Q.buildDecay])});
+  new Drill({mount:'#drill-seqs',section:'seqs',goal:7,...mixDrill([Q.termFromSum,Q.termFromSum,Q.termFromSum,Q.evenOddSums,Q.evenOddSums,Q.recurrence,Q.recurrence,Q.closedForm,Q.closedForm,Q.buildDecay])});
 })();
 
 /* ============================================================ chapter 4 widget and walkthrough */
@@ -779,7 +849,7 @@ function walkthrough(ids,build){
   new Drill({mount:'#drill-exam',section:'exam',goal:8,...mixDrill([Q.examMix,Q.examMix,Q.examMix,Q.examMix,Q.subThenPF,Q.bothEnds,Q.logFamily,Q.logFamily])});
 })();
 
-makeQuiz('#quizBox',{n:12,pass:10,section:'quiz',types:[Q.leading,Q.ratioClass,Q.allO,Q.smallArg,Q.asymInt,Q.asymSer,Q.littleOuse,Q.typeII,Q.termFromSum,Q.recurrence,Q.closedForm,Q.astN,Q.intN,Q.dirN,Q.actualMin,Q.examMix,Q.subThenPF,Q.logFamily]});
+makeQuiz('#quizBox',{n:12,pass:10,section:'quiz',types:[Q.leading,Q.ratioClass,Q.allO,Q.smallArg,Q.asymInt,Q.asymSer,Q.littleOuse,Q.typeII,Q.termFromSum,Q.evenOddSums,Q.recurrence,Q.closedForm,Q.astN,Q.intN,Q.dirN,Q.actualMin,Q.examMix,Q.subThenPF,Q.logFamily]});
 
 $('#memcard').replaceWith(memoryCard('c2-m2',[
   R`\(f\sim g\) means \(f/g\to 1\). \(f=o(g)\) means \(f/g\to 0\). \(f/g\to c\) means \(f\sim cg\).`,
@@ -803,6 +873,7 @@ window.__solvers={
   'little-o with room to spare':q=>({s:q.conv?String((1+q.p)/2):'1',_btn:q.conv?0:1}),
   'direct comparison at a blow-up':q=>({g:q.g,_btn:q.v}),
   'terms from partial sums':q=>({a1:q.a1s||String(q.a1),an:q.an,S:q.S==='inf'?'diverges':String(q.S)}),
+  'even and odd partial sums':q=>({se:q.eS,so:q.oS,S:q.sumS,_btn:q.cls}),
   'periodic recursion':q=>({per:String(q.r.per),v:String(q.ans)}),
   'closed formula for a pattern':q=>({a:q.ans}),
   'build a sequence with a given limit':q=>({f:q.sol}),
