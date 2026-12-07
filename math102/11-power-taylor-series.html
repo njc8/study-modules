@@ -230,6 +230,14 @@ const numIn=(el,k,label,opts={})=>el.appendChild(ansLine(label,k,opts));
 const fact=n=>{let f=1;for(let k=2;k<=n;k++)f*=k;return f;};
 const binom=(k,m)=>{let p=1;for(let j=0;j<m;j++)p*=(k-j);return p/fact(m);};
 const ipow=(b,e)=>Math.round(Math.pow(b,e));
+/* exact numeric answers graded relative to their own size: checkNumber's tolerance is absolute below 1,
+   so it would pass 0 for an error bound like 3e-7 and 1/65000 for a coefficient of 1/65536 */
+function checkExact(user,ref,rel=1e-6){
+  if(ref===0)return checkNumber(user,0);
+  const s=cleanAns(user);if(!s)return {ok:false,err:'Empty answer'};
+  let v;try{v=Expr.evalNumber(s);}catch(e){return {ok:false,err:e.message};}
+  return {ok:Math.abs(v-ref)<=rel*Math.abs(ref)};
+}
 /* exact-looking strings and TeX for rational numbers with denominators the coefficients actually produce */
 function ratStr(x){
   if(!Number.isFinite(x))return String(x);
@@ -447,7 +455,7 @@ Q.coefficient={name:'a particular coefficient',
     return q;},
   render(q,el){el.innerHTML=`<p class="prompt">Find the coefficient of ${M('x^{'+q.k+'}')} in the Maclaurin series of ${M('f(x)='+q.ftex)}. Give an exact number (a fraction is fine, and 0 is a legitimate answer).</p>`;
     numIn(el,'c',M('c_{'+q.k+'}='));},
-  check(q,el){return G(el,'c',checkNumber($('[data-k=c]',el).value,q.val));},
+  check(q,el){return G(el,'c',checkExact($('[data-k=c]',el).value,q.val));},
   solution(q){return `${q.why}. Reading off the coefficient of ${M('x^{'+q.k+'}')} gives ${M('c_{'+q.k+'}='+ratTex(q.val))}.`;}
 };
 const SI_POOL=[
@@ -617,7 +625,7 @@ Q.binomial={name:'binomial series coefficients',
     return q;},
   render(q,el){el.innerHTML=`<p class="prompt">Expand ${M('(1+x)^{'+q.ktex+'}')} as a binomial series. Give the coefficient of ${M('x^{'+q.m+'}')} exactly, and the radius of convergence.</p>`;
     numIn(el,'c',M('c_{'+q.m+'}='));numIn(el,'R',M('R='));},
-  check(q,el){return Gall(el,[['c',checkNumber($('[data-k=c]',el).value,q.c)],['R',checkNumber($('[data-k=R]',el).value,1)]]);},
+  check(q,el){return Gall(el,[['c',checkExact($('[data-k=c]',el).value,q.c)],['R',checkNumber($('[data-k=R]',el).value,1)]]);},
   solution(q){return `${M(R`\binom{${q.ktex}}{${q.m}}=\frac{${q.facs}}{${q.m}!}=${ratTex(q.c)}`)}. The binomial series always has ${M('R=1')} (for a non-integer exponent).`;}
 };
 const SFT=[
@@ -668,7 +676,7 @@ Q.taylorBound={name:"Taylor's inequality",
   render(q,el){el.innerHTML=`<p class="prompt">${M('T_{'+q.n+'}')} is the Taylor polynomial of ${M('f(x)='+q.ftex)} at ${M('a=0')}. Use Taylor's inequality to bound the error ${M('|R_{'+q.n+'}(x)|')} on ${M(q.ivTex)}.</p>
     <p class="small muted">Exact value, like <code>1/384</code> or <code>e/24</code>.</p>`;
     numIn(el,'B',M('|R_{'+q.n+'}(x)|\\le'));},
-  check(q,el){return G(el,'B',checkNumber($('[data-k=B]',el).value,q.B));},
+  check(q,el){return G(el,'B',checkExact($('[data-k=B]',el).value,q.B));},
   hint(q,el){let h=$('.hintbox',el);if(!h){h=document.createElement('div');h.className='hintbox note';el.appendChild(h);}
     h.innerHTML=`You need ${M('M')} with ${M('|f^{('+(q.n+1)+')}(t)|\\le M')} on the interval: here ${q.Mwhy}.`;},
   solution(q){return `Taylor's inequality is ${M(R`|R_n(x)|\le\frac{M}{(n+1)!}|x|^{n+1}`)}. Here ${q.Mwhy}, and the largest ${M('|x|')} on the interval is ${M(texNum(Math.max(Math.abs(q.lo),q.hi)))}, so ${M('|R_{'+q.n+'}(x)|\\le '+q.Btex+'='+fmtDec(q.B,6))}. The true maximum error is only about ${fmtDec(q.trueErr,6)}, so the bound is honest but generous.`;}
