@@ -206,6 +206,17 @@
   <div class="formula">\(\displaystyle\oint_C\mathbf F\cdot d\mathbf r=\iint_D \operatorname{curl}\mathbf F\big(x,y,g(x,y)\big)\cdot\langle -g_x,\,-g_y,\,1\rangle\,dA\)<span class="cap">\(D\) is the shadow of the region in the \(xy\)-plane. Substitute \(z=g(x,y)\) into the curl before integrating.</span></div>
   <p><b>Triangle example.</b> \(C\) is the triangle with vertices \((2,0,0)\), \((0,2,0)\), \((0,0,2)\), counterclockwise from above, and \(\mathbf F=\langle z^2,\,x^2,\,y^2\rangle\). Then \(\operatorname{curl}\mathbf F=\langle 2y,\,2z,\,2x\rangle\). The triangle lies in \(x+y+z=2\), that is \(z=2-x-y\), so \(\langle -g_x,-g_y,1\rangle=\langle 1,1,1\rangle\) and \(\operatorname{curl}\mathbf F\cdot\langle 1,1,1\rangle=2(x+y+z)=4\) on the plane. The shadow is the triangle with legs 2, of area 2, so \(\oint_C\mathbf F\cdot d\mathbf r=4\cdot 2=8\).</p>
   <p><b>Four points.</b> A "particle moves along segments from the origin to \((p,0,0)\), \((p,q,c)\), \((0,q,c)\) and back" problem is the same move. All four points satisfy \(z=\tfrac{c}{q}\,y\), so \(C\) bounds a flat piece of that plane over the rectangle \([0,p]\times[0,q]\), with \(\langle -g_x,-g_y,1\rangle=\langle 0,-\tfrac cq,1\rangle\). In the shadow the path goes \((0,0)\to(p,0)\to(p,q)\to(0,q)\): counterclockwise, so the upward normal is the right one. If the points are listed in the other order, negate.</p>
+  <p><b>Area of a flat region in space.</b> Stokes can run backwards to compute an area. If \(R\) lies in the plane \(z=px+qy+c\), its upward unit normal is \(\mathbf n=\langle -p,-q,1\rangle/K\) with \(K=\sqrt{1+p^2+q^2}\). The field \(\mathbf G=\langle -Ky,\,0,\,0\rangle\) has \(\operatorname{curl}\mathbf G=\langle 0,0,K\rangle\), so \(\operatorname{curl}\mathbf G\cdot\mathbf n=1\) and</p>
+  <div class="formula">\(\displaystyle\operatorname{area}(R)=\iint_R\operatorname{curl}\mathbf G\cdot d\mathbf S=\oint_C\mathbf G\cdot d\mathbf r=K\oint_C(-y)\,dx\)<span class="cap">\(C\) runs counterclockwise as viewed from above. \(\oint_C(-y)\,dx\) is the area of the shadow (Green's area formula), so this says \(\operatorname{area}(R)=K\cdot\operatorname{area}(\text{shadow})\), the same stretch \(\sqrt{1+p^2+q^2}\) as in \(dS\).</span></div>
+  <div class="card tint">
+    <h4>Worked example (Week 15 HW, Problem 2)</h4>
+    <p>The curve \(\mathbf p(t)=\langle t^3-t,\;t-t^5,\;t^3-t^5\rangle\), \(0\le t\le 1\), lies in the plane \(z=x+y\) and bounds a region \(R\) in that plane. Find the area of \(R\).</p>
+    <ol class="steps">
+      <li>Here \(p=q=1\), so \(K=\sqrt3\), \(\mathbf n=\tfrac1{\sqrt3}\langle -1,-1,1\rangle\), and \(\mathbf G=\langle -\sqrt3\,y,0,0\rangle\) has \(\operatorname{curl}\mathbf G\cdot\mathbf n=\langle 0,0,\sqrt3\rangle\cdot\tfrac1{\sqrt3}\langle -1,-1,1\rangle=1\).</li>
+      <li>Along \(\mathbf p\): \(\displaystyle\int_0^1 -\sqrt3\,(t-t^5)(3t^2-1)\,dt=-\sqrt3\int_0^1\left(3t^3-t-3t^7+t^5\right)dt=-\sqrt3\left(\tfrac34-\tfrac12-\tfrac38+\tfrac16\right)=-\tfrac{\sqrt3}{24}\).</li>
+      <li>The sign is negative, so \(\mathbf p\) runs clockwise as seen from above, the opposite of the upward normal. The area is the absolute value: \(\operatorname{area}(R)=\tfrac{\sqrt3}{24}\).</li>
+    </ol>
+  </div>
   <p><b>Curved surface, arc boundary.</b> If \(C\) is the edge of a curved piece, such as the part of \(z=1-x^2-y^2\) in the first octant, it consists of three arcs. Do not parametrize three arcs: integrate over the given surface, with \(\langle -g_x,-g_y,1\rangle=\langle 2x,2y,1\rangle\) and polar coordinates on the quarter disk.</p>
 
   <h3>Practice</h3>
@@ -966,6 +977,37 @@ Q.stokesTilted={name:'Stokes: a tilted triangle or quadrilateral',
              :`In the shadow the path goes ${M(R`(0,0)\to(${q.p},0)\to(${q.p},${q.qq})\to(0,${q.qq})`)}, which is <b>counterclockwise</b>, so the upward normal is right and the work is ${M(fracTex(q.val))}.`);}
 };
 
+/* ---- area of a flat region in a tilted plane: K * (shadow area), shadow area = -oint y dx ---- */
+const SHADOW=[
+  {k:'ell',gen(){const A=rint(1,4),B=rint(1,4);return {A,B,S:PI*A*B,
+    X:A===1?R`\cos t`:R`${A}\cos t`,Y:B===1?R`\sin t`:R`${B}\sin t`,tr:R`0\le t\le 2\pi`,
+    Zf:(p,q,c)=>texLin([p*A,q*B],[R`\cos t`,R`\sin t`],{constant:c}),
+    work:R`-\int_0^{2\pi}(${B}\sin t)(-${A}\sin t)\,dt=${A*B}\pi`,Sx:R`${A*B===1?'':A*B}\pi`,xs:t=>A*Math.cos(t),ys:t=>B*Math.sin(t),t0:0,t1:2*PI};}},
+  {k:'ast',gen(){const A=rint(1,3);return {A,S:3*PI*A*A/8,
+    X:A===1?R`\cos^3 t`:R`${A}\cos^3 t`,Y:A===1?R`\sin^3 t`:R`${A}\sin^3 t`,tr:R`0\le t\le 2\pi`,
+    Zf:(p,q,c)=>texLin([p*A,q*A],[R`\cos^3 t`,R`\sin^3 t`],{constant:c}),
+    work:R`-\int_0^{2\pi}(${A}\sin^3 t)(-3\cdot${A}\cos^2 t\sin t)\,dt=3(${A})^2\int_0^{2\pi}\sin^4t\cos^2t\,dt=3(${A})^2\cdot\tfrac{\pi}{8}`,Sx:piTex(3*PI*A*A/8),
+    xs:t=>A*Math.cos(t)**3,ys:t=>A*Math.sin(t)**3,t0:0,t1:2*PI};}},
+  {k:'loop',gen(){return {S:8/15,X:'t^2-1',Y:'t^3-t',tr:R`-1\le t\le 1`,
+    Zf:(p,q,c)=>texLin([q,p,-q],['t^3','t^2','t'],{constant:c-p}),
+    work:R`-\int_{-1}^{1}(t^3-t)(2t)\,dt=-\Big(\tfrac45-\tfrac43\Big)=\tfrac{8}{15}`,Sx:R`\tfrac{8}{15}`,xs:t=>t*t-1,ys:t=>t**3-t,t0:-1,t1:1};}},
+  {k:'cusp',gen(){return {S:1/60,X:'t^2-t',Y:'t^3-t',tr:R`0\le t\le 1`,
+    Zf:(p,q,c)=>texLin([q,p,-(p+q)],['t^3','t^2','t'],{constant:c}),
+    work:R`-\int_0^1(t^3-t)(2t-1)\,dt=-\Big(\tfrac25-\tfrac14-\tfrac23+\tfrac12\Big)=\tfrac{1}{60}`,Sx:R`\tfrac{1}{60}`,xs:t=>t*t-t,ys:t=>t**3-t,t0:0,t1:1};}}
+];
+const SA_PQ=[[1,1],[2,1],[1,2],[2,2],[1,0],[0,2],[2,3],[3,1],[-1,2],[2,-2]];
+Q.stokesArea={name:'area of a flat region in a tilted plane',
+  gen(){const sh=pick(SHADOW).gen();const [p,q]=pick(SA_PQ);const c=rint(-2,3);const K2=1+p*p+q*q;
+    return {...sh,p,q,c,K2,val:Math.sqrt(K2)*sh.S,Z:sh.Zf(p,q,c)};},
+  render(q,el){el.innerHTML=`<p class="prompt">The curve ${M(R`\mathbf r(t)=\langle ${q.X},\;${q.Y},\;${q.Z}\rangle`)}, ${M(q.tr)}, lies in the plane ${M(`z=${texLin([q.p,q.q],['x','y'],{constant:q.c})}`)} and bounds a region ${M('R')} in that plane. Find the area of ${M('R')}. ${EXACT}</p>`;
+    numIn(el,'A','Area =');},
+  check(q,el){return G(el,'A',checkNumber($('[data-k=A]',el).value,q.val,TOL));},
+  hint(q,el){let h=$('.hintbox',el);if(!h){h=el.appendChild(hintBox());}
+    h.innerHTML=`Find ${M(R`\mathbf G`)} with ${M(R`\operatorname{curl}\mathbf G\cdot\mathbf n=1`)} on the plane, for example ${M(R`\mathbf G=\langle -\sqrt{${q.K2}}\,y,\,0,\,0\rangle`)}, then use Stokes.`;},
+  solution(q){const K=radTex(1,q.K2);
+    return `The plane's upward unit normal is ${M(R`\mathbf n=\tfrac{1}{${K}}\langle ${-q.p},${-q.q},1\rangle`)}. Take ${M(R`\mathbf G=\langle -${K}\,y,\,0,\,0\rangle`)}: ${M(R`\operatorname{curl}\mathbf G=\langle 0,0,${K}\rangle`)}, so ${M(R`\operatorname{curl}\mathbf G\cdot\mathbf n=1`)} and ${M(R`\operatorname{area}(R)=\iint_R\operatorname{curl}\mathbf G\cdot d\mathbf S=\oint_C\mathbf G\cdot d\mathbf r=${K}\oint_C(-y)\,dx`)}. Only ${M('x(t)')} and ${M('y(t)')} matter, and ${D(R`\oint_C(-y)\,dx=${q.work}`)} This is positive, so the curve runs counterclockwise from above, matching the upward normal. Area ${M(R`=${K}\cdot ${q.Sx}\approx ${fmtDec(q.val,4)}`)}: the shadow's area times the stretch ${M(R`\sqrt{1+p^2+q^2}`)}.`;}
+};
+
 /* ---------------------------------------------------------- chapter 4 */
 const BOX_F=[
   {F:R`\langle x,\,y,\,z\rangle`,div:R`3`,val:(a,b,c)=>3*a*b*c,
@@ -1316,7 +1358,7 @@ const KFLD=[
     if(s&&s.classList.contains('active')){phase=(phase+0.012)%1;draw();}
     setTimeout(tick,70);})();
   new Drill({mount:'#drill-stokes',section:'stokes',goal:5,
-    ...mixDrill([Q.stokesLine,Q.stokesLine,Q.stokesSurf,Q.curlFlux,Q.stokesOrient,Q.stokesPolygon,Q.stokesTilted,Q.stokesTilted])});
+    ...mixDrill([Q.stokesLine,Q.stokesLine,Q.stokesSurf,Q.curlFlux,Q.stokesOrient,Q.stokesPolygon,Q.stokesTilted,Q.stokesTilted,Q.stokesArea])});
 })();
 
 /* ============================================================ chapter 4: divergence explorer */
@@ -1406,6 +1448,7 @@ window.__solvers={
   'compatible orientation':q=>({_btn:q.ai}),
   'Stokes on a flat polygon':q=>({v:String(q.ans)}),
   'Stokes: a tilted triangle or quadrilateral':q=>({v:String(q.val)}),
+  'area of a flat region in a tilted plane':q=>({A:String(q.val)}),
   'divergence theorem: a box':q=>({v:String(q.val)}),
   'divergence theorem: a sphere':q=>({v:String(q.val)}),
   'divergence theorem: a cylinder':q=>({v:String(q.val)}),
