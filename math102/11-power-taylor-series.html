@@ -337,7 +337,7 @@
 <section data-id="quiz" data-title="Mastery quiz">
   <p class="eyebrow">Chapter 5</p>
   <h2>Mastery quiz</h2>
-  <p class="lead">Fourteen mixed questions from every chapter. Score 11 or more to complete the module.</p>
+  <p class="lead">Sixteen mixed questions from every chapter. Score 13 or more to complete the module.</p>
   <div class="card" id="quizBox"></div>
 </section>
 
@@ -1632,21 +1632,22 @@ Q.taylorIneqCenter={name:"Taylor's inequality away from 0",
 })();
 
 /* ============================================================ quiz */
-makeQuiz('#quizBox',{n:14,pass:11,section:'quiz',types:[
+makeQuiz('#quizBox',{n:16,pass:13,section:'quiz',types:[
   Q.radius,Q.interval,Q.endpointTest,Q.geometricRewrite,Q.differentiateIntegrate,Q.coefficient,Q.seriesIntegral,Q.sumSeries,
   Q.maclaurinFromTable,Q.taylorDef,Q.taylorPoly,Q.binomial,Q.sumFromTable,Q.taylorBound,Q.termsForAccuracy,Q.seriesLimit,
   Q.integralBySeries,Q.derivativeFromSeries,Q.lagrangeSign,Q.taylorIneqCenter,Q.deltaInterval,Q.builtInterval,Q.opInterval,Q.productPoly,Q.derivFromCoef,Q.antiderivSeries,Q.nameFunction]});
 
 /* ============================================================ memory card */
 $('#memcard').replaceWith(memoryCard('c2-taylor',[
-  R`The seven Maclaurin series: \(\frac{1}{1-x}=\sum x^n\) (\(R=1\)), \(e^x=\sum\frac{x^n}{n!}\) (\(R=\infty\)), \(\sin x=\sum\frac{(-1)^nx^{2n+1}}{(2n+1)!}\), \(\cos x=\sum\frac{(-1)^nx^{2n}}{(2n)!}\) (both \(R=\infty\)), \(\arctan x=\sum\frac{(-1)^nx^{2n+1}}{2n+1}\), \(\ln(1+x)=\sum_{n\ge1}\frac{(-1)^{n+1}x^n}{n}\), \((1+x)^k=\sum\binom{k}{n}x^n\) (all \(R=1\)).`,
-  R`The coefficients are forced: \(c_n=\dfrac{f^{(n)}(a)}{n!}\), so \(f^{(n)}(a)=n!\,c_n\).`,
-  R`Taylor's inequality: \(|R_n(x)|\le\dfrac{M}{(n+1)!}|x-a|^{n+1}\) when \(|f^{(n+1)}|\le M\) on the interval.`,
-  R`Alternating series estimate: the error is smaller than the first term you drop. Usually sharper than Taylor's inequality.`,
-  R`Radius from the ratio test: \(\lim|c_{n+1}/c_n|\,|x-a|<1\). Then <b>check both endpoints separately</b>: the ratio test is silent there.`,
-  R`Termwise differentiation and integration keep the radius \(R\) (the endpoints can change), and the constant of integration is found by setting \(x=0\).`,
+  R`The six series on the formula sheet, with the intervals it leaves out: \(e^x=\sum\frac{x^n}{n!}\), \(\sin x=\sum\frac{(-1)^nx^{2n+1}}{(2n+1)!}\), \(\cos x=\sum\frac{(-1)^nx^{2n}}{(2n)!}\) on \((-\infty,\infty)\); \(\frac{1}{1-x}=\sum x^n\) on \((-1,1)\); \(\arctan x=\sum\frac{(-1)^nx^{2n+1}}{2n+1}\) on \([-1,1]\); \(\ln(1+x)=\sum_{n\ge1}\frac{(-1)^{n+1}x^n}{n}\) on \((-1,1]\).`,
+  R`Uniqueness Theorem: \(c_n=\dfrac{f^{(n)}(a)}{n!}\), so \(f^{(n)}(a)=n!\,c_n\). A series you built for \(f\) is its Taylor series.`,
+  R`Lagrange's Remainder Formula: \(R_n(x)=\dfrac{f^{(n+1)}(c)}{(n+1)!}(x-a)^{n+1}\) for some \(c\) between \(a\) and \(x\). \(R_n(b)\gt 0\): \(T_n(b)\) underestimates; \(R_n(b)\lt 0\): it overestimates.`,
+  R`Taylor's Inequality: \(|R_n(x)|\le\dfrac{M}{(n+1)!}|x-a|^{n+1}\) when \(|f^{(n+1)}(t)|\le M\) for <b>every</b> \(t\) between \(a\) and \(x\), not just at \(a\).`,
+  R`Alternating Series Remainder Theorem: \(|R_N|\le b_{N+1}\), the first term you drop. Usually sharper than Taylor's Inequality.`,
+  R`Radius from the Ratio Test, keeping powers like \((x-a)^{2n+1}\) as they are. Then <b>test both endpoints</b> in the original series: an odd power of \(-1\) is \(-1\), not alternating.`,
+  R`Term-by-term differentiation and integration keep \(R\) but can change the endpoints. Find the constant of integration at \(x=0\): for \(\ln(11-x)\) it is \(\ln 11\).`,
+  R`Products: \(d_n=\sum_{k=0}^{n}b_kc_{n-k}\), valid for \(|x-a|\lt\min(R_1,R_2)\). For \(T_N\) keep only products of total degree at most \(N\).`,
   R`\(\sum_{n=0}^\infty\frac{(-1)^n}{2n+1}=\frac{\pi}{4}\), \(\sum_{n=0}^\infty\frac{1}{n!}=e\), \(\sum_{n=1}^\infty\frac{(-1)^{n+1}}{n}=\ln 2\).`,
-  R`\(\binom{k}{n}=\dfrac{k(k-1)\cdots(k-n+1)}{n!}\): exactly \(n\) descending factors on top.`,
 ]));
 
 /* ============================================================ test hook */
