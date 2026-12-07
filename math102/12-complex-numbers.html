@@ -91,6 +91,10 @@
   <h3>Multiplication adds the angles</h3>
   <p>Take \(z_1=r_1(\cos\theta_1+i\sin\theta_1)\) and \(z_2=r_2(\cos\theta_2+i\sin\theta_2)\), multiply out, and collect with the addition formulas \(\cos\theta_1\cos\theta_2-\sin\theta_1\sin\theta_2=\cos(\theta_1+\theta_2)\) and \(\sin\theta_1\cos\theta_2+\cos\theta_1\sin\theta_2=\sin(\theta_1+\theta_2)\):</p>
   <div class="formula">\(z_1z_2=r_1r_2\big(\cos(\theta_1+\theta_2)+i\sin(\theta_1+\theta_2)\big)\qquad \dfrac{z_1}{z_2}=\dfrac{r_1}{r_2}\big(\cos(\theta_1-\theta_2)+i\sin(\theta_1-\theta_2)\big)\)<span class="cap">Multiply the moduli, add the arguments. Divide the moduli, subtract the arguments. Multiplying by a number of modulus 1 is a pure rotation.</span></div>
+  <p>Dividing 1 by \(z\) is the special case \(z_1=1\), which has modulus 1 and argument 0. That gives the <b>reciprocal</b>:</p>
+  <div class="formula">\(\dfrac1z=\dfrac1r\big(\cos(-\theta)+i\sin(-\theta)\big)=\dfrac{\bar z}{|z|^2}\)<span class="cap">Invert the modulus and negate the argument. Negating the angle is the conjugate's reflection, and dividing by \(|z|^2\) is the shrink. In \([0,2\pi)\), \(-\theta\) becomes \(2\pi-\theta\).</span></div>
+  <p>Your Week 15 HW problem 4 strings these together, starting from rectangular form. With \(z=4\sqrt3-4i\) and \(w=8i\), convert both first. \(z\) has \(r=\sqrt{48+16}=8\) and sits in quadrant IV, so \(z=8\left(\cos\frac{11\pi}{6}+i\sin\frac{11\pi}{6}\right)\). \(w\) is on the positive imaginary axis, so \(w=8\left(\cos\frac{\pi}{2}+i\sin\frac{\pi}{2}\right)\). Then:</p>
+  <div class="formula">\(zw=64\left(\cos\tfrac{\pi}{3}+i\sin\tfrac{\pi}{3}\right),\qquad \dfrac zw=\cos\tfrac{4\pi}{3}+i\sin\tfrac{4\pi}{3},\qquad \dfrac1z=\tfrac18\left(\cos\tfrac{\pi}{6}+i\sin\tfrac{\pi}{6}\right)\)<span class="cap">The angles are \(\frac{11\pi}{6}+\frac{\pi}{2}=\frac{7\pi}{3}\), reduced by \(2\pi\) to \(\frac{\pi}{3}\); then \(\frac{11\pi}{6}-\frac{\pi}{2}=\frac{4\pi}{3}\); then \(2\pi-\frac{11\pi}{6}=\frac{\pi}{6}\). Check the first in rectangular form: \((4\sqrt3-4i)(8i)=32+32\sqrt3\,i=64\left(\tfrac12+\tfrac{\sqrt3}{2}i\right)\).</span></div>
 
   <div class="card">
     <h4>Explore: multiplying is rotating and stretching</h4>
@@ -585,6 +589,44 @@ Q.productPolar={name:'multiply or divide in polar form',
   }
 };
 
+Q.polarOps={name:'polar form of zw, z/w, or 1/z',
+  gen(){
+    let A,B,op,mod,raw,deg,ok=false;
+    while(!ok){
+      A=latticePos();B=latticePos();op=pick(['mul','div','inv']);
+      mod=op==='mul'?A.r*B.r:op==='div'?A.r/B.r:1/A.r;
+      raw=op==='mul'?A.adeg+B.adeg:op==='div'?A.adeg-B.adeg:(A.adeg===0?0:-A.adeg);
+      deg=pos360(raw);
+      const za=CX(A.av,A.bv),zb=CX(B.av,B.bv);
+      const zz=op==='mul'?Cx.mul(za,zb):op==='div'?Cx.div(za,zb):Cx.div(CX(1,0),za);
+      /* verify the stored modulus and argument against the actual result; z and w should differ */
+      ok=vok(Cx.abs(zz),mod,1e-9)&&angEq(Cx.arg(zz),degRad(deg))&&(op==='inv'||A.tex!==B.tex);
+    }
+    return {A,B,op,mod,raw,deg,theta:degRad(deg)};
+  },
+  render(q,el){
+    q.optex=q.op==='mul'?'zw':q.op==='div'?R`\dfrac{z}{w}`:R`\dfrac1z`;
+    const given=q.op==='inv'?M('z='+q.A.tex):`${M('z='+q.A.tex)} and ${M('w='+q.B.tex)}`;
+    el.innerHTML=`<p class="prompt">Let ${given}. Find the polar form of ${M(q.optex)}: give the modulus ${M('r')} exactly and the argument ${M(R`\theta`)} with ${M(POS)}.</p>`;
+    numIn(el,'r',M('r='));
+    numIn(el,'th',M(R`\theta=`));
+  },
+  check(q,el){return Gall(el,[['r',checkNumber($('[data-k=r]',el).value,q.mod)],['th',checkNumber($('[data-k=th]',el).value,q.theta)]]);},
+  hint(q,el){
+    let h=$('.hintbox',el);if(!h){h=el.appendChild(document.createElement('div'));h.className='hintbox expr';}
+    const zw=M(R`|z|=${exactNum(q.A.r)},\ \arg z=${piTex(q.A.adeg)}`)+(q.op==='inv'?'':` and ${M(R`|w|=${exactNum(q.B.r)},\ \arg w=${piTex(q.B.adeg)}`)}`);
+    h.innerHTML=`Convert first: ${zw}. Then ${q.op==='mul'?'multiply the moduli and add the arguments':q.op==='div'?'divide the moduli and subtract the arguments':'invert the modulus and negate the argument'}.`;
+  },
+  solution(q){
+    const pf=(r,d)=>R`${exactNum(r)}\left(\cos ${angArg(d)}+i\sin ${angArg(d)}\right)`;
+    const conv=`Convert first: ${M('z='+pf(q.A.r,q.A.adeg))}${q.op==='inv'?'':` and ${M('w='+pf(q.B.r,q.B.adeg))}`}.`;
+    const rule=q.op==='mul'?`Multiply the moduli and add the arguments: ${M(R`r=${exactNum(q.A.r)}\cdot ${exactNum(q.B.r)}=${exactNum(q.mod)}`)} and ${M(R`\theta=${piTex(q.A.adeg)}+${piTex(q.B.adeg)}=${piTex(q.raw)}`)}.`
+      :q.op==='div'?`Divide the moduli and subtract the arguments: ${M(R`r=\dfrac{${exactNum(q.A.r)}}{${exactNum(q.B.r)}}=${exactNum(q.mod)}`)} and ${M(R`\theta=${piTex(q.A.adeg)}-${piTex(q.B.adeg)}=${piTex(q.raw)}`)}.`
+      :`Invert the modulus and negate the argument: ${M(R`r=\dfrac{1}{${exactNum(q.A.r)}}`+(Number.isInteger(q.A.r)?'':'='+exactNum(q.mod)))} and ${M(R`\theta=${q.A.adeg===0?'0':'-'+piTex(q.A.adeg)}`)}.`;
+    return `${conv} ${rule}${reduceTxt(q.raw,q.deg)} So ${M(q.optex+'='+pf(q.mod,q.deg))}.`;
+  }
+};
+
 const DM=[{tex:'1+i',re:1,im:1,r2:2,deg:45},{tex:R`\sqrt{3}+i`,re:Math.sqrt(3),im:1,r2:4,deg:30},
   {tex:'1-i',re:1,im:-1,r2:2,deg:315},{tex:R`-1+\sqrt{3}\,i`,re:-1,im:Math.sqrt(3),r2:4,deg:120}];
 Q.deMoivre={name:'a power by De Moivre',
@@ -963,7 +1005,7 @@ Q.logAndPower={name:'complex logarithm and powers',
   $('#rtNew').onclick=newRt;
   newRt();
 
-  new Drill({mount:'#drill-polar',section:'polar',goal:8,...mixDrill([Q.toPolar,Q.arctanArg,Q.arctanArg,Q.fromPolar,Q.productPolar,Q.productPolar,Q.deMoivre,Q.deMoivre,Q.nthRoots,Q.argument])});
+  new Drill({mount:'#drill-polar',section:'polar',goal:8,...mixDrill([Q.toPolar,Q.arctanArg,Q.arctanArg,Q.fromPolar,Q.productPolar,Q.polarOps,Q.polarOps,Q.deMoivre,Q.deMoivre,Q.nthRoots,Q.argument])});
 })();
 
 /* ============================================================ chapter 3: the series spiral + the derivation */
@@ -1036,14 +1078,14 @@ Q.logAndPower={name:'complex logarithm and powers',
 
 /* ============================================================ quiz */
 makeQuiz('#quizBox',{n:12,pass:10,section:'quiz',types:[Q.addMult,Q.divide,Q.modulusConj,Q.conjProduct,Q.quadratic,Q.powersOfI,
-  Q.toPolar,Q.arctanArg,Q.fromPolar,Q.productPolar,Q.deMoivre,Q.nthRoots,Q.argument,Q.eulerEval,Q.expForm,Q.eulerIdentity,Q.cosSinExp,Q.logAndPower]});
+  Q.toPolar,Q.arctanArg,Q.fromPolar,Q.productPolar,Q.polarOps,Q.deMoivre,Q.nthRoots,Q.argument,Q.eulerEval,Q.expForm,Q.eulerIdentity,Q.cosSinExp,Q.logAndPower]});
 
 /* ============================================================ memory card */
 $('#memcard').replaceWith(memoryCard('c2-complex',[
   R`\(i^2=-1\), and the powers of \(i\) cycle with period 4: \(i,-1,-i,1\).`,
   R`\(\bar z=a-bi\), \(z\bar z=|z|^2=a^2+b^2\), and \(\dfrac1z=\dfrac{\bar z}{|z|^2}\).`,
   R`Polar form \(z=r(\cos\theta+i\sin\theta)=re^{i\theta}\) with \(r\gt 0\). Arguments differ by \(2k\pi\): give the one with \(0\le\theta\lt 2\pi\), as your review sheet does. Check the quadrant before using \(\arctan(b/a)\).`,
-  R`Products multiply moduli and add arguments; quotients divide moduli and subtract arguments.`,
+  R`Products multiply moduli and add arguments; quotients divide moduli and subtract arguments; \(\dfrac1z=\dfrac1r\big(\cos(-\theta)+i\sin(-\theta)\big)\).`,
   R`De Moivre: \((\cos\theta+i\sin\theta)^n=\cos n\theta+i\sin n\theta\).`,
   R`The \(n\)th roots of \(re^{i\theta}\) are \(r^{1/n}e^{i(\theta+2\pi k)/n}\) for \(k=0,\dots,n-1\): \(n\) points, equally spaced.`,
   R`Euler: \(e^{i\theta}=\cos\theta+i\sin\theta\), so \(e^{i\pi}+1=0\) and \(|e^{i\theta}|=1\).`,
@@ -1064,6 +1106,7 @@ window.__solvers=(()=>{const S=String;return {
   'polar form with arctan and a quadrant check':q=>({r:`sqrt(${q.m2})`,th:`arctan((${q.b})/(${q.a}))`+{0:'',1:'+pi',2:'+2*pi'}[q.shift]}),
   'polar to rectangular':q=>({z:cxStr(q.av,q.bv)}),
   'multiply or divide in polar form':q=>({r:S(q.mod),th:S(q.theta)}),
+  'polar form of zw, z/w, or 1/z':q=>({r:S(q.mod),th:S(q.theta)}),
   'a power by De Moivre':q=>({z:cxStr(q.re,q.im)}),
   'all nth roots':q=>({r:cxListStr(q.roots)}),
   'argument of a product, quotient, or power':q=>({th:S(q.theta)}),
