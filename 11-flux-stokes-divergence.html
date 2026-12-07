@@ -229,7 +229,7 @@
   <h2>The divergence theorem</h2>
   <p class="lead">Total outflow through the skin equals the sum of the sources inside.</p>
 
-  <div class="formula">\(\displaystyle\iint_S \mathbf{F}\cdot d\mathbf{S}=\iiint_E \operatorname{div}\mathbf{F}\,dV\)<span class="cap">\(E\) is a solid region, \(S=\partial E\) is its closed boundary surface with the <b>outward</b> normal, and \(\operatorname{div}\mathbf{F}=P_x+Q_y+R_z\).</span></div>
+  <div class="formula">\(\displaystyle\iint_S \mathbf{F}\cdot d\mathbf{S}=\iiint_E \operatorname{div}\mathbf{F}\,dV\)<span class="cap">\(E\) is a solid region, \(S=\partial E\) is its closed boundary surface with the positive (<b>outward</b>) orientation, and the components of \(\mathbf F\) have continuous partial derivatives on an open region containing \(E\). Here \(\operatorname{div}\mathbf{F}=P_x+Q_y+R_z\).</span></div>
 
   <p>The intuition: \(\operatorname{div}\mathbf{F}\) at a point is the rate at which the field is "created" there, outflow per unit volume. Add that over the whole solid and the interior contributions cancel in pairs, since whatever leaves one small box enters its neighbor. Only the outer skin survives, and that is the flux.</p>
   <p>Use it in either direction:</p>
@@ -238,6 +238,8 @@
     <li><b>Volume to surface.</b> Rarely, a hard triple integral is easier as a flux.</li>
     <li><b>Surface to surface.</b> If \(\operatorname{div}\mathbf{F}=0\), the flux out of any closed surface is 0, so the flux through a complicated surface equals the flux through any nicer one that traps no extra divergence between them.</li>
   </ul>
+  <p><b>Look for cancellation before integrating.</b> Ugly components often cancel in the divergence: for \(\mathbf F=\langle x\sin y,\;\cos y,\;z^3\rangle\), \(P_x=\sin y\) and \(Q_y=-\sin y\), so \(\operatorname{div}\mathbf F=3z^2\) and nothing transcendental is left to integrate. <b>Cylinders on their side</b> work the same way as upright ones: for the solid bounded by \(y^2+z^2=a^2\) and the planes \(x=\pm h\), use polar coordinates in the \(yz\)-plane, \(y=r\cos\theta\), \(z=r\sin\theta\), with \(x\) running from \(-h\) to \(h\).</p>
+  <p><b>Three ways on a sphere</b> (Week 15 HW 3). For a radial field \(\mathbf F=g(\rho)\langle x,y,z\rangle\) on the sphere \(\rho=a\), the outward normal is \(\mathbf n=\tfrac1a\langle x,y,z\rangle\), so \(\mathbf F\cdot\mathbf n=a\,g(a)\) is constant and the flux is \(a\,g(a)\cdot 4\pi a^2\) with no integration at all. With \(\mathbf F=(x^2+y^2+z^2)\langle x,y,z\rangle\) and \(a=2\): geometrically \(\mathbf F\cdot\mathbf n=\rho^3=8\), so the flux is \(8\cdot 16\pi=128\pi\). By the divergence theorem, \(\operatorname{div}\mathbf F=5\rho^2\) and \(\int_0^{2\pi}\!\int_0^{\pi}\!\int_0^2 5\rho^2\cdot\rho^2\sin\phi\,d\rho\,d\phi\,d\theta=4\pi\cdot 32=128\pi\). Directly, \(\mathbf F\cdot(\mathbf r_\phi\times\mathbf r_\theta)=8\cdot 4\sin\phi\), which also integrates to \(128\pi\).</p>
 
   <div class="card">
     <h4>Explore: flux out, divergence in</h4>
@@ -443,7 +445,9 @@ const SPH_FLUX=[
   {F:R`\langle x^3,\,y^3,\,z^3\rangle`,val:a=>12*PI*a**5/5,
    why:a=>`${M(R`\operatorname{div}\mathbf F=3(x^2+y^2+z^2)=3\rho^2`)}, so by the divergence theorem the flux is ${M(R`\int_0^{2\pi}\!\!\int_0^{\pi}\!\!\int_0^{${a}}3\rho^2\cdot\rho^2\sin\phi\,d\rho\,d\phi\,d\theta=3\cdot\tfrac{${a}^5}{5}\cdot 2\cdot 2\pi=\tfrac{12\pi a^5}{5}=${piTex(12*PI*a**5/5)}`)}. Straight from the surface it is ${M(R`\iint \tfrac{x^4+y^4+z^4}{${a}}dS`)}, which is much more work.`},
   {F:R`\langle y,\,-x,\,0\rangle`,val:a=>0,
-   why:a=>`${M(R`\mathbf F\cdot\mathbf n=\tfrac{xy-xy}{${a}}=0`)} at every point: the field is everywhere tangent to the sphere, circulating around the ${M('z')}-axis, so nothing crosses the surface. Flux ${M('=0')}.`}
+   why:a=>`${M(R`\mathbf F\cdot\mathbf n=\tfrac{xy-xy}{${a}}=0`)} at every point: the field is everywhere tangent to the sphere, circulating around the ${M('z')}-axis, so nothing crosses the surface. Flux ${M('=0')}.`},
+  {F:R`(x^2+y^2+z^2)\langle x,\,y,\,z\rangle`,val:a=>4*PI*a**5,
+   why:a=>`A radial field: the outward unit normal is ${M(R`\mathbf n=\tfrac1{${a}}\langle x,y,z\rangle`)}, so ${M(R`\mathbf F\cdot\mathbf n=\tfrac{(x^2+y^2+z^2)^2}{${a}}=\tfrac{${a**4}}{${a}}=${a**3}`)} is constant on the sphere. Flux ${M(R`=${a**3}\cdot 4\pi(${a})^2=${piTex(4*PI*a**5)}`)}. (Divergence check: ${M(R`\operatorname{div}\mathbf F=5\rho^2`)} and ${M(R`\int_0^{2\pi}\!\!\int_0^{\pi}\!\!\int_0^{${a}}5\rho^4\sin\phi\,d\rho\,d\phi\,d\theta=4\pi(${a})^5`)}.)`}
 ];
 Q.fluxSphere={name:'flux through a sphere',
   gen(){const it=pick(SPH_FLUX);const a=rint(1,3);return {it,a,val:it.val(a)};},
@@ -1021,7 +1025,11 @@ const BOX_F=[
   {F:R`\langle x^3,\,0,\,0\rangle`,div:R`3x^2`,val:(a,b,c)=>a**3*b*c,
    why:(a,b,c)=>`${M(R`\operatorname{div}\mathbf F=3x^2`)}, so the flux is ${M(R`\int_0^{${c}}\!\!\int_0^{${b}}\!\!\int_0^{${a}}3x^2\,dx\,dy\,dz=(${a})^3(${b})(${c})=${a**3*b*c}`)}.`},
   {F:R`\langle 2x,\,-3y,\,5z\rangle`,div:R`4`,val:(a,b,c)=>4*a*b*c,
-   why:(a,b,c)=>`${M(R`\operatorname{div}\mathbf F=2-3+5=4`)}, constant, so the flux is ${M(`4V=4(${a})(${b})(${c})=${4*a*b*c}`)}.`}
+   why:(a,b,c)=>`${M(R`\operatorname{div}\mathbf F=2-3+5=4`)}, constant, so the flux is ${M(`4V=4(${a})(${b})(${c})=${4*a*b*c}`)}.`},
+  {F:R`\langle 2xze^{y},\,xy^2z,\,-z^2e^{y}\rangle`,div:R`2xyz`,val:(a,b,c)=>a*a*b*b*c*c/4,
+   why:(a,b,c)=>`${M(R`P_x=2ze^{y}`)} and ${M(R`R_z=-2ze^{y}`)} cancel, leaving ${M(R`\operatorname{div}\mathbf F=Q_y=2xyz`)}. The triple integral splits: ${M(R`2\int_0^{${a}}x\,dx\int_0^{${b}}y\,dy\int_0^{${c}}z\,dz=2\cdot\tfrac{${a}^2}{2}\cdot\tfrac{${b}^2}{2}\cdot\tfrac{${c}^2}{2}=${texNum(a*a*b*b*c*c/4)}`)}. The exponentials never had to be integrated.`},
+  {F:R`\langle x\sin y,\,\cos y,\,z^3\rangle`,div:R`3z^2`,val:(a,b,c)=>a*b*c**3,
+   why:(a,b,c)=>`${M(R`P_x=\sin y`)} and ${M(R`Q_y=-\sin y`)} cancel, leaving ${M(R`\operatorname{div}\mathbf F=3z^2`)}, so the flux is ${M(R`\int_0^{${c}}\!\!\int_0^{${b}}\!\!\int_0^{${a}}3z^2\,dx\,dy\,dz=(${a})(${b})(${c})^3=${a*b*c**3}`)}.`}
 ];
 Q.divBox={name:'divergence theorem: a box',
   gen(){const it=pick(BOX_F);const a=rint(1,3),b=rint(1,3),c=rint(1,3);return {it,a,b,c,val:it.val(a,b,c)};},
@@ -1042,6 +1050,8 @@ const SPH_DIV=[
    why:a=>`${M(R`\operatorname{div}\mathbf F=1+2+3=6`)}, so the flux is ${M(R`6\cdot\tfrac43\pi(${a})^3=8\pi(${a})^3=${piTex(8*PI*a**3)}`)}.`},
   {F:R`\langle x^3,\,y^3,\,z^3\rangle`,div:R`3(x^2+y^2+z^2)`,val:a=>12*PI*a**5/5,
    why:a=>`${M(R`\operatorname{div}\mathbf F=3(x^2+y^2+z^2)=3\rho^2`)}. In spherical coordinates ${M(R`\iiint_E 3\rho^2\,dV=\int_0^{2\pi}\!\!\int_0^\pi\!\!\int_0^{${a}}3\rho^4\sin\phi\,d\rho\,d\phi\,d\theta=3\cdot\tfrac{(${a})^5}{5}\cdot2\cdot2\pi=${piTex(12*PI*a**5/5)}`)}.`},
+  {F:R`(x^2+y^2+z^2)\langle x,\,y,\,z\rangle`,div:R`5(x^2+y^2+z^2)`,val:a=>4*PI*a**5,
+   why:a=>`Product rule: ${M(R`P_x=2x^2+(x^2+y^2+z^2)`)}, and similarly for ${M('Q_y')} and ${M('R_z')}, so ${M(R`\operatorname{div}\mathbf F=2\rho^2+3\rho^2=5\rho^2`)}. In spherical coordinates ${M(R`\iiint_E 5\rho^2\,dV=\int_0^{2\pi}\!\!\int_0^{\pi}\!\!\int_0^{${a}}5\rho^4\sin\phi\,d\rho\,d\phi\,d\theta=(${a})^5\cdot 2\cdot 2\pi=${piTex(4*PI*a**5)}`)}. Geometrically: ${M(R`\mathbf F\cdot\mathbf n=\rho^3=${a**3}`)} on the sphere, times the area ${M(R`4\pi(${a})^2`)}, gives the same.`},
   {F:R`\langle x^3,\,0,\,0\rangle`,div:R`3x^2`,val:a=>4*PI*a**5/5,
    why:a=>`${M(R`\operatorname{div}\mathbf F=3x^2`)}. By symmetry ${M(R`\iiint x^2\,dV=\tfrac13\iiint \rho^2\,dV=\tfrac13\cdot\tfrac{4\pi(${a})^5}{5}`)}, so the flux is ${M(R`3\cdot\tfrac{4\pi(${a})^5}{15}=${piTex(4*PI*a**5/5)}`)}.`}
 ];
@@ -1071,6 +1081,32 @@ Q.divCylinder={name:'divergence theorem: a cylinder',
     numIn(el,'v',M(R`\iint_S\mathbf F\cdot d\mathbf S=`));},
   check(q,el){return G(el,'v',checkNumber($('[data-k=v]',el).value,q.val,TOL));},
   solution(q){return `The surface is closed, so the divergence theorem applies. ${q.it.why(q.a,q.h)}`;}
+};
+
+/* ---- divergence theorem on a cylinder lying along the x- or y-axis, axis variable from -h to h ---- */
+const SIDE_DIV=[
+  {ax:'x',F:R`\langle x,\,y,\,z\rangle`,div:'3',val:(a,h)=>6*PI*a*a*h,
+   why:(a,h)=>`${M(R`\operatorname{div}\mathbf F=3`)}, so the flux is ${M('3')} times the volume ${M(R`\pi(${a})^2\cdot ${2*h}`)}: ${M(piTex(6*PI*a*a*h))}.`},
+  {ax:'x',F:R`\langle 2xy^2,\,e^{z},\,z^3\rangle`,div:R`2y^2+3z^2`,val:(a,h)=>5*PI*a**4*h/2,
+   why:(a,h)=>`${M(R`Q=e^{z}`)} has ${M('Q_y=0')}, so ${M(R`\operatorname{div}\mathbf F=2y^2+3z^2`)}. On each cross-section disk ${M(`y^2+z^2\\le ${a*a}`)}, polar coordinates (${M(R`y=r\cos\theta`)}, ${M(R`z=r\sin\theta`)}) give ${M(R`\iint y^2\,dA=\iint z^2\,dA=\tfrac{\pi(${a})^4}{4}`)}, so ${M(R`\iint(2y^2+3z^2)\,dA=\tfrac{5\pi(${a})^4}{4}`)}. Multiply by the length ${M(`${2*h}`)} in ${M('x')}: ${M(piTex(5*PI*a**4*h/2))}.`},
+  {ax:'x',F:R`\langle x^2,\,y,\,z\rangle`,div:R`2x+2`,val:(a,h)=>4*PI*a*a*h,
+   why:(a,h)=>`${M(R`\operatorname{div}\mathbf F=2x+2`)}. Each cross-section has area ${M(R`\pi(${a})^2`)}, so the flux is ${M(R`\pi(${a})^2\int_{-${h}}^{${h}}(2x+2)\,dx=\pi(${a})^2(0+${4*h})=${piTex(4*PI*a*a*h)}`)}: the ${M('2x')} part cancels between ${M('x<0')} and ${M('x>0')}.`},
+  {ax:'y',F:R`\langle x^3,\,y,\,z^3\rangle`,div:R`3x^2+1+3z^2`,val:(a,h)=>3*PI*a**4*h+2*PI*a*a*h,
+   why:(a,h)=>`${M(R`\operatorname{div}\mathbf F=3x^2+1+3z^2`)}. On each disk ${M(`x^2+z^2\\le ${a*a}`)}, polar coordinates in the ${M('xz')}-plane give ${M(R`\iint 3(x^2+z^2)\,dA=3\cdot 2\pi\cdot\tfrac{(${a})^4}{4}=\tfrac{3\pi(${a})^4}{2}`)} and ${M(R`\iint 1\,dA=\pi(${a})^2`)}. Multiply by the length ${M(`${2*h}`)} in ${M('y')}: ${M(R`${2*h}\Big(\tfrac{3\pi(${a})^4}{2}+\pi(${a})^2\Big)=${piTex(3*PI*a**4*h+2*PI*a*a*h)}`)}.`},
+  {ax:'y',F:R`\langle xe^{y},\,y,\,-ze^{y}\rangle`,div:'1',val:(a,h)=>2*PI*a*a*h,
+   why:(a,h)=>`${M(R`P_x=e^{y}`)} and ${M(R`R_z=-e^{y}`)} cancel and ${M('Q_y=1')}, so ${M(R`\operatorname{div}\mathbf F=1`)} and the flux is the volume ${M(R`\pi(${a})^2\cdot ${2*h}=${piTex(2*PI*a*a*h)}`)}.`},
+  {ax:'y',F:R`\langle z,\,x,\,y\rangle`,div:'0',val:(a,h)=>0,
+   why:(a,h)=>`Each component is free of its own variable, so ${M(R`\operatorname{div}\mathbf F=0`)} and the outward flux through this closed surface is ${M('0')}.`}
+];
+Q.divSide={name:'divergence theorem: a cylinder on its side',
+  gen(){const it=pick(SIDE_DIV);const a=rint(1,3),h=rint(1,4);return {it,a,h,val:it.val(a,h)};},
+  render(q,el){const cyl=q.it.ax==='x'?`y^2+z^2=${q.a*q.a}`:`x^2+z^2=${q.a*q.a}`;
+    el.innerHTML=`<p class="prompt">Use the divergence theorem to find the outward flux of ${M(R`\mathbf F=`+q.it.F)} through the surface of the solid bounded by the cylinder ${M(cyl)} and the planes ${M(`${q.it.ax}=-${q.h}`)} and ${M(`${q.it.ax}=${q.h}`)}. ${EXACT}</p>`;
+    numIn(el,'v',M(R`\iint_S\mathbf F\cdot d\mathbf S=`));},
+  check(q,el){return G(el,'v',checkNumber($('[data-k=v]',el).value,q.val,TOL));},
+  hint(q,el){let hb=$('.hintbox',el);if(!hb){hb=el.appendChild(hintBox());}
+    hb.innerHTML=`This cylinder lies along the ${M(q.it.ax)}-axis: use polar coordinates in the other two variables, and let ${M(q.it.ax)} run from ${M(`-${q.h}`)} to ${M(String(q.h))}.`;},
+  solution(q){return `The surface is closed (the side plus two disks), so the divergence theorem applies. ${q.it.why(q.a,q.h)}`;}
 };
 
 const THEOREMS=[{label:'FTC for line integrals'},{label:'Green’s theorem'},{label:'Stokes’ theorem'},{label:'the divergence theorem'}];
@@ -1415,7 +1451,7 @@ const DFLD=[
   sel.onchange=()=>{si=+sel.value;draw();};fld.onchange=()=>{fi=+fld.value;draw();};
   draw();redrawOnShow('div',draw);
   new Drill({mount:'#drill-div',section:'div',goal:5,
-    ...mixDrill([Q.divBox,Q.divSphere,Q.divCylinder,Q.whichTheorem,Q.divZero])});
+    ...mixDrill([Q.divBox,Q.divSphere,Q.divCylinder,Q.divSide,Q.whichTheorem,Q.divZero])});
 })();
 
 /* ============================================================ quiz */
@@ -1423,7 +1459,7 @@ makeQuiz('#quizBox',{n:12,pass:10,section:'quiz',types:[
   Q.fluxPlane,Q.fluxGraph,Q.fluxHemiCone,Q.fluxSphere,Q.fluxSign,
   Q.curlCompute,Q.divCompute,Q.conservative,Q.signPicture,Q.curl2D,Q.identity,Q.classifyOp,
   Q.stokesLine,Q.curlFlux,Q.stokesPolygon,Q.stokesTilted,
-  Q.divSphere,Q.whichTheorem]});
+  Q.divSphere,Q.divSide,Q.whichTheorem]});
 
 /* ============================================================ test hook */
 window.__solvers={
@@ -1452,6 +1488,7 @@ window.__solvers={
   'divergence theorem: a box':q=>({v:String(q.val)}),
   'divergence theorem: a sphere':q=>({v:String(q.val)}),
   'divergence theorem: a cylinder':q=>({v:String(q.val)}),
+  'divergence theorem: a cylinder on its side':q=>({v:String(q.val)}),
   'which theorem applies':q=>({_btn:q.ai}),
   'what zero divergence means':q=>({_btn:q.ai})
 };
