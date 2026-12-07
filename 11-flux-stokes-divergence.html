@@ -152,7 +152,7 @@
   <h2>Stokes' theorem</h2>
   <p class="lead">The circulation around the edge equals the total curl through the inside. Green's theorem, lifted off the plane.</p>
 
-  <div class="formula">\(\displaystyle\oint_C \mathbf{F}\cdot d\mathbf{r}=\iint_S \operatorname{curl}\mathbf{F}\cdot d\mathbf{S}\)<span class="cap">\(S\) is an oriented piecewise-smooth surface whose boundary is the simple closed curve \(C\), oriented compatibly. \(\mathbf{F}\) needs continuous partials on an open region containing \(S\).</span></div>
+  <div class="formula">\(\displaystyle\oint_C \mathbf{F}\cdot d\mathbf{r}=\iint_S \operatorname{curl}\mathbf{F}\cdot d\mathbf{S}\)<span class="cap">The hypotheses, as in class: \(S\) is an oriented, piecewise-smooth surface whose boundary \(C\) is a simple, closed, piecewise-smooth curve with <b>positive orientation</b>, and every component of \(\mathbf{F}\) has continuous partial derivatives on an open region containing \(S\). "Positive orientation" of \(C\) is the right-hand rule below, also called the orientation compatible with \(S\).</span></div>
 
   <p><b>Compatible orientation</b> is the whole game. The <b>right-hand rule</b>: point your right thumb along the normal \(\mathbf{n}\); your fingers curl the way \(C\) must be traversed. Equivalently, walk along \(C\) with your head pointing along \(\mathbf{n}\), and the surface should be on your left.</p>
   <p>The flat case: if \(S\) is a region in the \(xy\)-plane with the upward normal \(\mathbf{k}\), then \(\operatorname{curl}\mathbf{F}\cdot\mathbf{k}=Q_x-P_y\) and \(C\) is counterclockwise seen from above. Stokes reads \(\oint_C P\,dx+Q\,dy=\iint_D (Q_x-P_y)\,dA\), which is exactly <b>Green's theorem</b>.</p>
@@ -200,6 +200,13 @@
   <h3>Flat surfaces and "viewed from"</h3>
   <p>"Counterclockwise as viewed from a point" means the compatible normal points toward that viewer. If \(C\) is flat and \(\operatorname{curl}\mathbf F\cdot\mathbf n\) is constant on the flat region it bounds, Stokes' theorem gives the answer with no parametrizing at all:</p>
   <div class="formula">\(\displaystyle\oint_C\mathbf F\cdot d\mathbf r=(\operatorname{curl}\mathbf F\cdot\mathbf n)\cdot\text{area}\)<span class="cap">Areas worth knowing: a right triangle with legs \(p\) and \(q\) is \(pq/2\), and a regular hexagon of side \(s\) is \(\tfrac{3\sqrt3}{2}s^2\).</span></div>
+
+  <h3>Tilted planes and a curl that varies</h3>
+  <p>When \(\operatorname{curl}\mathbf F\) is not constant you still take the flat surface, but now you integrate over it. A flat piece of the plane \(z=g(x,y)\) is a graph, so with the upward normal (counterclockwise as viewed from above)</p>
+  <div class="formula">\(\displaystyle\oint_C\mathbf F\cdot d\mathbf r=\iint_D \operatorname{curl}\mathbf F\big(x,y,g(x,y)\big)\cdot\langle -g_x,\,-g_y,\,1\rangle\,dA\)<span class="cap">\(D\) is the shadow of the region in the \(xy\)-plane. Substitute \(z=g(x,y)\) into the curl before integrating.</span></div>
+  <p><b>Triangle example.</b> \(C\) is the triangle with vertices \((2,0,0)\), \((0,2,0)\), \((0,0,2)\), counterclockwise from above, and \(\mathbf F=\langle z^2,\,x^2,\,y^2\rangle\). Then \(\operatorname{curl}\mathbf F=\langle 2y,\,2z,\,2x\rangle\). The triangle lies in \(x+y+z=2\), that is \(z=2-x-y\), so \(\langle -g_x,-g_y,1\rangle=\langle 1,1,1\rangle\) and \(\operatorname{curl}\mathbf F\cdot\langle 1,1,1\rangle=2(x+y+z)=4\) on the plane. The shadow is the triangle with legs 2, of area 2, so \(\oint_C\mathbf F\cdot d\mathbf r=4\cdot 2=8\).</p>
+  <p><b>Four points.</b> A "particle moves along segments from the origin to \((p,0,0)\), \((p,q,c)\), \((0,q,c)\) and back" problem is the same move. All four points satisfy \(z=\tfrac{c}{q}\,y\), so \(C\) bounds a flat piece of that plane over the rectangle \([0,p]\times[0,q]\), with \(\langle -g_x,-g_y,1\rangle=\langle 0,-\tfrac cq,1\rangle\). In the shadow the path goes \((0,0)\to(p,0)\to(p,q)\to(0,q)\): counterclockwise, so the upward normal is the right one. If the points are listed in the other order, negate.</p>
+  <p><b>Curved surface, arc boundary.</b> If \(C\) is the edge of a curved piece, such as the part of \(z=1-x^2-y^2\) in the first octant, it consists of three arcs. Do not parametrize three arcs: integrate over the given surface, with \(\langle -g_x,-g_y,1\rangle=\langle 2x,2y,1\rangle\) and polar coordinates on the quarter disk.</p>
 
   <h3>Practice</h3>
   <div class="card" id="drill-stokes"></div>
@@ -921,6 +928,44 @@ Q.stokesPolygon={name:'Stokes on a flat polygon',
     return `The terms ${M(q.jP)}, ${M(q.jQ)}, ${M(q.jR)} each depend only on their own variable, so they are gradients and drop out of the curl: ${M(R`\operatorname{curl}\mathbf F=\langle R_y-Q_z,\;P_z-R_x,\;Q_x-P_y\rangle=`+texVec(q.cu))}, a constant vector. Counterclockwise as viewed from ${M(texPt(q.V))} means the compatible normal points toward that viewer: ${M(R`\mathbf n=${q.sv<0?'-':''}\mathbf ${e}`)}. So ${M(R`\operatorname{curl}\mathbf F\cdot\mathbf n=${q.cn}`)} everywhere on the flat region, and its area is ${M(q.areaW)}. By Stokes' theorem ${D(R`\oint_C\mathbf F\cdot d\mathbf r=(${q.cn})\cdot\text{area}=${q.ansT}${q.kind==='hex'?R`\approx ${fmtDec(q.ans,3)}`:''}`)}`;}
 };
 
+/* ---- Stokes on a tilted triangle or quadrilateral when the curl varies ---- */
+const JUNK3=[[[R`e^{x}`,'exp(x)'],[R`\sin x`,'sin(x)'],[R`x^{3}`,'x^3']],[[R`e^{y}`,'exp(y)'],[R`\cos y`,'cos(y)'],[R`y^{2}`,'y^2']],[[R`e^{z}`,'exp(z)'],[R`z^{3}`,'z^3'],[R`\ln(1+z^{2})`,'ln(1+z^2)']]];
+const curlP3=(P,Qq,Rr)=>[P3.sub(P3.d(Rr,'y'),P3.d(Qq,'z')),P3.sub(P3.d(P,'z'),P3.d(Rr,'x')),P3.sub(P3.d(Qq,'x'),P3.d(P,'y'))];
+Q.stokesTilted={name:'Stokes: a tilted triangle or quadrilateral',
+  gen(){for(let tries=0;;tries++){
+    let comps,cu,n=0;
+    do{comps=[0,1,2].map(()=>{const m=pick(MONS3);return P3.clean([[rnz(-3,3),m[0],m[1],m[2]]]);});cu=curlP3(...comps);n++;}
+    while(n<60&&!cu.some(c=>c.some(t=>t[1]+t[2]+t[3]>0)));
+    const junk=[0,1,2].map(i=>Math.random()<0.6?pick(JUNK3[i]):null);
+    const shape=pick(['tri','quad','quad']);let o;
+    if(shape==='tri'){const a=rint(1,4);const g=P2.clean([[a,0,0],[-1,1,0],[-1,0,1]]);
+      const dot=P3.add(P3.add(cu[0],cu[1]),cu[2]);const ig=subZ(dot,g);
+      o={shape,a,dot,ig,raw:P2.tri(ig,a,a),rev:false};o.val=o.raw;}
+    else{const p=rint(1,3),qq=pick([2,4]),c=pick([1,2,3]);const m=c/qq;
+      const dot=P3.add(cu[2],cu[1].map(t=>[-m*t[0],t[1],t[2],t[3]]));const ig=subZ(dot,[[m,0,1]]);
+      const rev=Math.random()<0.4;o={shape,p,qq,c,m,dot,ig,raw:P2.rect(ig,p,qq),rev};o.val=rev?-o.raw:o.raw;
+      const V=[[p,0,0],[p,qq,c],[0,qq,c]];o.V=rev?V.slice().reverse():V;}
+    if(Math.abs(o.val)<1e-9&&tries<30)continue;
+    const Ft=comps.map((A,i)=>{const t=P3.tex(A);return junk[i]?`${t} + ${junk[i][0]}`:t;});
+    return {...o,comps,cu,junk,Ft};}},
+  render(q,el){el.innerHTML=q.shape==='tri'
+      ?`<p class="prompt">Use Stokes' theorem to evaluate ${M(R`\displaystyle\oint_C\mathbf F\cdot d\mathbf r`)}, where ${M(R`\mathbf F=`+texFld(q.Ft))} and ${M('C')} is the triangle with vertices ${M(`(${q.a},0,0)`)}, ${M(`(0,${q.a},0)`)}, ${M(`(0,0,${q.a})`)}, oriented counterclockwise as viewed from above. Fractions are fine.</p>`
+      :`<p class="prompt">A particle moves along line segments from the origin to the points ${q.V.map(v=>M(texPt(v))).join(', ')}, and back to the origin, under the force field ${M(R`\mathbf F=`+texFld(q.Ft))}. Find the work done. Fractions are fine.</p>`;
+    numIn(el,'v',M(R`\oint_C\mathbf F\cdot d\mathbf r=`));},
+  check(q,el){return G(el,'v',checkNumber($('[data-k=v]',el).value,q.val,{tol:1e-6}));},
+  hint(q,el){let h=$('.hintbox',el);if(!h){h=el.appendChild(hintBox());}
+    h.innerHTML=q.shape==='tri'?`The triangle lies in ${M(`x+y+z=${q.a}`)}, so ${M(`z=${q.a}-x-y`)} and the upward normal is ${M(R`\langle 1,1,1\rangle`)}.`
+      :`All four points lie in the plane ${M(`z=${texNum(q.m)}y`)}. Its upward normal is ${M(R`\langle 0,-${texNum(q.m)},1\rangle`)}; check the direction of travel in the shadow.`;},
+  solution(q){const junkTxt=q.junk.some(j=>j)?` The terms ${q.junk.filter(j=>j).map(j=>M(j[0])).join(', ')} depend only on their own variable, so they are gradients and drop out of the curl.`:'';
+    const head=`${M(R`\operatorname{curl}\mathbf F=\langle R_y-Q_z,\;P_z-R_x,\;Q_x-P_y\rangle=\langle ${q.cu.map(P3.tex).join(',\\;')}\rangle`)}.${junkTxt} `;
+    if(q.shape==='tri')return head+`The triangle lies in the plane ${M(`x+y+z=${q.a}`)}, the graph ${M(`z=${q.a}-x-y`)} over the triangle ${M('D')}: ${M(R`x\ge 0,\ y\ge 0,\ x+y\le ${q.a}`)}. Counterclockwise from above means the upward normal, ${M(R`\langle -g_x,-g_y,1\rangle=\langle 1,1,1\rangle`)}. So the integrand is ${M(R`\operatorname{curl}\mathbf F\cdot\langle 1,1,1\rangle=${P3.tex(q.dot)}`)}, and with ${M(`z=${q.a}-x-y`)} substituted it is ${M(P2.tex(q.ig))}. Then `
+      +D(R`\oint_C\mathbf F\cdot d\mathbf r=\int_0^{${q.a}}\!\!\int_0^{${q.a}-x}\Big(${P2.tex(q.ig)}\Big)\,dy\,dx=${fracTex(q.val)}`);
+    const mT=texNum(q.m);
+    return head+`The four points ${M('(0,0,0)')}, ${M(texPt([q.p,0,0]))}, ${M(texPt([q.p,q.qq,q.c]))}, ${M(texPt([0,q.qq,q.c]))} all satisfy ${M(`z=${mT}y`)}, so ${M('C')} bounds a flat piece of that plane over the rectangle ${M(R`[0,${q.p}]\times[0,${q.qq}]`)}, with ${M(R`\langle -g_x,-g_y,1\rangle=\langle 0,\,-${mT},\,1\rangle`)}. The integrand is ${M(R`\operatorname{curl}\mathbf F\cdot\langle 0,-${mT},1\rangle=${P3.tex(q.dot)}`)}, which on the plane is ${M(P2.tex(q.ig))}, and ${M(R`\int_0^{${q.p}}\!\!\int_0^{${q.qq}}\Big(${P2.tex(q.ig)}\Big)\,dy\,dx=${fracTex(q.raw)}`)}. `
+      +(q.rev?`In the shadow the path goes ${M(R`(0,0)\to(0,${q.qq})\to(${q.p},${q.qq})\to(${q.p},0)`)}, which is <b>clockwise</b>, so the compatible normal points down and the work is ${M(fracTex(q.val))}.`
+             :`In the shadow the path goes ${M(R`(0,0)\to(${q.p},0)\to(${q.p},${q.qq})\to(0,${q.qq})`)}, which is <b>counterclockwise</b>, so the upward normal is right and the work is ${M(fracTex(q.val))}.`);}
+};
+
 /* ---------------------------------------------------------- chapter 4 */
 const BOX_F=[
   {F:R`\langle x,\,y,\,z\rangle`,div:R`3`,val:(a,b,c)=>3*a*b*c,
@@ -1271,7 +1316,7 @@ const KFLD=[
     if(s&&s.classList.contains('active')){phase=(phase+0.012)%1;draw();}
     setTimeout(tick,70);})();
   new Drill({mount:'#drill-stokes',section:'stokes',goal:5,
-    ...mixDrill([Q.stokesLine,Q.stokesLine,Q.stokesSurf,Q.curlFlux,Q.stokesOrient,Q.stokesPolygon])});
+    ...mixDrill([Q.stokesLine,Q.stokesLine,Q.stokesSurf,Q.curlFlux,Q.stokesOrient,Q.stokesPolygon,Q.stokesTilted,Q.stokesTilted])});
 })();
 
 /* ============================================================ chapter 4: divergence explorer */
@@ -1335,7 +1380,7 @@ const DFLD=[
 makeQuiz('#quizBox',{n:12,pass:10,section:'quiz',types:[
   Q.fluxPlane,Q.fluxGraph,Q.fluxHemiCone,Q.fluxSphere,Q.fluxSign,
   Q.curlCompute,Q.divCompute,Q.conservative,Q.signPicture,Q.curl2D,Q.identity,Q.classifyOp,
-  Q.stokesLine,Q.curlFlux,Q.stokesPolygon,
+  Q.stokesLine,Q.curlFlux,Q.stokesPolygon,Q.stokesTilted,
   Q.divSphere,Q.whichTheorem]});
 
 /* ============================================================ test hook */
@@ -1360,6 +1405,7 @@ window.__solvers={
   'curl and its flux through a disk':q=>({c:q.it.ans,v:String(q.val)}),
   'compatible orientation':q=>({_btn:q.ai}),
   'Stokes on a flat polygon':q=>({v:String(q.ans)}),
+  'Stokes: a tilted triangle or quadrilateral':q=>({v:String(q.val)}),
   'divergence theorem: a box':q=>({v:String(q.val)}),
   'divergence theorem: a sphere':q=>({v:String(q.val)}),
   'divergence theorem: a cylinder':q=>({v:String(q.val)}),
