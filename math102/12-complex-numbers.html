@@ -276,7 +276,7 @@ function iAngTex(deg){
 }
 const angArg=deg=>{const t=piTex(deg);return t[0]==='-'?R`\left(${t}\right)`:t;};
 function combTex(c,s2){const st=Math.abs(s2)<1e-12?'0':exactNum(s2);return exactNum(c)+(st[0]==='-'?st:'+'+st)+'i';}
-const expTexF=(r,deg)=>{const a=iAngTex(deg);return R`${exactNum(r)}e^{${a==='0'?R`i\cdot 0`:a}}`;};
+const expTexF=(r,deg)=>{const a=iAngTex(deg),m=exactNum(r);return R`${m==='1'?'':m}e^{${a==='0'?R`i\cdot 0`:a}}`;};
 const angEq=(x,y)=>{let t=Math.abs(((x-y)%(2*PI)+2*PI)%(2*PI));return Math.min(t,2*PI-t)<1e-8;};
 /* a point of the special-angle lattice: modulus and argument are both exact */
 function latticePoint(){
@@ -579,7 +579,7 @@ Q.productPolar={name:'multiply or divide in polar form',
   check(q,el){return Gall(el,[['r',checkNumber($('[data-k=r]',el).value,q.mod)],['th',checkNumber($('[data-k=th]',el).value,q.theta)]]);},
   solution(q){
     const raw=q.op==='*'?q.d1+q.d2:q.d1-q.d2;
-    const modTex=q.op==='*'?R`r=${q.r1}\cdot ${q.r2}=${texNum(q.mod)}`:R`r=\dfrac{${q.r1}}{${q.r2}}=${texNum(q.mod)}`;
+    const modTex=q.op==='*'?R`r=${q.r1}\cdot ${q.r2}=${texNum(q.mod)}`:R`r=\dfrac{${q.r1}}{${q.r2}}`+(gcd(q.r1,q.r2)===1?'':'='+texNum(q.mod));
     const red=reduceTxt(raw,q.deg);
     return `${q.op==='*'?'Multiply the moduli and add the arguments':'Divide the moduli and subtract the arguments'}: ${M(modTex)} and ${M(R`\theta=${piTex(q.d1)} ${q.op==='*'?'+':'-'} ${angArg(q.d2)}=${piTex(raw)}`)}.${red}`;
   }
@@ -643,12 +643,12 @@ Q.nthRoots={name:'all nth roots',
   check(q,el){return G(el,'r',checkComplexList($('[data-k=r]',el).value,q.roots.map(z=>[z.re,z.im]),{tol:1e-6}));},
   hint(q,el){
     let h=$('.hintbox',el);if(!h){h=el.appendChild(document.createElement('div'));h.className='hintbox expr';}
-    h.innerHTML=`${M(R`|z|=${exactNum(q.r)}`)} and ${M(R`\arg z=${piTex(Math.round(q.t*180/PI))}`)}. Every root has modulus ${M(R`|z|^{1/${q.n}}=${exactNum(q.rr)}`)}; the first angle is ${M(R`\tfrac{1}{${q.n}}\arg z`)} and the rest are spaced ${M(R`\tfrac{2\pi}{${q.n}}`)} apart.`;
+    h.innerHTML=`${M(R`|z|=${exactNum(q.r)}`)} and ${M(R`\arg z=${piTex(Math.round(q.t*180/PI))}`)}. Every root has modulus ${M(R`|z|^{1/${q.n}}=${exactNum(q.rr)}`)}; the first angle is ${M(R`\tfrac{1}{${q.n}}\arg z`)} and the rest are spaced ${M(piTex(360/q.n))} apart.`;
   },
   solution(q){
     const deg0=Math.round(q.t*180/PI);
     const list=q.roots.map(z=>M(exactCxTex(z.re,z.im))).join(', ');
-    return `Write ${M('z='+expTexF(q.r,deg0))}. Each root has modulus ${M(R`${exactNum(q.r)}^{1/${q.n}}=${exactNum(q.rr)}`)}, the first is at angle ${M(piTex(deg0/q.n))}, and consecutive roots are ${M(R`\tfrac{2\pi}{${q.n}}`)} apart. The ${M(String(q.n))} roots are ${list}.`;
+    return `Write ${M('z='+expTexF(q.r,deg0))}. Each root has modulus ${M(R`${exactNum(q.r)}^{1/${q.n}}=${exactNum(q.rr)}`)}, the first is at angle ${M(piTex(deg0/q.n))}, and consecutive roots are ${M(piTex(360/q.n))} apart. The ${M(String(q.n))} roots are ${list}.`;
   }
 };
 
