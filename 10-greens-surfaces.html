@@ -158,6 +158,21 @@
 
   <div class="warn"><b>Do not integrate over the surface's shadow and forget the stretch.</b> \(dA\) is area in the parameter domain; \(dS=|\mathbf{r}_u\times\mathbf{r}_v|\,dA\) is area on the surface. Dropping that factor is the single most common error in this chapter, and it always makes the answer too small.</div>
 
+  <h3>Polar parameters are not the polar Jacobian</h3>
+  <p>A surface that sits over a disk, such as \(z=h(r)\) with \(r=\sqrt{x^2+y^2}\), is parametrized with polar parameters: \(\mathbf r(r,\theta)=\langle r\cos\theta,\,r\sin\theta,\,h(r)\rangle\). It is tempting to write \(dS=r\,dr\,d\theta\), because that is what polar coordinates gave you in double integrals. It is wrong. \(r\,dr\,d\theta\) is area in the flat \(xy\)-plane, the shadow. The surface tilts up out of that plane, so each patch is bigger than its shadow. Compute the cross product:</p>
+  <div class="formula">\(\mathbf r_r\times\mathbf r_\theta=\langle -r\,h'(r)\cos\theta,\,-r\,h'(r)\sin\theta,\,r\rangle,\qquad |\mathbf r_r\times\mathbf r_\theta|=r\sqrt{1+h'(r)^2}\)<span class="cap">The factor \(r\) is the polar Jacobian, the stretch of the flat map. The square root is the extra stretch from the tilt. Only a flat disk (\(h\) constant) has \(dS=r\,dr\,d\theta\). The class notes write \(|\mathbf r_\theta\times\mathbf r_r|\); the order changes the sign of the vector, not its length.</span></div>
+  <div class="card tint">
+    <h4>Worked example (Quiz 3, Problem 3)</h4>
+    <p>\(S\) is the part of the paraboloid \(z=x^2+y^2\) between the planes \(z=1\) and \(z=16\). (a) Parametrize \(S\), with bounds. (b) Write an integral with explicit bounds for its area.</p>
+    <ol class="steps">
+      <li><b>Parametrize.</b> In polar form the surface is \(z=r^2\), so \(\mathbf r(\theta,r)=\langle r\cos\theta,\,r\sin\theta,\,r^2\rangle\). The band \(1\le z\le 16\) is \(1\le r^2\le 16\), that is \(1\le r\le 4\), and \(0\le\theta\le 2\pi\).</li>
+      <li><b>Cross product.</b> \(\mathbf r_r=\langle\cos\theta,\,\sin\theta,\,2r\rangle\) and \(\mathbf r_\theta=\langle -r\sin\theta,\,r\cos\theta,\,0\rangle\), so \(\mathbf r_r\times\mathbf r_\theta=\langle -2r^2\cos\theta,\,-2r^2\sin\theta,\,r\rangle\), with length \(\sqrt{4r^4+r^2}=r\sqrt{1+4r^2}\).</li>
+      <li><b>Set up.</b> \(\displaystyle A(S)=\int_0^{2\pi}\!\!\int_1^4 r\sqrt{1+4r^2}\;dr\,d\theta\).</li>
+      <li><b>Evaluate (not asked on the quiz).</b> With \(w=1+4r^2\), \(\int r\sqrt{1+4r^2}\,dr=\tfrac1{12}(1+4r^2)^{3/2}\), so \(A=2\pi\cdot\tfrac1{12}\left(65^{3/2}-5^{3/2}\right)=\tfrac{\pi}{6}\left(65\sqrt{65}-5\sqrt5\right)\approx 268.5\).</li>
+    </ol>
+  </div>
+  <div class="warn"><b>The Quiz 3 trap.</b> Writing \(\int_0^{2\pi}\!\int_1^4 r\,dr\,d\theta\) gives \(15\pi\approx 47.1\): the area of the flat ring under the paraboloid, not the paraboloid. The bounds were right; the area element was the polar Jacobian instead of \(|\mathbf r_r\times\mathbf r_\theta|\). Always take the cross product, even when the parameters are \(r\) and \(\theta\).</div>
+
   <h3>Pieces of a sphere</h3>
   <p>On the sphere \(x^2+y^2+z^2=a^2\), use \(\phi\) and \(\theta\). Since \(z=a\cos\phi\), a cut \(z\ge h\) becomes \(0\le\phi\le\phi_0\) with \(\cos\phi_0=h/a\), and \(z\le h\) becomes \(\phi_0\le\phi\le\pi\). Sign conditions on \(x\) and \(y\) choose the \(\theta\) interval: \(x\ge 0\) and \(y\ge 0\) is \(0\) to \(\pi/2\), \(x\le 0\) and \(y\ge 0\) is \(\pi/2\) to \(\pi\), and so on around the circle. Since \(|\mathbf r_\phi\times\mathbf r_\theta|=a^2\sin\phi\), the area is a product of two easy integrals:</p>
   <div class="formula">\(A=a^2\,(\theta_2-\theta_1)\,(\cos\phi_1-\cos\phi_2)\)<span class="cap">The \(\theta\) integral is the length of the \(\theta\) interval. The \(\phi\) integral is \(\int_{\phi_1}^{\phi_2}\sin\phi\,d\phi=\cos\phi_1-\cos\phi_2\).</span></div>
@@ -724,6 +739,46 @@ Q.spherePiece={name:'a piece of a sphere: bounds and area',
     return `On the sphere ${M(R`z=${q.a}\cos\phi`)}, so ${M(`z${cmp} ${texNum(q.h)}`)} means ${M(R`\cos\phi${cmp} ${texNum(q.c)}`)}. The edge is at ${M(R`\cos\phi_0=\tfrac{h}{a}=${texNum(q.c)}`)}, that is ${M(R`\phi_0=${piTex(q.p0)}`)}. Cosine decreases on ${M(R`[0,\pi]`)}, so ${M(R`${piTex(q.p1)}\le\phi\le ${piTex(q.p2)}`)}. Since ${M(R`\sin\phi\ge 0`)}, the sign of ${M('x')} is the sign of ${M(R`\cos\theta`)} and the sign of ${M('y')} is the sign of ${M(R`\sin\theta`)}, so ${M(q.zone.txt)} is ${M(R`${piTex(q.t1)}\le\theta\le ${piTex(q.t2)}`)} (shifting both ends by ${M(R`2\pi`)} describes the same piece). With ${M(R`|\mathbf r_\phi\times\mathbf r_\theta|=${a2}\sin\phi`)}, ${D(R`A=${a2}\,\Big(${piTex(q.t2-q.t1)}\Big)\Big(\cos ${piTex(q.p1)}-\cos ${piTex(q.p2)}\Big)=${a2}\cdot ${piTex(q.t2-q.t1)}\cdot ${texNum(q.cd)}=${piTex(q.area)}\approx ${fmtDec(q.area,3)}`)}`;}
 };
 
+/* ---- the area element in polar parameters: |r_r x r_theta| = r sqrt(1+h'(r)^2), not the polar Jacobian r ---- */
+const JAC_MSG=R`That is the polar Jacobian \(r\), the stretch of the flat shadow. The surface tilts, so the area element is \(|\mathbf r_r\times\mathbf r_\theta|=r\sqrt{1+h'(r)^2}\).`;
+Q.polarStretch={name:'area element in polar parameters',
+  gen(){const kind=pick(['parab','parab','cone','cap']);
+    if(kind==='parab'){const k=pick([1,1,2]);const [r1,r2]=pick([[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]]);const c=4*k*k;
+      const W1=1+c*r1*r1,W2=1+c*r2*r2;const area=PI/(6*k*k)*(Math.pow(W2,1.5)-Math.pow(W1,1.5));
+      const surf=k===1?'z=x^2+y^2':'z=2(x^2+y^2)',hT=k===1?'r^2':'2r^2';
+      return {kind,k,r1,r2,c,W1,W2,area,surf,hT,dom:[0.1,3],
+        band:r1===0?`that lies below the plane ${M(`z=${k*r2*r2}`)}`:`between the planes ${M(`z=${k*r1*r1}`)} and ${M(`z=${k*r2*r2}`)}`,
+        stStr:`r*sqrt(1+${c}r^2)`,stT:R`r\sqrt{1+${c}r^2}`};}
+    if(kind==='cone'){const m=pick([1,2,3]);const r1=rint(0,2),r2=r1+rint(1,2);const D=1+m*m;
+      return {kind,m,r1,r2,D,area:PI*Math.sqrt(D)*(r2*r2-r1*r1),dom:[0.1,3],
+        surf:m===1?R`z=\sqrt{x^2+y^2}`:R`z=${m}\sqrt{x^2+y^2}`,hT:m===1?'r':`${m}r`,
+        band:r1===0?`that lies below the plane ${M(`z=${m*r2}`)}`:`between the planes ${M(`z=${m*r1}`)} and ${M(`z=${m*r2}`)}`,
+        stStr:`sqrt(${D})*r`,stT:R`\sqrt{${D}}\,r`};}
+    const [a,h]=pick([[5,3],[5,4],[10,6],[10,8]]);const r2=Math.round(Math.sqrt(a*a-h*h));
+    return {kind,a,h,r1:0,r2,area:2*PI*a*(a-h),dom:[0.1,r2],
+      surf:R`x^2+y^2+z^2=${a*a}`,hT:R`\sqrt{${a*a}-r^2}`,band:`that lies above the plane ${M(`z=${h}`)}`,
+      stStr:`${a}r/sqrt(${a*a}-r^2)`,stT:R`\frac{${a}r}{\sqrt{${a*a}-r^2}}`};},
+  render(q,el){el.innerHTML=`<p class="prompt">${M('S')} is the part of the ${q.kind==='parab'?'paraboloid':q.kind==='cone'?'cone':'sphere'} ${M(q.surf)} ${q.band}. Parametrize it as ${M(R`\mathbf r(r,\theta)=\langle r\cos\theta,\,r\sin\theta,\,${q.hT}\rangle`)}, ${M(R`0\le\theta\le 2\pi`)}. Give the area element ${M(R`|\mathbf r_r\times\mathbf r_\theta|`)} as an expression in ${M('r')}, the bounds on ${M('r')}, and the area of ${M('S')}. ${EXACT}</p>`;
+    exprIn(el,'st',M(R`|\mathbf r_r\times\mathbf r_\theta|=`),'an expression in r');
+    numIn(el,'r1',M('r')+' from');numIn(el,'r2',M('r')+' to');numIn(el,'A','Area =');},
+  check(q,el){const val=k=>$(`[data-k=${k}]`,el).value;
+    const st=checkExpr(val('st'),q.stStr,['r'],{domain:{r:q.dom}});
+    const res=Gall(el,[['st',st],['r1',checkNumber(val('r1'),q.r1,TOL)],['r2',checkNumber(val('r2'),q.r2,TOL)],['A',checkNumber(val('A'),q.area,TOL)]]);
+    if(!st.ok&&!st.err){let jac=false;try{jac=checkExpr(val('st'),'r',['r'],{domain:{r:q.dom}}).ok;}catch(e){}if(jac)res.msg=JAC_MSG;}
+    return res;},
+  hint(q,el){let h=$('.hintbox',el);if(!h){h=el.appendChild(el2());}
+    h.innerHTML=`${M(R`\mathbf r_r=\langle\cos\theta,\,\sin\theta,\,h'(r)\rangle`)} and ${M(R`\mathbf r_\theta=\langle -r\sin\theta,\,r\cos\theta,\,0\rangle`)}. Take the length of their cross product; it is not just ${M('r')}.`;},
+  solution(q){const head=`${M(R`\mathbf r_r=\langle\cos\theta,\,\sin\theta,\,h'(r)\rangle`)} and ${M(R`\mathbf r_\theta=\langle -r\sin\theta,\,r\cos\theta,\,0\rangle`)}, so ${M(R`\mathbf r_r\times\mathbf r_\theta=\langle -r\,h'(r)\cos\theta,\,-r\,h'(r)\sin\theta,\,r\rangle`)} and ${M(R`|\mathbf r_r\times\mathbf r_\theta|=r\sqrt{1+h'(r)^2}`)}. `;
+    const shadow=PI*(q.r2*q.r2-q.r1*q.r1);
+    const tail=` Using the polar Jacobian ${M('r')} alone would give ${M(R`\pi(${q.r2}^2-${q.r1}^2)\approx ${fmtDec(shadow,3)}`)}, the area of the flat shadow, which is too small.`;
+    if(q.kind==='parab')return head+`Here ${M(`h(r)=${q.hT}`)} and ${M(`h'(r)=${2*q.k}r`)}, so ${M(R`|\mathbf r_r\times\mathbf r_\theta|=${q.stT}`)}. The band ${M(`${q.k*q.r1*q.r1}\\le ${q.hT}\\le ${q.k*q.r2*q.r2}`)} is ${M(`${q.r1}\\le r\\le ${q.r2}`)}. With ${M(`w=1+${q.c}r^2`)}, ${M(R`\int r\sqrt{1+${q.c}r^2}\,dr=\tfrac{1}{${3*q.c}}(1+${q.c}r^2)^{3/2}`)}, so `
+      +D(R`A=\int_0^{2\pi}\!\!\int_{${q.r1}}^{${q.r2}}${q.stT}\,dr\,d\theta=\frac{2\pi}{${3*q.c}}\Big(${q.W2}^{3/2}-${q.W1}^{3/2}\Big)\approx ${fmtDec(q.area,3)}`)+tail;
+    if(q.kind==='cone')return head+`Here ${M(`h(r)=${q.hT}`)} and ${M(`h'(r)=${q.m}`)}, so ${M(R`|\mathbf r_r\times\mathbf r_\theta|=r\sqrt{1+${q.m*q.m}}=${q.stT}`)}. The band ${M(`${q.m*q.r1}\\le ${q.hT}\\le ${q.m*q.r2}`)} is ${M(`${q.r1}\\le r\\le ${q.r2}`)}. So `
+      +D(R`A=\int_0^{2\pi}\!\!\int_{${q.r1}}^{${q.r2}}\sqrt{${q.D}}\,r\,dr\,d\theta=2\pi\sqrt{${q.D}}\cdot\frac{${q.r2}^2-${q.r1}^2}{2}=${radTex(q.r2*q.r2-q.r1*q.r1,q.D)}\,\pi\approx ${fmtDec(q.area,3)}`)+tail;
+    return head+`Here ${M(`h(r)=${q.hT}`)} and ${M(R`h'(r)=\frac{-r}{\sqrt{${q.a*q.a}-r^2}}`)}, so ${M(R`1+h'(r)^2=\frac{${q.a*q.a}}{${q.a*q.a}-r^2}`)} and ${M(R`|\mathbf r_r\times\mathbf r_\theta|=${q.stT}`)}. The cap ${M(`z\\ge ${q.h}`)} means ${M(`${q.a*q.a}-r^2\\ge ${q.h*q.h}`)}, so ${M(`0\\le r\\le ${q.r2}`)}. Then `
+      +D(R`A=\int_0^{2\pi}\!\!\int_0^{${q.r2}}\frac{${q.a}r}{\sqrt{${q.a*q.a}-r^2}}\,dr\,d\theta=2\pi\cdot ${q.a}\Big[-\sqrt{${q.a*q.a}-r^2}\Big]_0^{${q.r2}}=2\pi(${q.a})(${q.a}-${q.h})=${piTex(q.area)}`)+tail;}
+};
+
 /* ---------------------------------------------------------- chapter 3 */
 const PLANE_AB=[[1,1],[2,1],[1,2],[2,2],[3,1],[1,3],[2,3],[3,2],[1,0],[0,1],[2,0],[0,2],[-1,2],[2,-1],[-2,1],[1,-2],[-1,-1],[-2,-2],[3,3]];
 const planeSetup=(a,b,c,p,q)=>`Parametrize the piece as ${M(R`\mathbf r(u,v)=\langle u,\,v,\,${texLin([a,b],['u','v'],{constant:c})}\rangle`)} over ${M(`0\\le u\\le ${p}`)}, ${M(`0\\le v\\le ${q}`)}. Then ${M(R`\mathbf r_u\times\mathbf r_v=\langle ${-a},\,${-b},\,1\rangle`)} and ${M(R`|\mathbf r_u\times\mathbf r_v|=\sqrt{1+(${a})^2+(${b})^2}=\sqrt{${1+a*a+b*b}}`)}.`;
@@ -1023,7 +1078,7 @@ const PSURF=[
   build(0);
   redrawOnShow('param',draw);
   new Drill({mount:'#drill-param',section:'param',goal:6,
-    ...mixDrill([Q.idSurface,Q.normalPlane,Q.normalParam,Q.normalParam,Q.tangentPlane,Q.surfArea,Q.surfArea,Q.chooseParam,Q.intersectTangent,Q.spherePiece])});
+    ...mixDrill([Q.idSurface,Q.normalPlane,Q.normalParam,Q.normalParam,Q.tangentPlane,Q.surfArea,Q.surfArea,Q.polarStretch,Q.polarStretch,Q.chooseParam,Q.intersectTangent,Q.spherePiece])});
 })();
 
 /* ============================================================ chapter 3: walkthrough + cell explorer */
@@ -1102,7 +1157,7 @@ const SSURF=[
 /* ============================================================ quiz */
 makeQuiz('#quizBox',{n:12,pass:10,section:'quiz',types:[
   Q.greenRect,Q.greenDisk,Q.greenTri,Q.greenArea,Q.greenOrient,Q.greenClose,Q.greenOrderTrap,Q.greenIntegrand,
-  Q.idSurface,Q.normalParam,Q.tangentPlane,Q.surfArea,Q.scalarPlane,Q.scalarSphere,Q.intersectTangent,Q.spherePiece]});
+  Q.idSurface,Q.normalParam,Q.tangentPlane,Q.surfArea,Q.polarStretch,Q.scalarPlane,Q.scalarSphere,Q.intersectTangent,Q.spherePiece]});
 
 /* ============================================================ test hook */
 window.__solvers={
@@ -1127,6 +1182,7 @@ window.__solvers={
   'tangent line where two surfaces meet':q=>({L:'<'+q.P.map((x,i)=>x+'+('+q.v[i]+')t').join(',')+'>'}),
   'a piece of a sphere: bounds and area':q=>({p1:String(q.p1),p2:String(q.p2),t1:String(q.t1),t2:String(q.t2),A:String(q.area)}),
   'mass of a funnel':q=>({m:String(q.val)}),
+  'area element in polar parameters':q=>({st:q.stStr,r1:String(q.r1),r2:String(q.r2),A:String(q.area)}),
 };
 
 initModule({key:'greens-surfaces',title:"Green's Theorem and Parametric Surfaces",sub:'Module 10 · Stewart 16.4, 16.6, 16.7',hub:'math212.html'});
