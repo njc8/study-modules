@@ -131,18 +131,21 @@
   <h3>The table you should know cold</h3>
   <div class="card tint">
     <table class="simple">
-      <tr><td>\(\dfrac{1}{1-x}=\displaystyle\sum_{n=0}^{\infty}x^n\)</td><td>\(R=1\)</td></tr>
-      <tr><td>\(e^x=\displaystyle\sum_{n=0}^{\infty}\frac{x^n}{n!}\)</td><td>\(R=\infty\)</td></tr>
-      <tr><td>\(\sin x=\displaystyle\sum_{n=0}^{\infty}\frac{(-1)^n x^{2n+1}}{(2n+1)!}\)</td><td>\(R=\infty\)</td></tr>
-      <tr><td>\(\cos x=\displaystyle\sum_{n=0}^{\infty}\frac{(-1)^n x^{2n}}{(2n)!}\)</td><td>\(R=\infty\)</td></tr>
-      <tr><td>\(\arctan x=\displaystyle\sum_{n=0}^{\infty}\frac{(-1)^n x^{2n+1}}{2n+1}\)</td><td>\(R=1\)</td></tr>
-      <tr><td>\(\ln(1+x)=\displaystyle\sum_{n=1}^{\infty}\frac{(-1)^{n+1}x^{n}}{n}\)</td><td>\(R=1\)</td></tr>
-      <tr><td>\((1+x)^k=\displaystyle\sum_{n=0}^{\infty}\binom{k}{n}x^n\)</td><td>\(R=1\)</td></tr>
+      <tr><th>Series</th><th>Radius</th><th>Interval</th></tr>
+      <tr><td>\(e^x=\displaystyle\sum_{n=0}^{\infty}\frac{x^n}{n!}\)</td><td>\(\infty\)</td><td>\((-\infty,\infty)\)</td></tr>
+      <tr><td>\(\sin x=\displaystyle\sum_{n=0}^{\infty}\frac{(-1)^n x^{2n+1}}{(2n+1)!}\)</td><td>\(\infty\)</td><td>\((-\infty,\infty)\)</td></tr>
+      <tr><td>\(\cos x=\displaystyle\sum_{n=0}^{\infty}\frac{(-1)^n x^{2n}}{(2n)!}\)</td><td>\(\infty\)</td><td>\((-\infty,\infty)\)</td></tr>
+      <tr><td>\(\dfrac{1}{1-x}=\displaystyle\sum_{n=0}^{\infty}x^n\)</td><td>\(1\)</td><td>\((-1,1)\)</td></tr>
+      <tr><td>\(\arctan x=\displaystyle\sum_{n=0}^{\infty}\frac{(-1)^n x^{2n+1}}{2n+1}\)</td><td>\(1\)</td><td>\([-1,1]\)</td></tr>
+      <tr><td>\(\ln(1+x)=\displaystyle\sum_{n=1}^{\infty}\frac{(-1)^{n+1}x^{n}}{n}\)</td><td>\(1\)</td><td>\((-1,1]\)</td></tr>
+      <tr><td>\((1+x)^k=\displaystyle\sum_{n=0}^{\infty}\binom{k}{n}x^n\)</td><td>\(1\)</td><td>depends on \(k\)</td></tr>
     </table>
   </div>
+  <div class="warn"><b>The formula sheet gives the radii, not the intervals.</b> The final's formula sheet lists the first six series and their radii of convergence, but you must supply the endpoint behavior yourself (review sheet, section 21). Know each one and why. \(\sum x^n\) at \(x=\pm1\) has terms \(\pm1\) that do not go to 0, so both ends diverge. \(\arctan\) at \(x=\pm1\) gives \(\pm\sum\frac{(-1)^n}{2n+1}\), which converges by the alternating series test, so both ends are in. \(\ln(1+x)\) at \(x=1\) is the alternating harmonic series (in) and at \(x=-1\) is \(-\sum\frac1n\) (out). The binomial series is not on the course's table.</div>
   <p>Notice that \(\sin\) and \(\cos\) are each other's derivative series: differentiate \(\cos x=\sum(-1)^nx^{2n}/(2n)!\) term by term and you get \(-\sin x\). Notice also that \(\sin\) has only odd powers and \(\cos\) only even ones, which is the series saying that one is odd and the other is even.</p>
   <p>Almost every Maclaurin series you are asked for is one of these seven with a substitution and a multiplication:</p>
   <div class="formula">\(\displaystyle e^{-x^2}=\sum_{n=0}^{\infty}\frac{(-x^2)^n}{n!}=\sum_{n=0}^{\infty}\frac{(-1)^nx^{2n}}{n!}\qquad x\cos x=\sum_{n=0}^{\infty}\frac{(-1)^nx^{2n+1}}{(2n)!}\qquad \sin(x^2)=\sum_{n=0}^{\infty}\frac{(-1)^nx^{4n+2}}{(2n+1)!}\)<span class="cap">Substitute into the table entry, then push the outside factor into the exponent. Never differentiate \(e^{-x^2}\) nine times to get its ninth coefficient.</span></div>
+  <p><b>Where a built series converges.</b> When you substitute \(u=g(x)\) into a table series, take the table's interval for \(u\), rewrite it as a condition on \(x\), and check any endpoints that result. For example \(\ln(1-x)=-\sum_{n\ge1}\frac{x^n}{n}\) comes from \(u=-x\) with \(-1\lt u\le 1\), so it holds for \(-1\le x\lt 1\). And \(\ln(1+x^2)\) needs \(-1\lt x^2\le 1\), which is \(-1\le x\le 1\): both ends are in, because \(x=\pm1\) both give \(u=1\). Multiplying by a power of \(x\) never changes the interval.</p>
 
   <h3>The binomial series</h3>
   <p>For any real \(k\), with the <b>binomial coefficients</b> \(\displaystyle\binom{k}{n}=\frac{k(k-1)(k-2)\cdots(k-n+1)}{n!}\) and \(\binom{k}{0}=1\):</p>
@@ -714,6 +717,85 @@ Q.sumFromTable={name:'recognize a series as a value',
   solution(q){return `This is ${q.why}, so the sum is ${M(q.ans)} ${M('\\approx '+fmtDec(q.val,5))}.`;}
 };
 
+/* ---------- chapter 3: intervals of series built from the table (the formula sheet gives radii only) ---------- */
+const ALL_R={lo:-Infinity,hi:Infinity,loIn:false,hiIn:false};
+const BI_POOL=[
+  ()=>{const c=pick([2,3,4,5]);return {ftex:`\\ln\\left(1+\\frac{x}{${c}}\\right)`,a:0,R:c,f:x=>Math.log(1+x/c),t:`(-1)^(n+1)x^n/(n*${c}^n)`,start:1,
+    iv:{lo:-c,hi:c,loIn:false,hiIn:true},
+    how:`Put \\(u=\\frac{x}{${c}}\\) into \\(\\ln(1+u)\\), which converges for \\(-1\\lt u\\le 1\\). So \\(-${c}\\lt x\\le ${c}\\) and \\(R=${c}\\).`,
+    ends:`At \\(x=${c}\\) (\\(u=1\\)) it is the alternating harmonic series, which converges. At \\(x=-${c}\\) (\\(u=-1\\)) it is \\(-\\sum\\frac1n\\), which diverges.`};},
+  ()=>{const c=pick([2,3,4,5,11]);return {ftex:`\\ln(${c}-x)`,a:0,R:c,f:x=>Math.log(c-x)-Math.log(c),t:`-x^n/(n*${c}^n)`,start:1,
+    iv:{lo:-c,hi:c,loIn:true,hiIn:false},
+    how:`\\(\\ln(${c}-x)=\\ln ${c}+\\ln\\left(1-\\frac{x}{${c}}\\right)=\\ln ${c}-\\sum_{n\\ge1}\\frac{x^n}{n\\,${c}^n}\\). Here \\(u=-\\frac{x}{${c}}\\) needs \\(-1\\lt u\\le 1\\), that is \\(-${c}\\le x\\lt ${c}\\), so \\(R=${c}\\).`,
+    ends:`At \\(x=${c}\\) the series is \\(-\\sum\\frac1n\\), which diverges. At \\(x=-${c}\\) it is \\(-\\sum\\frac{(-1)^n}{n}\\), which converges by the alternating series test.`};},
+  ()=>{const c=pick([2,3]),inv=Math.random()<0.5;const r=inv?1/c:c;
+    return {ftex:inv?`\\arctan(${c}x)`:`\\arctan\\left(\\frac{x}{${c}}\\right)`,a:0,R:r,f:inv?x=>Math.atan(c*x):x=>Math.atan(x/c),
+      t:inv?`(-1)^n ${c}^(2n+1)x^(2n+1)/(2n+1)`:`(-1)^n x^(2n+1)/((2n+1)*${c}^(2n+1))`,start:0,iv:{lo:-r,hi:r,loIn:true,hiIn:true},
+      how:`Put \\(u=${inv?c+'x':'\\frac{x}{'+c+'}'}\\) into \\(\\arctan u\\), which converges for \\(-1\\le u\\le 1\\). So \\(|x|\\le ${texNum(r)}\\) and \\(R=${texNum(r)}\\).`,
+      ends:`At both endpoints \\(u=\\pm1\\) and the series is \\(\\pm\\sum\\frac{(-1)^n}{2n+1}\\), which converges by the alternating series test. Both ends are in.`};},
+  ()=>{const c=pick([2,3,4]);return {ftex:`\\ln(1+${c}x)`,a:0,R:1/c,f:x=>Math.log(1+c*x),t:`(-1)^(n+1)${c}^n x^n/n`,start:1,
+    iv:{lo:-1/c,hi:1/c,loIn:false,hiIn:true},
+    how:`Put \\(u=${c}x\\) into \\(\\ln(1+u)\\), which converges for \\(-1\\lt u\\le 1\\). So \\(-\\tfrac{1}{${c}}\\lt x\\le\\tfrac{1}{${c}}\\) and \\(R=\\tfrac{1}{${c}}\\).`,
+    ends:`At \\(x=\\tfrac{1}{${c}}\\) it is the alternating harmonic series (converges); at \\(x=-\\tfrac{1}{${c}}\\) it is \\(-\\sum\\frac1n\\) (diverges).`};},
+  ()=>{const c=pick([1,2,3]);return {ftex:c===1?'\\ln(1+x^2)':`\\ln\\left(1+\\frac{x^2}{${c*c}}\\right)`,a:0,R:c,f:x=>Math.log(1+x*x/(c*c)),t:`(-1)^(n+1)x^(2n)/(n*${c*c}^n)`,start:1,
+    iv:{lo:-c,hi:c,loIn:true,hiIn:true},
+    how:`Put \\(u=${c===1?'x^2':'\\frac{x^2}{'+c*c+'}'}\\) into \\(\\ln(1+u)\\), which needs \\(-1\\lt u\\le 1\\). Since \\(u\\ge 0\\), that is \\(x^2\\le ${c*c}\\), so \\(R=${c}\\).`,
+    ends:`Both endpoints \\(x=\\pm${c}\\) give \\(u=1\\), the alternating harmonic series, which converges. Both ends are in.`};},
+  ()=>{const k=pick([2,4,6,8]);return {ftex:`x^{${k}}\\arctan(x^3)`,a:0,R:1,f:x=>Math.pow(x,k)*Math.atan(x*x*x),t:`(-1)^n x^(6n+${3+k})/(2n+1)`,start:0,
+    iv:{lo:-1,hi:1,loIn:true,hiIn:true},
+    how:`Put \\(u=x^3\\) into \\(\\arctan u\\) (valid for \\(-1\\le u\\le 1\\)) and multiply by \\(x^{${k}}\\), which does not change where it converges: \\(|x^3|\\le 1\\) means \\(|x|\\le 1\\).`,
+    ends:`At \\(x=\\pm1\\) the series is \\(\\pm\\sum\\frac{(-1)^n}{2n+1}\\), convergent by the alternating series test. Both ends are in.`};},
+  ()=>{const c=pick([2,3,4,5]),mul=Math.random()<0.5;return {ftex:mul?`\\frac{x}{${c}+x}`:`\\frac{1}{${c}-x}`,a:0,R:c,f:mul?x=>x/(c+x):x=>1/(c-x),
+    t:mul?`(-1)^n x^(n+1)/${c}^(n+1)`:`x^n/${c}^(n+1)`,start:0,iv:{lo:-c,hi:c,loIn:false,hiIn:false},
+    how:`${mul?`\\(\\frac{x}{${c}+x}=\\frac{x}{${c}}\\cdot\\frac{1}{1-(-x/${c})}\\)`:`\\(\\frac{1}{${c}-x}=\\frac{1}{${c}}\\cdot\\frac{1}{1-x/${c}}\\)`}: a geometric series with ratio \\(u=${mul?'-':''}\\frac{x}{${c}}\\), which needs \\(|u|\\lt 1\\), so \\(R=${c}\\).`,
+    ends:`At \\(x=\\pm${c}\\) the ratio is \\(\\pm1\\) and the terms do not go to 0, so both ends diverge. A geometric series never includes an endpoint.`};},
+  ()=>{const c=pick([4,9]),r=Math.sqrt(c);return {ftex:`\\frac{1}{${c}+x^2}`,a:0,R:r,f:x=>1/(c+x*x),t:`(-1)^n x^(2n)/${c}^(n+1)`,start:0,
+    iv:{lo:-r,hi:r,loIn:false,hiIn:false},
+    how:`\\(\\frac{1}{${c}+x^2}=\\frac{1}{${c}}\\cdot\\frac{1}{1-(-x^2/${c})}\\): geometric with ratio \\(-\\frac{x^2}{${c}}\\), so \\(x^2\\lt ${c}\\) and \\(R=${r}\\).`,
+    ends:`At \\(x=\\pm${r}\\) the terms are \\(\\frac{(-1)^n}{${c}}\\), which do not go to 0: both ends diverge.`};},
+  ()=>{const c=pick([2,3,4,8]);return {ftex:`\\frac{1}{(${c}+x)^2}`,a:0,R:c,f:x=>1/((c+x)*(c+x)),t:`(-1)^n (n+1)x^n/${c}^(n+2)`,start:0,
+    iv:{lo:-c,hi:c,loIn:false,hiIn:false},
+    how:`Differentiate \\(\\frac{1}{${c}+x}=\\sum\\frac{(-1)^nx^n}{${c}^{n+1}}\\) (radius ${c}) term by term and change the sign: \\(\\frac{1}{(${c}+x)^2}=\\sum_{n\\ge0}\\frac{(-1)^n(n+1)x^n}{${c}^{n+2}}\\). Differentiating keeps \\(R=${c}\\).`,
+    ends:`At \\(x=\\pm${c}\\) the terms have size \\(\\frac{n+1}{${c*c}}\\), which grows, so both ends diverge by the test for divergence.`};},
+  ()=>{const v=pick([
+      {ftex:'e^{3x}',f:x=>Math.exp(3*x),t:'3^n x^n/n!',sub:'Put \\(u=3x\\) into \\(e^u\\)'},
+      {ftex:'x^2\\sin x',f:x=>x*x*Math.sin(x),t:'(-1)^n x^(2n+3)/(2n+1)!',sub:'Multiply the sine series by \\(x^2\\)'},
+      {ftex:'\\cos(x^2)',f:x=>Math.cos(x*x),t:'(-1)^n x^(4n)/(2n)!',sub:'Put \\(u=x^2\\) into \\(\\cos u\\)'},
+      {ftex:'xe^{-x^2}',f:x=>x*Math.exp(-x*x),t:'(-1)^n x^(2n+1)/n!',sub:'Put \\(u=-x^2\\) into \\(e^u\\) and multiply by \\(x\\)'}]);
+    return {...v,a:0,R:Infinity,start:0,iv:ALL_R,how:`${v.sub}. The table series converges for every real input, so this one does too.`,
+      ends:'There are no endpoints to check.'};},
+  ()=>{const c=pick([1,2,3]);return {ftex:'\\ln x',a:c,R:c,f:x=>Math.log(x)-Math.log(c),t:`(-1)^(n+1)(x-${c})^n/(n*${c}^n)`,start:1,
+    iv:{lo:0,hi:2*c,loIn:false,hiIn:true},
+    how:`\\(\\ln x=${c===1?'':'\\ln '+c+'+'}\\ln\\left(1+${c===1?'(x-1)':'\\frac{x-'+c+'}{'+c+'}'}\\right)\\), so put \\(u=${c===1?'x-1':'\\frac{x-'+c+'}{'+c+'}'}\\) into \\(\\ln(1+u)\\): \\(-1\\lt u\\le 1\\) means \\(0\\lt x\\le ${2*c}\\), and \\(R=${c}\\).`,
+    ends:`At \\(x=${2*c}\\) (\\(u=1\\)) it is the alternating harmonic series, which converges. At \\(x=0\\) (\\(u=-1\\)) it is \\(-\\sum\\frac1n\\), which diverges.`};},
+  ()=>{const c=pick([1,2,3]);return {ftex:'\\frac{1}{x}',a:c,R:c,f:x=>1/x,t:`(-1)^n (x-${c})^n/${c}^(n+1)`,start:0,
+    iv:{lo:0,hi:2*c,loIn:false,hiIn:false},
+    how:c===1?`\\(\\frac{1}{x}=\\frac{1}{1+(x-1)}\\): geometric with ratio \\(-(x-1)\\), so \\(|x-1|\\lt 1\\) and \\(R=1\\).`:`\\(\\frac{1}{x}=\\frac{1}{${c}+(x-${c})}=\\frac{1}{${c}}\\cdot\\frac{1}{1+\\frac{x-${c}}{${c}}}\\): geometric with ratio \\(-\\frac{x-${c}}{${c}}\\), so \\(|x-${c}|\\lt ${c}\\) and \\(R=${c}\\).`,
+    ends:`Geometric: at \\(x=0\\) and \\(x=${2*c}\\) the terms are \\(\\pm\\frac{1}{${c}}\\), which do not go to 0. Both ends are out.`};},
+  ()=>{const a=pick([-1,2,3]),r=Math.abs(1-a);return {ftex:'\\frac{1}{1-x}',a,R:r,f:x=>1/(1-x),t:`${xaS(a)}^n/(${1-a})^(n+1)`,start:0,
+    iv:{lo:a-r,hi:a+r,loIn:false,hiIn:false},
+    how:`\\(\\frac{1}{1-x}=\\frac{1}{${1-a}-${xaT(a)}}=\\frac{1}{${1-a}}\\cdot\\frac{1}{1-\\frac{${xaT(a).replace(/[()]/g,'')}}{${1-a}}}\\): geometric with ratio \\(\\frac{${xaT(a).replace(/[()]/g,'')}}{${1-a}}\\), so \\(${absT(a)}\\lt ${r}\\) and \\(R=${r}\\).`,
+    ends:`At both endpoints the ratio is \\(\\pm1\\) and the terms do not go to 0, so both are out.`};},
+  ()=>{const c=pick([1,2,-1]);return {ftex:'e^x',a:c,R:Infinity,f:Math.exp,t:`e^(${c})*${xaS(c)}^n/n!`,start:0,iv:ALL_R,
+    how:`\\(e^x=e^{${c}}\\,e^{u}\\) with \\(u=${xaT(c).replace(/[()]/g,'')}\\): the exponential series in \\(u\\), which converges for every \\(u\\).`,
+    ends:'There are no endpoints to check.'};},
+  ()=>({ftex:'\\ln\\left(\\frac{1+x}{1-x}\\right)',a:0,R:1,f:x=>Math.log((1+x)/(1-x)),t:'2x^(2n+1)/(2n+1)',start:0,iv:{lo:-1,hi:1,loIn:false,hiIn:false},
+    how:'\\(\\ln(1+x)-\\ln(1-x)=2\\sum_{n\\ge0}\\frac{x^{2n+1}}{2n+1}\\): the even powers cancel. Each log series has radius 1, so \\(R=1\\) and only \\(x=\\pm1\\) need checking.',
+    ends:'At \\(x=1\\) the series is \\(2\\sum\\frac{1}{2n+1}\\), which diverges by limit comparison with \\(\\sum\\frac1n\\); at \\(x=-1\\) it is the negative of that, also divergent.'}),
+];
+Q.builtInterval={name:'interval of a series built from the table',
+  gen(){let q;
+    for(let i=0;i<40;i++){q=pick(BI_POOL)();const R=q.R,c=q.a;
+      const xs=Number.isFinite(R)?[0.3*R,-0.25*R]:[0.3,-0.25];
+      if(verifyTerm(q.t,q.f,{start:q.start,xs,center:c}))break;q=null;}
+    q.ans=ivStr(q.iv);return q;},
+  render(q,el){el.innerHTML=`<p class="prompt">Find the interval of convergence of the ${q.a===0?'Maclaurin series':'Taylor series centered at '+M('a='+q.a)} of</p>${D('f(x)='+q.ftex)}
+    <p class="small muted">The radius follows from the table. Decide each endpoint yourself. Type an interval like <code>[-2, 2)</code> or <code>(-inf, inf)</code>.</p>`;
+    numIn(el,'iv','Interval =',{wide:true,placeholder:'[a, b)'});},
+  check(q,el){return G(el,'iv',checkInterval($('[data-k=iv]',el).value,q.iv));},
+  hint(q,el){let h=$('.hintbox',el);if(!h){h=document.createElement('div');h.className='hintbox note';el.appendChild(h);}h.innerHTML=q.how;},
+  solution(q){return `${q.how} ${q.ends} Interval of convergence: ${M(ivTex(q.iv))}.`;}
+};
 /* ---------- chapter 4: error bounds and applications ---------- */
 const TB_POOL=[
   ()=>{const tri=pick([{ftex:'\\sin x',f:Math.sin,c:MAC.sin},{ftex:'\\cos x',f:Math.cos,c:MAC.cos}]);
@@ -1163,7 +1245,7 @@ Q.taylorIneqCenter={name:"Taylor's inequality away from 0",
   $('#tayPlay').onclick=()=>{anim.toggle();$('#tayPlay').textContent=anim.running?'❚❚ Pause':'▶ Play';};
   redrawOnShow('taylor',draw);draw();
   new Drill({mount:'#drill-taylor',section:'taylor',goal:8,
-    ...mixDrill([Q.maclaurinFromTable,Q.maclaurinFromTable,Q.taylorDef,Q.taylorDef,Q.taylorPoly,Q.taylorPoly,Q.binomial,Q.sumFromTable])});
+    ...mixDrill([Q.maclaurinFromTable,Q.maclaurinFromTable,Q.taylorDef,Q.taylorDef,Q.taylorPoly,Q.taylorPoly,Q.builtInterval,Q.builtInterval,Q.binomial,Q.sumFromTable])});
 })();
 
 /* ============================================================ chapter 4: the remainder and its bound */
@@ -1203,7 +1285,7 @@ Q.taylorIneqCenter={name:"Taylor's inequality away from 0",
 makeQuiz('#quizBox',{n:14,pass:11,section:'quiz',types:[
   Q.radius,Q.interval,Q.endpointTest,Q.geometricRewrite,Q.differentiateIntegrate,Q.coefficient,Q.seriesIntegral,Q.sumSeries,
   Q.maclaurinFromTable,Q.taylorDef,Q.taylorPoly,Q.binomial,Q.sumFromTable,Q.taylorBound,Q.termsForAccuracy,Q.seriesLimit,
-  Q.integralBySeries,Q.derivativeFromSeries,Q.lagrangeSign,Q.taylorIneqCenter,Q.deltaInterval]});
+  Q.integralBySeries,Q.derivativeFromSeries,Q.lagrangeSign,Q.taylorIneqCenter,Q.deltaInterval,Q.builtInterval]});
 
 /* ============================================================ memory card */
 $('#memcard').replaceWith(memoryCard('c2-taylor',[
@@ -1240,6 +1322,7 @@ window.__solvers=(()=>{const S=v=>String(v);return {
   'over- or underestimate (Lagrange)':q=>({T:S(q.T),_btn:q.over?0:1}),
   "Taylor's inequality away from 0":q=>({M:S(q.Mv),B:S(q.B)}),
   'largest interval for a tolerance':q=>({d:q.dStr}),
+  'interval of a series built from the table':q=>({iv:q.ans}),
 };})();
 
 initModule({key:'c2-taylor',title:'Power Series and Taylor Series',sub:'Module 11 · Stewart 11.8 to 11.11'});
