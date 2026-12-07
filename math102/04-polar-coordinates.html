@@ -293,19 +293,24 @@ const DEGS=[0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330];
 Q.polarToCart={name:'polar to Cartesian',
   gen(){
     const r=pick([1,2,3,4,-1,-2,-3,-4]),deg=pick(DEGS);
+    /* about a third of the time show the same direction as a negative (clockwise) angle, like the Week 3 quiz's -7pi/6 */
+    const negAng=deg>0&&Math.random()<0.35;
+    const angT=negAng?'-'+ANGLE_TEX[360-deg]:ANGLE_TEX[deg];
     const [ct,cv,cs]=cosExact(deg),[st,sv,ss]=sinExact(deg);
     const x=r*cv,y=r*sv;
+    if(Math.abs(r*Math.cos(valPiF(negAng?deg-360:deg,180))-x)>1e-9)throw new Error('polarToCart: shown angle is not the same direction');
     const xs=`(${r})*(${cs})`,ys=`(${r})*(${ss})`;
     must(xs,x,'polarToCart x');must(ys,y,'polarToCart y');
-    return {r,deg,ct,st,x,y,ansStr:`(${xs}, ${ys})`};
+    return {r,deg,negAng,angT,ct,st,x,y,ansStr:`(${xs}, ${ys})`};
   },
   render(q,el){
-    el.innerHTML=`<p class="prompt">Convert the polar point ${M(R`(r,\theta)=\left(${q.r},\,${ANGLE_TEX[q.deg]}\right)`)} to Cartesian coordinates. Exact values, so ${M(R`\tfrac{3\sqrt3}{2}`)} rather than a decimal.</p>`;
+    el.innerHTML=`<p class="prompt">Convert the polar point ${M(R`(r,\theta)=\left(${q.r},\,${q.angT}\right)`)} to Cartesian coordinates. Exact values, so ${M(R`\tfrac{3\sqrt3}{2}`)} rather than a decimal.</p>`;
     numIn(el,'p',M('(x,y)='),{wide:true,placeholder:'(x, y)'});
   },
   check(q,el){return G(el,'p',checkVector($('[data-k=p]',el).value,[q.x,q.y]));},
   solution(q){
-    return `Substitute straight into ${M(R`x=r\cos\theta`)} and ${M(R`y=r\sin\theta`)}: `+
+    return (q.negAng?`A negative angle is measured clockwise. Adding ${M(R`2\pi`)} gives the same direction: ${M(R`${q.angT}+2\pi=${ANGLE_TEX[q.deg]}`)}, so use ${M(R`\cos\theta=${q.ct}`)} and ${M(R`\sin\theta=${q.st}`)}. `:'')+
+      `Substitute straight into ${M(R`x=r\cos\theta`)} and ${M(R`y=r\sin\theta`)}: `+
       D(R`x=(${q.r})\left(${q.ct}\right)=${exactTex(q.x)},\qquad y=(${q.r})\left(${q.st}\right)=${exactTex(q.y)}`)+
       (q.r<0?`The negative ${M('r')} means you face the direction ${M(ANGLE_TEX[q.deg])} and then walk backwards, which is why the point ends up in the opposite quadrant.`:'');}
 };
@@ -379,6 +384,13 @@ const P2C=[
     tex:`2xy=${c}`,why:R`\(\sin2\theta=2\sin\theta\cos\theta\), so the left side is \(2(r\cos\theta)(r\sin\theta)=2xy\). The hyperbola \(xy=${c/2}\).`};},
   ()=>{const a=rint(2,5),b=rint(2,5);return {pol:R`r=${a}\cos\theta+${b}\sin\theta`,ref:e=>e.x*e.x+e.y*e.y-a*e.x-b*e.y,ans:`x^2+y^2=${a}x+${b}y`,
     tex:`x^2+y^2=${a}x+${b}y`,why:R`Multiply by \(r\): \(r^2=${a}r\cos\theta+${b}r\sin\theta\), which is \(x^2+y^2=${a}x+${b}y\). A circle through the origin.`};},
+  ()=>{const deg=pick([30,45,60]),sg=pick([1,-1]),c=rint(1,3);
+    const [ct,cv,cs]=cosExact(deg),[st,sv,ss]=sinExact(deg);
+    /* r cos(theta + sg*alpha) = r cos(theta) cos(alpha) - sg r sin(theta) sin(alpha) */
+    return {pol:R`r\cos\!\left(\theta${sg===1?'+':'-'}${ANGLE_TEX[deg]}\right)=${c}`,ref:e=>e.x*cv-sg*e.y*sv-c,
+      ans:`(${cs})*x${sg===1?'-':'+'}(${ss})*y=${c}`,
+      tex:`${ct}\\,x${sg===1?'-':'+'}${st}\\,y=${c}`,
+      why:R`Expand with the angle-addition formula: \(r\cos\theta\cos${ANGLE_TEX[deg]}${sg===1?'-':'+'}r\sin\theta\sin${ANGLE_TEX[deg]}=${c}\), then replace \(r\cos\theta\) by \(x\) and \(r\sin\theta\) by \(y\). It is a line at distance ${c} from the origin: a polar equation need not be a circle or a loop.`};},
   ()=>{const deg=pick([45,135]);const m=deg===45?1:-1;return {pol:R`\theta=${ANGLE_TEX[deg]}`,ref:e=>e.y-m*e.x,ans:`y=${m===1?'':'-'}x`,
     tex:`y=${m===1?'':'-'}x`,why:R`Every point with that direction satisfies \(\tan\theta=y/x=${m}\), so the curve is the line \(y=${m===1?'':'-'}x\) through the origin.`};}
 ];
