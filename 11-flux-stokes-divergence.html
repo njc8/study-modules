@@ -443,14 +443,25 @@ const CYL_FLUX=[
   {F:R`\langle 0,\,0,\,z\rangle`,val:(a,h)=>0,
    why:(a,h)=>`${M(R`\mathbf F`)} is vertical and the outward normal on the side is horizontal, so ${M(R`\mathbf F\cdot\mathbf n=0`)} everywhere. Flux ${M('=0')}. (The lids are not part of ${M('S')} here; they are where all the flux would go.)`},
   {F:R`\langle x^2,\,0,\,0\rangle`,val:(a,h)=>0,
-   why:(a,h)=>`${M(R`\mathbf F\cdot\mathbf n=\tfrac{x^3}{${a}}=${a*a}\cos^3\theta`)} and ${M(R`dS=${a}\,d\theta\,dz`)}, so the flux is ${M(R`${a**3}(${h})\int_0^{2\pi}\cos^3\theta\,d\theta=0`)}. Geometrically: the outflow on the ${M('x>0')} side is exactly cancelled by the inflow on the ${M('x<0')} side, where ${M(R`\mathbf F`)} still points in the ${M('+x')} direction but the normal points the other way.`}
+   why:(a,h)=>`${M(R`\mathbf F\cdot\mathbf n=\tfrac{x^3}{${a}}=${a*a}\cos^3\theta`)} and ${M(R`dS=${a}\,d\theta\,dz`)}, so the flux is ${M(R`${a**3}(${h})\int_0^{2\pi}\cos^3\theta\,d\theta=0`)}. Geometrically: the outflow on the ${M('x>0')} side is exactly cancelled by the inflow on the ${M('x<0')} side, where ${M(R`\mathbf F`)} still points in the ${M('+x')} direction but the normal points the other way.`},
+  {F:R`\langle xz,\,yz,\,x^2\rangle`,val:(a,h)=>PI*a*a*h*h,
+   why:(a,h)=>`The outward unit normal on the side is ${M(R`\mathbf n=\tfrac1{${a}}\langle x,y,0\rangle`)}, so the ${M(R`x^2`)} in the ${M(R`\mathbf k`)} slot never counts and ${M(R`\mathbf F\cdot\mathbf n=\tfrac{x^2z+y^2z}{${a}}=${a}z`)}. With ${M(R`dS=${a}\,d\theta\,dz`)}, the flux is ${M(R`\int_0^{${h}}\!\!\int_0^{2\pi}${a}z\cdot ${a}\,d\theta\,dz=${a*a}(2\pi)\tfrac{${h}^2}{2}=${piTex(PI*a*a*h*h)}`)}.`},
+  {F:R`\langle y^2,\,z,\,x^2\rangle`,val:(a,h)=>0,
+   why:(a,h)=>`${M(R`\mathbf F\cdot\mathbf n=\tfrac{xy^2+yz}{${a}}=${a*a}\cos\theta\sin^2\theta+z\sin\theta`)} on the side. Over a full turn ${M(R`\int_0^{2\pi}\cos\theta\sin^2\theta\,d\theta=0`)} and ${M(R`\int_0^{2\pi}\sin\theta\,d\theta=0`)}, so the flux is ${M('0')}: what flows out on one side flows back in on the other.`},
+  {F:R`\langle x,\,0,\,z^2\rangle`,val:(a,h)=>PI*a*a*h,
+   why:(a,h)=>`${M(R`\mathbf F\cdot\mathbf n=\tfrac{x^2}{${a}}=${a}\cos^2\theta`)} (the ${M('z^2')} meets the zero ${M('z')}-component of the normal), so the flux is ${M(R`\int_0^{${h}}\!\!\int_0^{2\pi}${a}\cos^2\theta\cdot ${a}\,d\theta\,dz=${a*a}\cdot\pi\cdot ${h}=${piTex(PI*a*a*h)}`)}.`}
 ];
 Q.fluxCylinder={name:'flux through a cylinder',
-  gen(){const it=pick(CYL_FLUX);const a=rint(1,3),h=rint(2,5);return {it,a,h,val:it.val(a,h)};},
-  render(q,el){el.innerHTML=`<p class="prompt">Find the outward flux of ${M(R`\mathbf F=`+q.it.F)} through the lateral surface of the cylinder ${M(`x^2+y^2=${q.a*q.a}`)}, ${M(`0\\le z\\le ${q.h}`)} (side only, no lids). ${EXACT}</p>`;
-    numIn(el,'v',M(R`\iint_S\mathbf F\cdot d\mathbf S=`));},
+  gen(){const it=pick(CYL_FLUX);const a=rint(1,3),h=rint(2,5);const rho=Math.random()<0.4?pick([750,900,1000,1200]):0;
+    return {it,a,h,rho,flux:it.val(a,h),val:(rho||1)*it.val(a,h)};},
+  render(q,el){el.innerHTML=q.rho
+      ?`<p class="prompt">A fluid has density ${M(String(q.rho))} kg/m${M('^3')} and flows with velocity ${M(R`\mathbf v=`+q.it.F)}, where ${M('x,y,z')} are in meters and ${M(R`\mathbf v`)} is in m/s. Find the rate of flow outward through the cylinder ${M(`x^2+y^2=${q.a*q.a}`)}, ${M(`0\\le z\\le ${q.h}`)} (the side), in kg/s. ${EXACT}</p>`
+      :`<p class="prompt">Find the outward flux of ${M(R`\mathbf F=`+q.it.F)} through the lateral surface of the cylinder ${M(`x^2+y^2=${q.a*q.a}`)}, ${M(`0\\le z\\le ${q.h}`)} (side only, no lids). ${EXACT}</p>`;
+    numIn(el,'v',q.rho?'Rate (kg/s) =':M(R`\iint_S\mathbf F\cdot d\mathbf S=`));},
   check(q,el){return G(el,'v',checkNumber($('[data-k=v]',el).value,q.val,TOL));},
-  solution(q){return q.it.why(q.a,q.h);}
+  solution(q){return q.rho
+    ?`The mass flow rate is the flux of ${M(R`\rho\mathbf v`)}, that is ${M(String(q.rho))} times the flux of ${M(R`\mathbf v`)}. ${q.it.why(q.a,q.h)} So the rate is ${M(R`${q.rho}\cdot ${piTex(q.flux)}=${piTex(q.val)}`)} kg/s${q.val?R` \(\approx ${fmtDec(q.val,1)}\)`:''}.`
+    :q.it.why(q.a,q.h);}
 };
 
 const CUBE_FLUX=[
