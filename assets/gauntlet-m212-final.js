@@ -4,7 +4,8 @@
    Scalar Surface Integrals, Vector Surface Integrals, Stokes' Theorem, Divergence Theorem), the Week 12, 14 and 15
    handwritten HW, Quiz 3 (graded and returned), and "Practice" problems written for this bank. Practice problems follow the
    types on the open Final practice sets with different data. The Week 14 statements are reconstructed from Nolan's
-   submission, the only copy of that sheet. Theorem statements follow the class notes (Weeks 11 to 13).
+   submission, the only copy of that sheet; Problems 5 and 6 are labeled Practice because that copy omits the
+   orientation and the hexagon's size. Theorem statements follow the class notes (Weeks 11 to 13).
    Format: see the header of assets/gauntlet.js. The page (final-gauntlet.html) adds the Midterm 1 and 2 banks. */
 window.GAUNTLET_M212F=window.GAUNTLET_M212F||[];
 (function(){
@@ -319,7 +320,7 @@ window.GAUNTLET_M212F.push(
    R`Or close the surface and use the divergence theorem: if \(\operatorname{div}\mathbf F\) has one sign inside and the added piece has known (often zero) flux, the sign follows`,
    R`Magnitudes matter: regions with opposite signs cancel only if the field has the same size in both`],
   model:R`<p>One way is to read \(\mathbf F\cdot\mathbf n\) directly. Where the field goes through the surface along \(\mathbf n\) the integrand is positive, and where it goes against \(\mathbf n\) it is negative. A symmetry often pairs each point with a mirror point of opposite sign, and then the sizes of \(\mathbf F\) at the two points decide the winner.</p><p>Another way is to close the surface with a simple piece and use the divergence theorem. If \(\operatorname{div}\mathbf F\le0\) inside and the extra piece carries zero flux, the flux through the original surface is negative.</p>`},
- app:{source:'Week 14 HW · Problem 5',
+ app:{source:'Practice · modeled on Week 14 HW Problem 5 (upward orientation assumed)',
   prompt:R`Let \(S\) be the part of the paraboloid \(z=9-x^2-y^2\) above the \(xy\)-plane, oriented upward, and let \(\mathbf F=\langle 0,\ e^{-y^3},\ 0\rangle\). Parametrize \(S\) by \(\mathbf r(r,\theta)=\langle r\cos\theta,\ r\sin\theta,\ 9-r^2\rangle\), \(0\le r\le3\), \(0\le\theta\le2\pi\), and write the flux as \(\int_0^{2\pi}\int_0^3(\ldots)\,dr\,d\theta\). Then decide the sign of the flux, which cannot be computed in elementary terms.`,
   parts:[{k:'f',label:'The integrand',kind:'expr',ans:e=>2*e.r*e.r*Math.sin(e.theta)*Math.exp(-Math.pow(e.r*Math.sin(e.theta),3)),vars:['r','theta'],domain:{r:[0,1.5],theta:[0,6.2]},xwide:true,sol:'2r^2*sin(theta)*exp(-r^3*sin(theta)^3)'},
    {k:'s',label:'The flux is',kind:'choice',options:SIGN,ans:1}],
@@ -488,7 +489,7 @@ window.GAUNTLET_M212F.push(
    R`Then \(\oint_C\mathbf F\cdot d\mathbf r=\iint_S\operatorname{curl}\mathbf F\cdot\mathbf n\,dS\), and if that dot product is a constant \(k\) on \(S\), the answer is \(k\cdot\text{area}(S)\)`,
    R`Evaluate the curl on the plane itself (here set \(x=0\)) before dotting; only the normal component matters`],
   model:R`<p>A flat surface has one unit normal everywhere. For a curve in the \(yz\)-plane, the right-hand rule says counterclockwise as seen from the positive \(x\)-axis goes with \(\mathbf n=\mathbf i\).</p><p>Then \(\oint_C\mathbf F\cdot d\mathbf r=\iint_S(\operatorname{curl}\mathbf F\cdot\mathbf i)\,dS\). Evaluate the curl on the plane (put \(x=0\)), take its \(\mathbf i\)-component, and if that is a constant \(k\), the answer is \(k\) times the area of the region: no integration at all.</p>`},
- app:{source:'Week 14 HW · Problem 6',
+ app:{source:'Practice · modeled on Week 14 HW Problem 6 (side length 1 and viewing direction assumed)',
   prompt:R`Let \(\mathbf F(x,y,z)=\langle 3y+x^2,\ e^y-2z,\ x^2y^2\rangle\) and let \(C\) be the regular hexagon in the \(yz\)-plane with vertices \((0,\pm1,0)\) and \(\left(0,\pm\tfrac12,\pm\tfrac{\sqrt3}2\right)\), oriented counterclockwise as viewed from the positive \(x\)-axis. Use Stokes' theorem to find \(\oint_C\mathbf F\cdot d\mathbf r\).`,
   parts:[{k:'c',label:R`\(\operatorname{curl}\mathbf F\) at points of the plane \(x=0\)`,kind:'vector',ans:[2,0,-3],sol:'<2,0,-3>'},
    {k:'I',label:R`\(\oint_C\mathbf F\cdot d\mathbf r=\)`,kind:'number',ans:3*S3,sol:'3sqrt(3)'}],
