@@ -118,9 +118,23 @@
   <div class="formula">\(\big[r(\cos\theta+i\sin\theta)\big]^n=r^n\big(\cos n\theta+i\sin n\theta\big)\)<span class="cap">This is <b>De Moivre's theorem</b>. Computing \((1+i)^{10}\) by expanding the binomial takes ten minutes; in polar form it is \((\sqrt2)^{10}\) at angle \(10\cdot\frac{\pi}{4}\), so \(32\) at angle \(\frac{5\pi}{2}\), which is \(32i\).</span></div>
 
   <h3>Every number has exactly n nth roots</h3>
-  <p>To solve \(\zeta^n=z\), write \(z=r(\cos\theta+i\sin\theta)\) and remember that \(\theta+2\pi k\) is also an argument of \(z\) for every integer \(k\). De Moivre run backwards gives</p>
-  <div class="formula">\(\zeta_k=r^{1/n}\left[\cos\left(\dfrac{\theta+2\pi k}{n}\right)+i\sin\left(\dfrac{\theta+2\pi k}{n}\right)\right],\qquad k=0,1,\dots,n-1\)<span class="cap">All \(n\) roots have the same modulus \(r^{1/n}\), so they sit on one circle. The first is at angle \(\theta/n\) and each next one is \(2\pi/n\) further around. After \(k=n-1\) you start repeating.</span></div>
+  <p>To solve \(w^n=z\), write \(z=r(\cos\theta+i\sin\theta)\) and remember that \(\theta+2k\pi\) is also an argument of \(z\) for every integer \(k\). De Moivre run backwards gives</p>
+  <div class="formula">\(w_k=r^{1/n}\left[\cos\left(\dfrac{\theta+2k\pi}{n}\right)+i\sin\left(\dfrac{\theta+2k\pi}{n}\right)\right],\qquad k=0,1,\dots,n-1\)<span class="cap">All \(n\) roots have the same modulus \(r^{1/n}\), so they sit on one circle. The first is at angle \(\theta/n\) and each next one is \(2\pi/n\) further around. After \(k=n-1\) you start repeating.</span></div>
+  <p>Your review sheet's recipe: write \(z\) in polar form, keep the \(2k\pi\) <b>before</b> dividing the angle by \(n\), list \(k=0,\dots,n-1\), and check by raising a root to the \(n\)th power. Dividing just one argument by \(n\) finds only one root. If the angles \(\frac{\theta+2k\pi}{n}\) are not special angles, leave the roots in polar form; that is a complete answer. (If \(z=0\), the only root is 0.)</p>
   <p>The \(n\)th roots of 1, the <b>roots of unity</b>, are the cleanest case: \(1, e^{2\pi i/n}, e^{4\pi i/n},\dots\), the vertices of a regular \(n\)-gon inscribed in the unit circle with one vertex at 1. The cube roots of unity are \(1\) and \(-\tfrac12\pm\tfrac{\sqrt3}{2}i\).</p>
+
+  <div class="card">
+    <h4>Worked example: Week 15 HW problem 5</h4>
+    <div class="xf">
+      <div><canvas class="scene" id="hw5Plot"></canvas><p class="plotcap">Part (b), the sketch: the three cube roots on the circle of radius 2. \(z=4+4\sqrt3\,i\) itself is at distance 8, off this picture.</p></div>
+      <div>
+        <p><b>Find the cube roots of \(z=4+4\sqrt3\,i\), then sketch them.</b></p>
+        <p>\(r=\sqrt{16+48}=8\). The point is in quadrant I, so \(\theta=\arctan\sqrt3=\frac{\pi}{3}\) and \(z=8\left[\cos\left(\frac{\pi}{3}+2k\pi\right)+i\sin\left(\frac{\pi}{3}+2k\pi\right)\right]\).</p>
+        <p>Each root has modulus \(8^{1/3}=2\), and the angles are \(\dfrac{\pi/3+2k\pi}{3}=\dfrac{\pi}{9}+\dfrac{2k\pi}{3}\) for \(k=0,1,2\):</p>
+        <div class="formula">\(w_0=2\left(\cos\tfrac{\pi}{9}+i\sin\tfrac{\pi}{9}\right)\)<br>\(w_1=2\left(\cos\tfrac{7\pi}{9}+i\sin\tfrac{7\pi}{9}\right)\)<br>\(w_2=2\left(\cos\tfrac{13\pi}{9}+i\sin\tfrac{13\pi}{9}\right)\)<span class="cap">\(\frac{\pi}{9}=20^\circ\) is not a special angle, so the roots stay in polar form. To sketch, put three points on the circle of radius 2 at \(20^\circ\), \(140^\circ\), and \(260^\circ\), \(120^\circ\) apart. Check: \(w_0^3=2^3\left(\cos\frac{\pi}{3}+i\sin\frac{\pi}{3}\right)=4+4\sqrt3\,i\).</span></div>
+      </div>
+    </div>
+  </div>
 
   <div class="card">
     <h4>Step-by-step: all n of the nth roots</h4>
@@ -694,6 +708,48 @@ Q.nthRoots={name:'all nth roots',
   }
 };
 
+/* order-free list of angles, each compared modulo 2pi; a repeated angle cannot match two roots */
+function checkAngleList(user,refs){
+  const parts=splitTop(cleanAns(user));const vals=[];
+  for(const p of parts){try{vals.push(Expr.evalNumber(p));}catch(e){return {ok:false,err:e.message};}}
+  if(vals.length!==refs.length)return {ok:false,msg:`Expected ${refs.length} angles.`};
+  const left=refs.slice();
+  for(const v of vals){const k=left.findIndex(r=>angEq(v,r));if(k<0)return {ok:false};left.splice(k,1);}
+  return {ok:true};
+}
+/* (deg0 + 360k)/n degrees as an exact multiple of pi */
+function rootAngTex(deg0,k,n){const [p,d]=fr(deg0+360*k,180*n);if(p===0)return '0';const a=(p===1?'':p)+R`\pi`;return d===1?a:R`\tfrac{${a}}{${d}}`;}
+Q.rootsPolar={name:'nth roots in polar form',
+  gen(){
+    let L,n,rr,angs,ok=false;
+    while(!ok){
+      L=latticePos();n=pick([3,3,4,5]);
+      rr=Math.pow(L.r,1/n);
+      angs=[];for(let k=0;k<n;k++)angs.push(degRad((L.adeg+360*k)/n));
+      /* verify: every stored root rr(cos a + i sin a) raised to the nth power gives z back */
+      ok=angs.every(a=>cxOk(Cx.pow(CX(rr*Math.cos(a),rr*Math.sin(a)),CX(n,0)),L.av,L.bv,1e-7));
+    }
+    return {L,n,rr,angs};
+  },
+  render(q,el){
+    const word=q.n===3?'cube':M(R`${q.n}\text{th}`);
+    el.innerHTML=`<p class="prompt">Find all ${q.n} of the ${word} roots of ${M('z='+q.L.tex)} in polar form ${M(R`w_k=\rho(\cos\theta_k+i\sin\theta_k)`)}. All of them share one modulus ${M(R`\rho`)}: give it exactly (a power like <code>(2sqrt(2))^(1/3)</code> is fine). Then list the ${q.n} angles ${M(R`\theta_k`)}, comma separated, in any order.</p>`;
+    numIn(el,'m',M(R`\rho=`),{wide:true});
+    numIn(el,'a',M(R`\theta_k:`),{xwide:true,placeholder:'theta_0, theta_1, ...'});
+  },
+  check(q,el){return Gall(el,[['m',checkNumber($('[data-k=m]',el).value,q.rr)],['a',checkAngleList($('[data-k=a]',el).value,q.angs)]]);},
+  hint(q,el){
+    let h=$('.hintbox',el);if(!h){h=el.appendChild(document.createElement('div'));h.className='hintbox expr';}
+    h.innerHTML=`${M(R`|z|=${exactNum(q.L.r)}`)} and ${M(R`\arg z=${piTex(q.L.adeg)}`)}. Keep the ${M(R`2k\pi`)}: ${M(R`\theta_k=\dfrac{${piTex(q.L.adeg)}+2k\pi}{${q.n}}`)} for ${M(R`k=0,\dots,${q.n-1}`)}.`;
+  },
+  solution(q){
+    const rt=exactNum(q.rr),nice=!rt.includes('.');
+    const rho=(exactNum(q.L.r)==='1'?'1':R`\left(${exactNum(q.L.r)}\right)^{1/${q.n}}`)+(nice&&exactNum(q.L.r)!=='1'?'='+rt:'');
+    const list=q.angs.map((a,k)=>M(rootAngTex(q.L.adeg,k,q.n))).join(', ');
+    return `Polar form: ${M(R`z=${exactNum(q.L.r)}\left(\cos ${angArg(q.L.adeg)}+i\sin ${angArg(q.L.adeg)}\right)`)}. Every root has modulus ${M(R`\rho=${rho}`)}. Keep the ${M(R`2k\pi`)} before dividing: ${M(R`\theta_k=\dfrac{${piTex(q.L.adeg)}+2k\pi}{${q.n}}=${rootAngTex(q.L.adeg,0,q.n)}+${rootAngTex(0,1,q.n)}k`)}, so the angles are ${list}. Sketched, the roots are ${q.n} points on the circle of radius ${M(R`\rho\approx ${fmtDec(q.rr,3)}`)}, spaced ${M(rootAngTex(0,1,q.n))} apart.`;
+  }
+};
+
 Q.argument={name:'argument of a product, quotient, or power',
   gen(){
     let kind,A,B,n,aD,bD,raw,deg,zz,ok=false;
@@ -983,15 +1039,25 @@ Q.logAndPower={name:'complex logarithm and powers',
   onShow('*',id=>{if(id!=='polar')$('#mulPlay').textContent='▶ Spin w';});
   redrawOnShow('polar',draw);draw();
 
+  /* Week 15 HW 5: the three cube roots of 4 + 4sqrt3 i, sketched */
+  const hw=new Plot2D('#hw5Plot',{xmin:-2.6,xmax:2.6,ymin:-2.6,ymax:2.6});
+  function drawHw(){
+    hw.begin();
+    hw.param(t=>[2*Math.cos(t),2*Math.sin(t)],0,2*PI,{color:'#ddd6fe',width:1.4,dash:[4,4],n:400});
+    [1,7,13].forEach((m,k)=>{const a=m*PI/9,p=[2*Math.cos(a),2*Math.sin(a)];
+      hw.vector([0,0],p,{color:'#7c3aed',width:1.6});hw.point(p,{color:'#7c3aed',r:5,label:'w'+'₀₁₂'[k]+' at '+(20+120*k)+'°'});});
+  }
+  redrawOnShow('polar',drawHw);drawHw();
+
   /* nth roots walkthrough */
   let rt=null,rstep=0;
   function newRt(){const it=pick(ROOTZ);rt={it,roots:nRoots(it.z[0],it.z[1],it.n),r:Math.hypot(it.z[0],it.z[1]),t:posRad(Math.atan2(it.z[1],it.z[0]))};rstep=0;drawRt();}
   function drawRt(){
     const {it,roots,r,t}=rt;const nn=it.n;const deg0=Math.round(t*180/PI);
     const L=[
-      M(R`\zeta^{${nn}}=${it.tex}`),
+      M(R`w^{${nn}}=${it.tex}`),
       M(R`${it.tex}=${expTexF(r,deg0)}\quad\text{so}\quad r=${exactNum(r)},\ \theta=${piTex(deg0)}`),
-      M(R`|\zeta|=r^{1/${nn}}=${exactNum(Math.pow(r,1/nn))}`),
+      M(R`|w|=r^{1/${nn}}=${exactNum(Math.pow(r,1/nn))}`),
       M(R`\theta_k=\dfrac{${piTex(deg0)}+2\pi k}{${nn}}=${piTex(deg0/nn)}+\dfrac{2\pi k}{${nn}},\quad k=0,\dots,${nn-1}`),
       roots.map(zz=>M(exactCxTex(zz.re,zz.im))).join(', &nbsp; ')
     ];
@@ -1005,7 +1071,7 @@ Q.logAndPower={name:'complex logarithm and powers',
   $('#rtNew').onclick=newRt;
   newRt();
 
-  new Drill({mount:'#drill-polar',section:'polar',goal:8,...mixDrill([Q.toPolar,Q.arctanArg,Q.arctanArg,Q.fromPolar,Q.productPolar,Q.polarOps,Q.polarOps,Q.deMoivre,Q.deMoivre,Q.nthRoots,Q.argument])});
+  new Drill({mount:'#drill-polar',section:'polar',goal:8,...mixDrill([Q.toPolar,Q.arctanArg,Q.arctanArg,Q.fromPolar,Q.productPolar,Q.polarOps,Q.polarOps,Q.deMoivre,Q.deMoivre,Q.nthRoots,Q.rootsPolar,Q.rootsPolar,Q.argument])});
 })();
 
 /* ============================================================ chapter 3: the series spiral + the derivation */
@@ -1078,7 +1144,7 @@ Q.logAndPower={name:'complex logarithm and powers',
 
 /* ============================================================ quiz */
 makeQuiz('#quizBox',{n:12,pass:10,section:'quiz',types:[Q.addMult,Q.divide,Q.modulusConj,Q.conjProduct,Q.quadratic,Q.powersOfI,
-  Q.toPolar,Q.arctanArg,Q.fromPolar,Q.productPolar,Q.polarOps,Q.deMoivre,Q.nthRoots,Q.argument,Q.eulerEval,Q.expForm,Q.eulerIdentity,Q.cosSinExp,Q.logAndPower]});
+  Q.toPolar,Q.arctanArg,Q.fromPolar,Q.productPolar,Q.polarOps,Q.deMoivre,Q.nthRoots,Q.rootsPolar,Q.argument,Q.eulerEval,Q.expForm,Q.eulerIdentity,Q.cosSinExp,Q.logAndPower]});
 
 /* ============================================================ memory card */
 $('#memcard').replaceWith(memoryCard('c2-complex',[
@@ -1087,7 +1153,7 @@ $('#memcard').replaceWith(memoryCard('c2-complex',[
   R`Polar form \(z=r(\cos\theta+i\sin\theta)=re^{i\theta}\) with \(r\gt 0\). Arguments differ by \(2k\pi\): give the one with \(0\le\theta\lt 2\pi\), as your review sheet does. Check the quadrant before using \(\arctan(b/a)\).`,
   R`Products multiply moduli and add arguments; quotients divide moduli and subtract arguments; \(\dfrac1z=\dfrac1r\big(\cos(-\theta)+i\sin(-\theta)\big)\).`,
   R`De Moivre: \((\cos\theta+i\sin\theta)^n=\cos n\theta+i\sin n\theta\).`,
-  R`The \(n\)th roots of \(re^{i\theta}\) are \(r^{1/n}e^{i(\theta+2\pi k)/n}\) for \(k=0,\dots,n-1\): \(n\) points, equally spaced.`,
+  R`The \(n\)th roots of \(re^{i\theta}\) are \(w_k=r^{1/n}e^{i(\theta+2k\pi)/n}\) for \(k=0,\dots,n-1\): keep the \(2k\pi\) before dividing. \(n\) points, equally spaced.`,
   R`Euler: \(e^{i\theta}=\cos\theta+i\sin\theta\), so \(e^{i\pi}+1=0\) and \(|e^{i\theta}|=1\).`,
   R`\(\cos\theta=\dfrac{e^{i\theta}+e^{-i\theta}}{2}\) and \(\sin\theta=\dfrac{e^{i\theta}-e^{-i\theta}}{2i}\).`,
   R`\(e^{a+bi}=e^a(\cos b+i\sin b)\), and \(\ln z=\ln|z|+i\arg z\).`,
@@ -1109,6 +1175,7 @@ window.__solvers=(()=>{const S=String;return {
   'polar form of zw, z/w, or 1/z':q=>({r:S(q.mod),th:S(q.theta)}),
   'a power by De Moivre':q=>({z:cxStr(q.re,q.im)}),
   'all nth roots':q=>({r:cxListStr(q.roots)}),
+  'nth roots in polar form':q=>({m:S(q.rr),a:q.angs.map(S).join(', ')}),
   'argument of a product, quotient, or power':q=>({th:S(q.theta)}),
   'evaluate':q=>({z:cxStr(q.re,q.im)}),
   'write in exponential form':q=>({r:S(q.r),th:S(q.atheta)}),
