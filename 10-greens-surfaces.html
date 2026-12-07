@@ -119,9 +119,15 @@
       <tr><td>Sphere of radius \(a\)</td><td>\(\mathbf{r}=\langle a\sin\phi\cos\theta,\,a\sin\phi\sin\theta,\,a\cos\phi\rangle\)</td><td>\(0\le\phi\le\pi,\ 0\le\theta\le 2\pi\)</td></tr>
       <tr><td>Cone \(z=\sqrt{x^2+y^2}\)</td><td>\(\mathbf{r}=\langle u\cos v,\,u\sin v,\,u\rangle\)</td><td>\(u\ge 0,\ 0\le v\le 2\pi\)</td></tr>
       <tr><td>Revolving \(y=f(x)\), \(a\le x\le b\), about the \(x\)-axis</td><td>\(\mathbf{r}=\langle u,\,f(u)\cos v,\,f(u)\sin v\rangle\)</td><td>\(a\le u\le b,\ 0\le v\le 2\pi\)</td></tr>
+      <tr><td>Revolving a profile curve \(\big(f(t),\,g(t)\big)\) in the \(xz\)-plane about the \(z\)-axis</td><td>\(\mathbf{r}=\langle f(t)\cos s,\,f(t)\sin s,\,g(t)\rangle\)</td><td>\(0\le s\le 2\pi\)</td></tr>
+      <tr><td>Sphere of radius \(a\), cylindrical form</td><td>\(\mathbf{r}=\langle \sqrt{a^2-z^2}\cos\theta,\,\sqrt{a^2-z^2}\sin\theta,\,z\rangle\)</td><td>\(0\le\theta\le 2\pi,\ -a\le z\le a\)</td></tr>
+      <tr><td>Cylinder \(y^2+z^2=a^2\) around the \(x\)-axis</td><td>\(\mathbf{r}=\langle u,\,a\cos v,\,a\sin v\rangle\)</td><td>\(0\le v\le 2\pi\)</td></tr>
+      <tr><td>Graph solved for \(y\): \(y=g(x,z)\)</td><td>\(\mathbf{r}=\langle x,\,g(x,z),\,z\rangle\)</td><td>\((x,z)\) in the shadow on the \(xz\)-plane</td></tr>
+      <tr><td>Cone \(y=\sqrt{x^2+z^2}\) around the \(y\)-axis</td><td>\(\mathbf{r}=\langle r\cos\theta,\,r,\,r\sin\theta\rangle\)</td><td>\(r\ge 0,\ 0\le\theta\le 2\pi\)</td></tr>
     </table>
-    <p class="hint">Pattern: whenever a circle is involved, one parameter is the angle. Whenever the surface is a graph, the two parameters are just \(x\) and \(y\).</p>
+    <p class="hint">Pattern: whenever a circle is involved, one parameter is the angle, and the angle lives in the two coordinates that make the circle. A surface wrapped around the \(x\)- or \(y\)-axis just moves the \(\cos\) and \(\sin\) into the other two slots. Whenever the surface is a graph, the two parameters are the two variables you did not solve for: \(x,y\) for \(z=f(x,y)\), but \(x,z\) for \(y=g(x,z)\). The class notes call the parameters \(s\) and \(t\) and write \(\mathbf r(s,t)\), \(\mathbf r_s\), \(\mathbf r_t\); the letters do not matter.</p>
   </div>
+  <p>The torus from class is the profile-curve row with the circle \(\big(2+\cos t,\,\sin t\big)\): \(\mathbf r(s,t)=\langle (2+\cos t)\cos s,\,(2+\cos t)\sin s,\,\sin t\rangle\), \(0\le s,t\le 2\pi\). Parametrizations are not unique: the sphere has the spherical form above and this cylindrical one, and both are correct.</p>
 
   <h3>Tangent vectors and the normal</h3>
   <p>Differentiate along each grid curve:</p>
@@ -739,6 +745,59 @@ Q.spherePiece={name:'a piece of a sphere: bounds and area',
     return `On the sphere ${M(R`z=${q.a}\cos\phi`)}, so ${M(`z${cmp} ${texNum(q.h)}`)} means ${M(R`\cos\phi${cmp} ${texNum(q.c)}`)}. The edge is at ${M(R`\cos\phi_0=\tfrac{h}{a}=${texNum(q.c)}`)}, that is ${M(R`\phi_0=${piTex(q.p0)}`)}. Cosine decreases on ${M(R`[0,\pi]`)}, so ${M(R`${piTex(q.p1)}\le\phi\le ${piTex(q.p2)}`)}. Since ${M(R`\sin\phi\ge 0`)}, the sign of ${M('x')} is the sign of ${M(R`\cos\theta`)} and the sign of ${M('y')} is the sign of ${M(R`\sin\theta`)}, so ${M(q.zone.txt)} is ${M(R`${piTex(q.t1)}\le\theta\le ${piTex(q.t2)}`)} (shifting both ends by ${M(R`2\pi`)} describes the same piece). With ${M(R`|\mathbf r_\phi\times\mathbf r_\theta|=${a2}\sin\phi`)}, ${D(R`A=${a2}\,\Big(${piTex(q.t2-q.t1)}\Big)\Big(\cos ${piTex(q.p1)}-\cos ${piTex(q.p2)}\Big)=${a2}\cdot ${piTex(q.t2-q.t1)}\cdot ${texNum(q.cd)}=${piTex(q.area)}\approx ${fmtDec(q.area,3)}`)}`;}
 };
 
+/* ---- write a parametrization, with the roles of the parameters fixed so the answer is unique ---- */
+const linStr=(c,co)=>`${c}+(${co[0]})*u+(${co[1]})*v`;
+const GRAPH_Y=[
+  {t:c=>R`${c}-x^2-z^2`,s:c=>`${c}-x^2-z^2`},{t:()=>R`x^2+z^2`,s:()=>'x^2+z^2'},{t:c=>R`${c}x-z^2`,s:c=>`${c}x-z^2`},
+  {t:()=>R`xz`,s:()=>'x*z'},{t:c=>R`\sqrt{${c*c}-x^2-z^2}`,s:c=>`sqrt(${c*c}-x^2-z^2)`,dom:c=>({x:[-c/2,c/2],z:[-c/2,c/2]})}
+];
+const REV_F=[{t:'u^2',s:'u^2'},{t:R`\sqrt{u}`,s:'sqrt(u)'},{t:R`e^{u}`,s:'exp(u)'},{t:R`\tfrac1u`,s:'1/u'}];
+Q.writeParam={name:'write a parametrization',
+  gen(){const kind=pick(['plane','plane','cyl','graph','cone','sphcyl','rev']);
+    if(kind==='plane'){let A,B;do{A=[rnz(-7,7),rint(-7,7),rint(-7,7)];B=[rint(-7,7),rnz(-7,7),rint(-7,7)];}while(vzero(cross(A,B)));
+      const P=[rint(-5,5),rint(-5,5),rint(-5,5)];
+      const comp=[0,1,2].map(i=>texLin([A[i],B[i]],['u','v'],{constant:P[i]}));
+      return {kind,P,A,B,vars:['u','v'],refs:[0,1,2].map(i=>linStr(P[i],[A[i],B[i]])),ansT:R`\langle ${comp.join(',\\;')}\rangle`,
+        prompt:`Find a parametric representation of the plane through ${M(texPt(P))} that contains the vectors ${M(texVec(A))} and ${M(texVec(B))}. Let ${M('u')} multiply the first vector and ${M('v')} the second.`,
+        sol:`A plane through ${M(R`\mathbf p`)} containing ${M(R`\mathbf a`)} and ${M(R`\mathbf b`)} is ${M(R`\mathbf r(u,v)=\mathbf p+u\,\mathbf a+v\,\mathbf b`)}, with ${M(R`u,v\in\mathbb R`)}. Component by component:`};}
+    if(kind==='cyl'){const a=rint(2,6),c1=rint(-4,0),c2=rint(1,5),ax=pick(['x','y']);
+      const refs=ax==='x'?['u',`${a}cos(v)`,`${a}sin(v)`]:[`${a}cos(v)`,'u',`${a}sin(v)`];
+      const ansT=ax==='x'?R`\langle u,\;${a}\cos v,\;${a}\sin v\rangle`:R`\langle ${a}\cos v,\;u,\;${a}\sin v\rangle`;
+      const eq=ax==='x'?`y^2+z^2=${a*a}`:`x^2+z^2=${a*a}`,first=ax==='x'?'y':'x';
+      return {kind,a,ax,vars:['u','v'],refs,ansT,
+        prompt:`Find a parametric representation of the part of the cylinder ${M(eq)} between the planes ${M(`${ax}=${c1}`)} and ${M(`${ax}=${c2}`)}. Use ${M(`u=${ax}`)}, and let ${M('v')} be the angle with ${M(`${first}=${a}\\cos v`)}.`,
+        sol:`The circle ${M(eq)} lives in the two coordinates other than ${M(ax)}, so they get ${M(R`${a}\cos v`)} and ${M(R`${a}\sin v`)}, and ${M(ax)} runs free as ${M('u')}: ${M(R`${c1}\le u\le ${c2}`)}, ${M(R`0\le v\le 2\pi`)}. This is a cylinder around the ${M(ax)}-axis, not the ${M('z')}-axis.`};}
+    if(kind==='graph'){const g=pick(GRAPH_Y),c=rint(2,5);const solveFor=pick(['y','x']);
+      const tex=g.t(c),str=g.s(c);const dom=g.dom?g.dom(c):null;
+      const swap=solveFor==='x';/* x = g(y,z): rename x->y in the formula */
+      const texS=swap?tex.replace(/x/g,'y'):tex,strS=swap?str.replace(/x/g,'y'):str;
+      const vars=swap?['y','z']:['x','z'];
+      const refs=swap?[strS,'y','z']:['x',strS,'z'];
+      const domain=dom?(swap?{y:dom.x,z:dom.z}:dom):undefined;
+      return {kind,vars,refs,domain,ansT:swap?R`\langle ${texS},\;y,\;z\rangle`:R`\langle x,\;${texS},\;z\rangle`,
+        prompt:`Find a parametric representation of the surface ${M(`${solveFor}=${texS}`)}, using ${M(vars[0])} and ${M('z')} as the parameters.`,
+        sol:`The surface is a graph solved for ${M(solveFor)}, so the other two variables are the parameters and ${M(solveFor)} is the formula. Keep the components in the order ${M('x,y,z')}:`};}
+    if(kind==='cone'){const k=rint(1,3),h=rint(2,5);const kt=k===1?'':String(k);
+      return {kind,vars:['r','theta'],refs:['r*cos(theta)',`${k}r`,'r*sin(theta)'],domain:{r:[0.1,3]},
+        ansT:R`\langle r\cos\theta,\;${kt}r,\;r\sin\theta\rangle`,
+        prompt:`Find a parametric representation of the part of the cone ${M(R`y=${kt}\sqrt{x^2+z^2}`)} with ${M(`0\\le y\\le ${k*h}`)}. Use ${M('r')} for the distance from the ${M('y')}-axis and ${M(R`\theta`)} for the angle, with ${M(R`x=r\cos\theta`)}.`,
+        sol:`This cone opens along the ${M('y')}-axis, so the circle is in ${M('x')} and ${M('z')}: ${M(R`x=r\cos\theta`)}, ${M(R`z=r\sin\theta`)}, and ${M(R`y=${kt}\sqrt{x^2+z^2}=${kt}r`)}. The bound ${M(`${kt}r\\le ${k*h}`)} gives ${M(`0\\le r\\le ${h}`)}, with ${M(R`0\le\theta\le 2\pi`)}:`};}
+    if(kind==='sphcyl'){const a=rint(2,5);
+      return {kind,vars:['theta','z'],refs:[`sqrt(${a*a}-z^2)*cos(theta)`,`sqrt(${a*a}-z^2)*sin(theta)`,'z'],domain:{z:[-0.9*a,0.9*a]},
+        ansT:R`\langle \sqrt{${a*a}-z^2}\cos\theta,\;\sqrt{${a*a}-z^2}\sin\theta,\;z\rangle`,
+        prompt:`Find a parametric representation of the sphere ${M(`x^2+y^2+z^2=${a*a}`)} that uses the cylindrical coordinates ${M(R`\theta`)} and ${M('z')} as the parameters.`,
+        sol:`At height ${M('z')} the sphere is a circle ${M(`x^2+y^2=${a*a}-z^2`)}, of radius ${M(R`\sqrt{${a*a}-z^2}`)}. So ${M(R`x=\sqrt{${a*a}-z^2}\cos\theta`)}, ${M(R`y=\sqrt{${a*a}-z^2}\sin\theta`)}, with ${M(R`0\le\theta\le 2\pi`)} and ${M(`-${a}\\le z\\le ${a}`)}:`};}
+    const f=pick(REV_F),lo=rint(1,2),hi=lo+rint(1,2);
+    return {kind,vars:['u','v'],refs:['u',`(${f.s})*cos(v)`,`(${f.s})*sin(v)`],domain:{u:[lo,hi]},
+      ansT:R`\langle u,\;${f.t}\cos v,\;${f.t}\sin v\rangle`,
+      prompt:`Find a parametric representation of the surface obtained by rotating the curve ${M(`y=${f.t.replace(/u/g,'x')}`)}, ${M(`${lo}\\le x\\le ${hi}`)}, about the ${M('x')}-axis. Use ${M('u=x')} and let ${M('v')} be the angle of rotation, with ${M(R`y=f(u)\cos v`)}.`,
+      sol:`Each point ${M(R`(u,f(u))`)} of the curve sweeps a circle of radius ${M('f(u)')} around the ${M('x')}-axis, in the ${M('yz')}-directions. So ${M(R`y=f(u)\cos v`)}, ${M(R`z=f(u)\sin v`)}, with ${M(`${lo}\\le u\\le ${hi}`)} and ${M(R`0\le v\le 2\pi`)}:`};},
+  render(q,el){el.innerHTML=`<p class="prompt">${q.prompt} Enter ${M(R`\langle x,\,y,\,z\rangle`)} as three components, or as <code>x = ..., y = ..., z = ...</code>.</p>`;
+    vecIn(el,'r',M(R`\mathbf r=`),'⟨ , , ⟩');},
+  check(q,el){return G(el,'r',checkExprVector($('[data-k=r]',el).value,q.refs,q.vars,q.domain?{domain:q.domain}:{}));},
+  solution(q){return `${q.sol} ${D(R`\mathbf r=${q.ansT}`)}`;}
+};
+
 /* ---- the area element in polar parameters: |r_r x r_theta| = r sqrt(1+h'(r)^2), not the polar Jacobian r ---- */
 const JAC_MSG=R`That is the polar Jacobian \(r\), the stretch of the flat shadow. The surface tilts, so the area element is \(|\mathbf r_r\times\mathbf r_\theta|=r\sqrt{1+h'(r)^2}\).`;
 Q.polarStretch={name:'area element in polar parameters',
@@ -1078,7 +1137,7 @@ const PSURF=[
   build(0);
   redrawOnShow('param',draw);
   new Drill({mount:'#drill-param',section:'param',goal:6,
-    ...mixDrill([Q.idSurface,Q.normalPlane,Q.normalParam,Q.normalParam,Q.tangentPlane,Q.surfArea,Q.surfArea,Q.polarStretch,Q.polarStretch,Q.chooseParam,Q.intersectTangent,Q.spherePiece])});
+    ...mixDrill([Q.idSurface,Q.normalPlane,Q.normalParam,Q.normalParam,Q.tangentPlane,Q.surfArea,Q.surfArea,Q.polarStretch,Q.polarStretch,Q.writeParam,Q.writeParam,Q.chooseParam,Q.intersectTangent,Q.spherePiece])});
 })();
 
 /* ============================================================ chapter 3: walkthrough + cell explorer */
@@ -1157,7 +1216,7 @@ const SSURF=[
 /* ============================================================ quiz */
 makeQuiz('#quizBox',{n:12,pass:10,section:'quiz',types:[
   Q.greenRect,Q.greenDisk,Q.greenTri,Q.greenArea,Q.greenOrient,Q.greenClose,Q.greenOrderTrap,Q.greenIntegrand,
-  Q.idSurface,Q.normalParam,Q.tangentPlane,Q.surfArea,Q.polarStretch,Q.scalarPlane,Q.scalarSphere,Q.intersectTangent,Q.spherePiece]});
+  Q.idSurface,Q.normalParam,Q.tangentPlane,Q.surfArea,Q.polarStretch,Q.writeParam,Q.scalarPlane,Q.scalarSphere,Q.intersectTangent,Q.spherePiece]});
 
 /* ============================================================ test hook */
 window.__solvers={
@@ -1182,6 +1241,7 @@ window.__solvers={
   'tangent line where two surfaces meet':q=>({L:'<'+q.P.map((x,i)=>x+'+('+q.v[i]+')t').join(',')+'>'}),
   'a piece of a sphere: bounds and area':q=>({p1:String(q.p1),p2:String(q.p2),t1:String(q.t1),t2:String(q.t2),A:String(q.area)}),
   'mass of a funnel':q=>({m:String(q.val)}),
+  'write a parametrization':q=>({r:'<'+q.refs.join(', ')+'>'}),
   'area element in polar parameters':q=>({st:q.stStr,r1:String(q.r1),r2:String(q.r2),A:String(q.area)}),
 };
 
