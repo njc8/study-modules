@@ -141,6 +141,15 @@
   <div class="formula">\(\displaystyle c_n=\frac{f^{(n)}(a)}{n!}\qquad\Longrightarrow\qquad f(x)=\sum_{n=0}^{\infty}\frac{f^{(n)}(a)}{n!}(x-a)^n\)<span class="cap">The <b>Taylor series of \(f\) at \(a\)</b>. When \(a=0\) it is called the <b>Maclaurin series</b>. The partial sum through degree \(n\) is the <b>Taylor polynomial</b> \(T_n(x)\).</span></div>
   <div class="formula">\(\displaystyle T_n(x)=\sum_{k=0}^{n}\frac{f^{(k)}(a)}{k!}(x-a)^k = f(a)+f'(a)(x-a)+\frac{f''(a)}{2}(x-a)^2+\cdots+\frac{f^{(n)}(a)}{n!}(x-a)^n\)<span class="cap">\(T_1\) is the tangent line. \(T_2\) adds the curvature. Each new term matches one more derivative at the center, which is why the fit is so good near \(a\) and can be so bad far away.</span></div>
   <p>The <b>degree-\(n\) Taylor polynomial</b> includes every power \((x-a)^k\) with \(k\le n\), even when its coefficient is 0. It is not "the first \(n\) nonzero terms": for \(\sin x\), \(T_4(x)=0+x+0x^2-\tfrac{x^3}{3!}+0x^4=x-\tfrac{x^3}{3!}\), the same as \(T_3\). When a problem wants nonzero terms it says so.</p>
+  <p>The review sheet names the fact behind \(c_n=f^{(n)}(a)/n!\) the <b>Uniqueness Theorem</b>: if \(f(x)=\sum c_n(x-a)^n\) on an interval around \(a\) with positive radius, then \(c_n=f^{(n)}(a)/n!\). So a series you build for \(f\) by substitution, multiplication, differentiation or integration <b>is</b> its Taylor series, with no derivatives taken. (Uniqueness only identifies the coefficients; first establish that the series equals \(f\), for example with the geometric series formula.) It also runs backwards, which exams love: \(f^{(k)}(a)=k!\,c_k\).</p>
+  <div class="card tint">
+    <h4>Worked examples: derivatives read off the coefficients</h4>
+    <ol class="steps">
+      <li><b>Practice Final (Fall 2025), Question 11.</b> The degree 4 Maclaurin polynomial of \(g\) is \(3+2x+12x^2+5x^3-2x^4\). The coefficient of \(x^2\) is \(g''(0)/2!\), so \(g''(0)=2!\cdot12=24\). Answering 12 forgets the factorial.</li>
+      <li><b>Week 12 HW.</b> \(f\) has Maclaurin series \(\sum_{n\ge1}\frac{(-1)^nx^{2n}}{2n}\). Only even powers appear, so \(f^{(5)}(0)=0\). The power \(x^{2026}\) is the \(n=1013\) term, with coefficient \(\frac{(-1)^{1013}}{2026}\), so \(f^{(2026)}(0)=2026!\cdot\frac{-1}{2026}=-2025!\).</li>
+      <li><b>Week 13 HW.</b> In \((1+x^8)\sin x\), the \(x^{105}\) coefficient collects two products: \(1\cdot\frac{x^{105}}{105!}\) and \(x^8\cdot\frac{x^{97}}{97!}\), both with sign \(+\) because \(105=2\cdot52+1\) and \(97=2\cdot48+1\). So \(f^{(105)}(0)=105!\left(\frac{1}{105!}+\frac{1}{97!}\right)=1+\frac{105!}{97!}\).</li>
+    </ol>
+  </div>
 
   <h3>The table you should know cold</h3>
   <div class="card tint">
@@ -943,6 +952,56 @@ Q.productPoly={name:'Maclaurin polynomial of a product',
     return `Multiply the two series and collect by total degree, using ${M('d_n=\\sum_{k=0}^{n} b_k c_{n-k}')} (first factor's coefficient times the second's): ${lines.join('; ')}. So ${M('T_{'+q.N+'}(x)='+q.tex)}.`+
       (q.withInt?` Integrate the polynomial: ${M(texInt(0,texNum(q.b),'T_{'+q.N+'}(x)','x')+'='+ratTex(q.I))}.`:'');}
 };
+/* ---------- chapter 3: derivatives at the center from given coefficients (Uniqueness Theorem) ---------- */
+const DC_SERIES=[
+  {tex:texSum('\\frac{(-1)^nx^{2n}}{2n}','n=1'),a:0,ks:[4,5,6,7,8],coef:k=>k%2||k<2?0:((k/2)%2?-1:1)/k,
+   why:k=>k%2?`Only even powers \\(x^{2n}\\) appear, so the coefficient of \\(x^{${k}}\\) is 0`:`\\(x^{${k}}\\) is the \\(n=${k/2}\\) term, with coefficient \\(\\frac{(-1)^{${k/2}}}{${k}}\\)`},
+  {tex:texSum('\\frac{x^n}{(n+1)^2}','n=0'),a:0,ks:[3,4,5],coef:k=>1/((k+1)*(k+1)),
+   why:k=>`\\(x^{${k}}\\) is the \\(n=${k}\\) term, with coefficient \\(\\frac{1}{${(k+1)*(k+1)}}\\)`},
+  {tex:texSum('\\frac{(-1)^nx^{3n}}{n+1}','n=0'),a:0,ks:[3,4,5,6],coef:k=>k%3?0:((k/3)%2?-1:1)/(k/3+1),
+   why:k=>k%3?`Only powers \\(x^{3n}\\) appear, so the coefficient of \\(x^{${k}}\\) is 0`:`\\(x^{${k}}\\) is the \\(n=${k/3}\\) term, with coefficient \\(\\frac{(-1)^{${k/3}}}{${k/3+1}}\\)`},
+  {tex:texSum('\\frac{2^n(x-1)^n}{n!}','n=0'),a:1,ks:[3,4,5],coef:k=>Math.pow(2,k)/fact(k),
+   why:k=>`\\((x-1)^{${k}}\\) is the \\(n=${k}\\) term, with coefficient \\(\\frac{2^{${k}}}{${k}!}\\)`},
+  {tex:texSum('\\frac{n(x-2)^n}{3^n}','n=1'),a:2,ks:[2,3,4],coef:k=>k/Math.pow(3,k),
+   why:k=>`\\((x-2)^{${k}}\\) is the \\(n=${k}\\) term, with coefficient \\(\\frac{${k}}{3^{${k}}}\\)`},
+];
+const DC_PROD=[
+  {ftex:'(1+x^2)\\sin x',m:2,base:MAC.sin,bname:'\\sin x',ks:[5,7,9]},
+  {ftex:'(1+x^3)e^x',m:3,base:MAC.exp,bname:'e^x',ks:[4,5,6]},
+  {ftex:'(1+x^4)\\cos x',m:4,base:MAC.cos,bname:'\\cos x',ks:[6,8]},
+];
+Q.derivFromCoef={name:'derivative at the center from the coefficients',
+  gen(){
+    const kind=pick(['poly','poly','series','prod']);
+    if(kind==='poly'){
+      const a=pick([0,0,1,2,-1]),deg=pick([4,5]);const c=[];for(let j=0;j<=deg;j++)c.push(rint(-9,9));if(!c[deg])c[deg]=pick([-2,3,5]);
+      const k=rint(2,deg);if(!c[k])c[k]=pick([-4,6,7]);
+      const cs=c.map(v=>({v,s:String(v),t:String(Math.abs(v))}));
+      return {kind,a,deg,k,ck:c[k],d:fact(k)*c[k],poly:polyTex(cs,a,deg)};}
+    if(kind==='series'){const s=pick(DC_SERIES),k=pick(s.ks);const ck=s.coef(k);return {kind,s,a:s.a,k,ck,d:fact(k)*ck};}
+    const p=pick(DC_PROD),k=pick(p.ks);const ck=p.base(k)+(k>=p.m?p.base(k-p.m):0);
+    /* (1 + x^m) times a series: the x^k coefficient is base_k + base_(k-m), and k! times it is an integer */
+    return {kind,p,a:0,k,ck,d:Math.round(fact(k)*ck)};},
+  render(q,el){
+    const tgt=M(`f^{(${q.k})}(${q.a})`);
+    const lead={poly:()=>`The degree ${q.deg} Taylor polynomial of ${M('f')} centered at ${M('a='+q.a)} is</p>${D(`T_{${q.deg}}(x)=${q.poly}`)}<p class="prompt">Find ${tgt}.`,
+      series:()=>`A function ${M('f')} has the power series representation</p>${D('f(x)='+q.s.tex)}<p class="prompt">centered at ${M('a='+q.a)}. Find ${tgt} without differentiating.`,
+      prod:()=>`Find ${tgt} for ${M('f(x)='+q.p.ftex)} from its Maclaurin series, without differentiating ${q.k} times.`}[q.kind]();
+    el.innerHTML=`<p class="prompt">${lead}</p><p class="small muted">Exact value. A fraction is fine, and 0 is a legitimate answer.</p>`;
+    numIn(el,'d',M(`f^{(${q.k})}(${q.a})=`));},
+  check(q,el){return G(el,'d',checkExact($('[data-k=d]',el).value,q.d));},
+  hint(q,el){let h=$('.hintbox',el);if(!h){h=document.createElement('div');h.className='hintbox note';el.appendChild(h);}
+    h.innerHTML=`Uniqueness: the coefficient of ${M(q.a===0?`x^{${q.k}}`:`${xaT(q.a)}^{${q.k}}`)} is ${M(`c_{${q.k}}=\\frac{f^{(${q.k})}(${q.a})}{${q.k}!}`)}, so ${M(`f^{(${q.k})}(${q.a})=${q.k}!\\,c_{${q.k}}`)}.`+
+      (q.kind==='prod'?` Two products reach ${M(`x^{${q.k}}`)}: ${M('1')} times the ${M(`x^{${q.k}}`)} term of ${M(q.p.bname)}, and ${M(`x^{${q.p.m}}`)} times its ${M(`x^{${q.k-q.p.m}}`)} term.`:'');},
+  solution(q){
+    let why;
+    if(q.kind==='poly')why=`The coefficient of ${M(`${q.a===0?'x':xaT(q.a)}^{${q.k}}`)} in ${M(`T_{${q.deg}}`)} is ${M(String(q.ck))}`;
+    else if(q.kind==='series')why=q.s.why(q.k);
+    else{const b1=q.p.base(q.k),b2=q.p.base(q.k-q.p.m);
+      why=`The ${M(`x^{${q.k}}`)} coefficient of ${M(q.p.ftex)} is (the ${M(`x^{${q.k}}`)} coefficient of ${M(q.p.bname)}) plus (its ${M(`x^{${q.k-q.p.m}}`)} coefficient): ${M(`${ratTex(b1)}+${b2<0?'\\left('+ratTex(b2)+'\\right)':ratTex(b2)}=${ratTex(q.ck)}`)}`;}
+    const ckT=q.ck<0?`\\left(${ratTex(q.ck)}\\right)`:ratTex(q.ck);
+    return `${why}. By uniqueness ${M(`c_{${q.k}}=\\frac{f^{(${q.k})}(${q.a})}{${q.k}!}`)}, so ${M(`f^{(${q.k})}(${q.a})=${q.k}!\\cdot ${ckT}=${ratTex(q.d)}`)}.`;}
+};
 /* ---------- chapter 4: error bounds and applications ---------- */
 const TB_POOL=[
   ()=>{const tri=pick([{ftex:'\\sin x',f:Math.sin,c:MAC.sin},{ftex:'\\cos x',f:Math.cos,c:MAC.cos}]);
@@ -1392,7 +1451,7 @@ Q.taylorIneqCenter={name:"Taylor's inequality away from 0",
   $('#tayPlay').onclick=()=>{anim.toggle();$('#tayPlay').textContent=anim.running?'❚❚ Pause':'▶ Play';};
   redrawOnShow('taylor',draw);draw();
   new Drill({mount:'#drill-taylor',section:'taylor',goal:8,
-    ...mixDrill([Q.maclaurinFromTable,Q.maclaurinFromTable,Q.taylorDef,Q.taylorDef,Q.taylorPoly,Q.taylorPoly,Q.builtInterval,Q.builtInterval,Q.productPoly,Q.productPoly,Q.binomial,Q.sumFromTable])});
+    ...mixDrill([Q.maclaurinFromTable,Q.maclaurinFromTable,Q.taylorDef,Q.taylorDef,Q.taylorPoly,Q.taylorPoly,Q.builtInterval,Q.builtInterval,Q.productPoly,Q.productPoly,Q.derivFromCoef,Q.derivFromCoef,Q.binomial,Q.sumFromTable])});
 })();
 
 /* ============================================================ chapter 4: the remainder and its bound */
@@ -1432,7 +1491,7 @@ Q.taylorIneqCenter={name:"Taylor's inequality away from 0",
 makeQuiz('#quizBox',{n:14,pass:11,section:'quiz',types:[
   Q.radius,Q.interval,Q.endpointTest,Q.geometricRewrite,Q.differentiateIntegrate,Q.coefficient,Q.seriesIntegral,Q.sumSeries,
   Q.maclaurinFromTable,Q.taylorDef,Q.taylorPoly,Q.binomial,Q.sumFromTable,Q.taylorBound,Q.termsForAccuracy,Q.seriesLimit,
-  Q.integralBySeries,Q.derivativeFromSeries,Q.lagrangeSign,Q.taylorIneqCenter,Q.deltaInterval,Q.builtInterval,Q.opInterval,Q.productPoly]});
+  Q.integralBySeries,Q.derivativeFromSeries,Q.lagrangeSign,Q.taylorIneqCenter,Q.deltaInterval,Q.builtInterval,Q.opInterval,Q.productPoly,Q.derivFromCoef]});
 
 /* ============================================================ memory card */
 $('#memcard').replaceWith(memoryCard('c2-taylor',[
@@ -1472,6 +1531,7 @@ window.__solvers=(()=>{const S=v=>String(v);return {
   'interval of a series built from the table':q=>({iv:q.ans}),
   'interval after differentiating or integrating':q=>({iv:q.ans}),
   'Maclaurin polynomial of a product':q=>q.withInt?{p:q.str,I:String(q.I)}:{p:q.str},
+  'derivative at the center from the coefficients':q=>({d:String(q.d)}),
 };})();
 
 initModule({key:'c2-taylor',title:'Power Series and Taylor Series',sub:'Module 11 · Stewart 11.8 to 11.11'});
