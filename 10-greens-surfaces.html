@@ -160,7 +160,7 @@
   <p>A small rectangle \(\Delta u\times\Delta v\) in the parameter domain maps to a small patch on \(S\) that is almost the parallelogram spanned by \(\mathbf{r}_u\,\Delta u\) and \(\mathbf{r}_v\,\Delta v\). The area of that parallelogram is \(|\mathbf{r}_u\times\mathbf{r}_v|\,\Delta u\,\Delta v\). Add up and take the limit:</p>
   <div class="formula">\(A(S)=\displaystyle\iint_D |\mathbf{r}_u\times\mathbf{r}_v|\,dA\)<span class="cap">\(|\mathbf{r}_u\times\mathbf{r}_v|\) is the <b>stretch factor</b>: how much area the map from \(D\) to \(S\) creates at each point.</span></div>
   <p>For a graph \(z=f(x,y)\), \(|\langle -f_x,-f_y,1\rangle|=\sqrt{1+f_x^2+f_y^2}\), which gives the version you have probably seen first:</p>
-  <div class="formula">\(A(S)=\displaystyle\iint_D \sqrt{1+f_x^2+f_y^2}\;dA\)</div>
+  <div class="formula">\(A(S)=\displaystyle\iint_D \sqrt{1+f_x^2+f_y^2}\;dA\)<span class="cap">The stretch factor is never below 1, so a graph is never smaller than its shadow. If \(|f_x|\le a\) and \(|f_y|\le b\) on \(D\), it is at most \(\sqrt{1+a^2+b^2}\), so \(\operatorname{area}(D)\le A(S)\le\sqrt{1+a^2+b^2}\,\operatorname{area}(D)\).</span></div>
 
   <div class="warn"><b>Do not integrate over the surface's shadow and forget the stretch.</b> \(dA\) is area in the parameter domain; \(dS=|\mathbf{r}_u\times\mathbf{r}_v|\,dA\) is area on the surface. Dropping that factor is the single most common error in this chapter, and it always makes the answer too small.</div>
 
@@ -622,7 +622,17 @@ Q.tangentPlane={name:'tangent plane to a parametric surface',
 };
 
 Q.surfArea={name:'surface area',
-  gen(){const k=pick(['sphere','cyl','cone','plane','parab','helicoid']);
+  gen(){const k=pick(['sphere','cyl','cone','plane','parab','helicoid','saddle','saddle','x32','x32']);
+    if(k==='saddle'){const R2=pick([3,8,15,24]);const W=Math.round(Math.pow(1+R2,1.5));const xy=pick([true,false]);
+      const surf=xy?'z=xy':R`z=\tfrac12(x^2-y^2)`,fx=xy?'y':'x',fy=xy?'x':'-y';
+      return {k,val:2*PI/3*(W-1),
+        prompt:`Find the area of the part of the surface ${M(surf)} that lies within the cylinder ${M(`x^2+y^2=${R2}`)}.`,
+        sol:`For a graph, ${M(R`dS=\sqrt{1+f_x^2+f_y^2}\,dA`)}. Here ${M(`f_x=${fx}`)} and ${M(`f_y=${fy}`)}, so ${M(R`\sqrt{1+f_x^2+f_y^2}=\sqrt{1+x^2+y^2}=\sqrt{1+r^2}`)}. The shadow is the disk of radius ${M(R`\sqrt{${R2}}`)}, so in polar coordinates (where the polar Jacobian ${M('r')} belongs, because ${M('dA')} is flat) ${M(R`A=\int_0^{2\pi}\!\!\int_0^{\sqrt{${R2}}}\sqrt{1+r^2}\,r\,dr\,d\theta=2\pi\cdot\tfrac13\Big[(1+r^2)^{3/2}\Big]_0^{\sqrt{${R2}}}=\tfrac{2\pi}{3}\big(${1+R2}^{3/2}-1\big)=\tfrac{2\pi}{3}(${W}-1)=${piTex(2*PI/3*(W-1))}\approx ${fmtDec(2*PI/3*(W-1),3)}`)}.`};}
+    if(k==='x32'){const [c,p]=pick([[0,3],[0,8],[1,2],[1,7],[2,4]]);const q=rint(1,3);const K=1+c*c;
+      const val=q*2/3*(Math.pow(K+p,1.5)-Math.pow(K,1.5));const ct=c===0?'':c===1?' + y':` + ${c}y`;
+      return {k,val,
+        prompt:`Find the area of the surface ${M(R`z=\tfrac23x^{3/2}${ct}`)} over the rectangle ${M(`0\\le x\\le ${p}`)}, ${M(`0\\le y\\le ${q}`)}.`,
+        sol:`${M(R`f_x=x^{1/2}`)} and ${M(`f_y=${c}`)}, so ${M(R`\sqrt{1+f_x^2+f_y^2}=\sqrt{${K}+x}`)}: the ${M(R`\tfrac23x^{3/2}`)} was chosen so that ${M(R`f_x^2=x`)} and the root becomes integrable. Then ${M(R`A=\int_0^{${q}}\!\!\int_0^{${p}}\sqrt{${K}+x}\,dx\,dy=${q}\cdot\tfrac23\Big[(${K}+x)^{3/2}\Big]_0^{${p}}=\tfrac{${2*q}}{3}\big(${K+p}^{3/2}-${K}^{3/2}\big)\approx ${fmtDec(val,3)}`)}.`};}
     if(k==='sphere'){const a=rint(1,5);return {k,val:4*PI*a*a,
       prompt:`Find the surface area of the sphere of radius ${a}.`,
       sol:`With ${M(R`\mathbf r(\phi,\theta)=\langle ${C1(a)}\sin\phi\cos\theta,\,${C1(a)}\sin\phi\sin\theta,\,${C1(a)}\cos\phi\rangle`)} the stretch factor is ${M(R`|\mathbf r_\phi\times\mathbf r_\theta|=${C1(a*a)}\sin\phi`)}, so ${M(R`A=\int_0^{2\pi}\!\!\int_0^{\pi}${C1(a*a)}\sin\phi\,d\phi\,d\theta=${a*a}\cdot 2\cdot 2\pi=${4*a*a}\pi\approx ${fmtDec(4*PI*a*a,3)}`)}. In general \\(A=4\\pi a^2\\).`};}
@@ -647,6 +657,25 @@ Q.surfArea={name:'surface area',
   render(q,el){el.innerHTML=`<p class="prompt">${q.prompt} ${EXACT}</p>`;numIn(el,'a','Area =');},
   check(q,el){return G(el,'a',checkNumber($('[data-k=a]',el).value,q.val,TOL));},
   solution(q){return q.sol;}
+};
+
+/* ---- bounding a surface area from bounds on the slopes ---- */
+Q.areaBound={name:'bounds on a surface area',
+  gen(){let a,b;do{a=rint(1,4);b=rint(1,4);}while(a===3&&b===3);const K=1+a*a+b*b;const disk=Math.random()<0.5;
+    const p=rint(1,4),q=rint(1,4);
+    const reg=disk?R`x^2+y^2\le R^2`:R`0\le x\le ${p},\ 0\le y\le ${q}`,AD=disk?R`\pi R^2`:String(p*q);
+    const rt=radTex(1,K);const up=disk?R`${rt}\,\pi R^2`:radTex(p*q,K);
+    const opts=shuffle([
+      {label:M(R`${AD}\le A(S)\le ${up}`),value:1},
+      {label:M(R`A(S)=${up}`),value:0},
+      {label:M(R`A(S)\ge ${up}`),value:0},
+      {label:M(R`A(S)\le ${AD}`),value:0}]);
+    return {a,b,K,disk,p,q,reg,AD,up,rt,opts,ai:opts.findIndex(o=>o.value===1)};},
+  render(q,el){el.innerHTML=`<p class="prompt">A surface ${M('S')} is the graph ${M('z=f(x,y)')} over the region ${M(q.reg)}, and you know that ${M(`|f_x|\\le ${q.a}`)} and ${M(`|f_y|\\le ${q.b}`)} everywhere on that region. What can you say about the area ${M('A(S)')}?</p>`;
+    q.get=choiceButtons(el,q.opts);},
+  check(q){const v=q.get();if(v===null)return {ok:false,msg:'Pick one.'};
+    return {ok:v===1,msg:v===1?'':R`Bound the stretch factor \(\sqrt{1+f_x^2+f_y^2}\) from below and from above, then integrate the bounds over the shadow.`};},
+  solution(q){return `The area is ${M(R`A(S)=\iint_D\sqrt{1+f_x^2+f_y^2}\,dA`)}. The stretch factor is at least ${M('1')} (when ${M(R`f_x=f_y=0`)}) and at most ${M(R`\sqrt{1+${q.a}^2+${q.b}^2}=${q.rt}`)}. Integrating these constant bounds over the shadow, whose area is ${M(q.AD)}, gives <b>${M(R`${q.AD}\le A(S)\le ${q.up}`)}</b>. Equality is not guaranteed at either end: the slopes are only bounded, not fixed. A flat surface (${M('f')} constant) reaches the lower bound.`;}
 };
 
 const PARAM_CHOICE=[
@@ -1137,7 +1166,7 @@ const PSURF=[
   build(0);
   redrawOnShow('param',draw);
   new Drill({mount:'#drill-param',section:'param',goal:6,
-    ...mixDrill([Q.idSurface,Q.normalPlane,Q.normalParam,Q.normalParam,Q.tangentPlane,Q.surfArea,Q.surfArea,Q.polarStretch,Q.polarStretch,Q.writeParam,Q.writeParam,Q.chooseParam,Q.intersectTangent,Q.spherePiece])});
+    ...mixDrill([Q.idSurface,Q.normalPlane,Q.normalParam,Q.normalParam,Q.tangentPlane,Q.surfArea,Q.surfArea,Q.polarStretch,Q.polarStretch,Q.writeParam,Q.writeParam,Q.areaBound,Q.chooseParam,Q.intersectTangent,Q.spherePiece])});
 })();
 
 /* ============================================================ chapter 3: walkthrough + cell explorer */
@@ -1241,6 +1270,7 @@ window.__solvers={
   'tangent line where two surfaces meet':q=>({L:'<'+q.P.map((x,i)=>x+'+('+q.v[i]+')t').join(',')+'>'}),
   'a piece of a sphere: bounds and area':q=>({p1:String(q.p1),p2:String(q.p2),t1:String(q.t1),t2:String(q.t2),A:String(q.area)}),
   'mass of a funnel':q=>({m:String(q.val)}),
+  'bounds on a surface area':q=>({_btn:q.ai}),
   'write a parametrization':q=>({r:'<'+q.refs.join(', ')+'>'}),
   'area element in polar parameters':q=>({st:q.stStr,r1:String(q.r1),r2:String(q.r2),A:String(q.area)}),
 };
