@@ -1230,6 +1230,12 @@ const SL_POOL=[
   {tex:'\\frac{e^x-1-x-\\frac{x^2}{2}}{x^3}',f:x=>(Math.exp(x)-1-x-x*x/2)/Math.pow(x,3),val:1/6,ans:'\\tfrac16',
    why:'the first surviving term of \\(e^x-1-x-\\frac{x^2}{2}\\) is \\(\\frac{x^3}{6}\\)'},
 ];
+/* scaled arguments (WebAssign Taylor Series and Applications): expand with the coefficient inside */
+[[2,1],[3,2],[1,3]].forEach(([a,b])=>{const ar=k=>k===1?'x':`${k}x`;SL_POOL.push({tex:`\\frac{1-\\cos(${ar(a)})}{1-\\cos(${ar(b)})}`,
+  f:x=>(1-Math.cos(a*x))/(1-Math.cos(b*x)),val:a*a/(b*b),ans:texFrac(a*a,b*b),
+  why:`\\(1-\\cos(${ar(a)})=\\frac{${a*a===1?'':a*a}x^2}{2}-\\cdots\\) and \\(1-\\cos(${ar(b)})=\\frac{${b*b===1?'':b*b}x^2}{2}-\\cdots\\), so the ratio tends to \\(${texFrac(a*a,b*b)}\\)`});});
+[2,3].forEach(k=>SL_POOL.push({tex:`\\frac{\\sin(${k}x)-${k}x}{x^3}`,f:x=>(Math.sin(k*x)-k*x)/Math.pow(x,3),val:-(k**3)/6,ans:texFrac(-(k**3),6),
+  why:`\\(\\sin(${k}x)=${k}x-\\frac{(${k}x)^3}{6}+\\cdots=${k}x-\\frac{${k**3}x^3}{6}+\\cdots\\)`}));
 Q.seriesLimit={name:'limit by series',
   gen(){let q;for(let i=0;i<30;i++){q=pick(SL_POOL);
       const v1=q.f(0.05),v2=q.f(0.02);
