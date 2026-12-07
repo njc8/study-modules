@@ -89,6 +89,16 @@
   <div class="formula">\(\theta\to-\theta \text{ leaves the equation unchanged}\;\Rightarrow\;\text{symmetric about the }x\text{-axis}\)<span class="cap">Cosine survives \(\theta\to-\theta\), so every \(r=f(\cos\theta)\) curve is symmetric about the polar axis. Replacing \(\theta\) by \(\pi-\theta\) tests the \(y\)-axis, and replacing \(r\) by \(-r\) (or \(\theta\) by \(\theta+\pi\)) tests the origin.</span></div>
   <p>The angles where \(r=0\) matter more than any other feature. They are where the curve passes through the pole, they are the endpoints of an inner loop or a petal, and they are the directions of the tangent lines at the origin. Solve \(f(\theta)=0\) first, every time.</p>
 
+  <h3>Reading a polar graph from the formula</h3>
+  <p>The final asks you to pick the graph of an equation out of several pictures. The \((\theta,r)\) graph on the right of the Explore card is the tool: its horizontal coordinate is the angle, not \(x\). Read three things off \(r=f(\theta)\):</p>
+  <ol>
+    <li><b>Extremes.</b> Where \(r\) is largest, the curve reaches farthest out, so those angles are the directions of the lobes. The smallest \(|r|\) tells you whether the curve ever reaches the pole.</li>
+    <li><b>Zeros and signs.</b> Where \(r=0\) the curve passes through the pole. Where \(r&lt;0\) the point sits on the opposite ray.</li>
+    <li><b>Points in order.</b> Take a few angles in increasing order, find the actual points \((f(\theta)\cos\theta,\,f(\theta)\sin\theta)\), and follow the motion.</li>
+  </ol>
+  <div class="formula">\(r=2-\sin 3\theta:\quad 1\le r\le 3,\qquad r=3\text{ at }\theta=\tfrac{\pi}{2},\tfrac{7\pi}{6},\tfrac{11\pi}{6},\qquad r=1\text{ at }\theta=\tfrac{\pi}{6},\tfrac{5\pi}{6},\tfrac{3\pi}{2}\)<span class="cap">From your practice final. \(r=3\) where \(\sin3\theta=-1\), that is \(3\theta=\tfrac{3\pi}{2},\tfrac{7\pi}{2},\tfrac{11\pi}{2}\). So three rounded lobes point up, to the lower left, and to the lower right, and since \(r\ge1\) the curve never touches the pole. A picture with a lobe along \(\theta=0\), or with petals meeting at the origin, is a different curve.</span></div>
+  <div class="warn"><b>The period of \(f\) is not the tracing interval.</b> \(r=\cos\theta\) has period \(2\pi\), but the circle is traced once for \(0\le\theta\le\pi\); running \(\theta\) from \(0\) to \(2\pi\) goes around it twice and doubles any area you compute. \(r=\sin2\theta\) has period \(\pi\), yet \(0\le\theta\le\pi\) draws only two of its four petals: at \(\theta=\tfrac{3\pi}{4}\), \(r=-1\) puts the point at \(\left(\tfrac{\sqrt2}{2},-\tfrac{\sqrt2}{2}\right)\) in quadrant IV, not quadrant II. Check the actual points.</div>
+
   <h3>Practice</h3>
   <div class="card" id="drill-curves"></div>
 </section>
@@ -157,7 +167,9 @@
     <li><b>An inner loop:</b> between the two consecutive angles where \(r=0\), the ones on which \(r\) is negative.</li>
     <li><b>Inside \(r=f\) and outside \(r=g\):</b> solve \(f(\theta)=g(\theta)\) for the crossing angles, check which curve is farther out between them, and integrate \(\tfrac12(f^2-g^2)\).</li>
     <li><b>Inside both:</b> split at the crossing angle and use whichever curve is closer in on each piece.</li>
+    <li><b>Restricted to one quadrant:</b> the region's angles must satisfy both conditions. For the part of the first quadrant inside \(r=2\) and outside \(r=2-\sin3\theta\), "outside the bumpy curve" means \(2-\sin3\theta&lt;2\), so \(\sin3\theta&gt;0\), which is \(0&lt;\theta&lt;\tfrac{\pi}{3}\). The quadrant allows \(0\le\theta\le\tfrac{\pi}{2}\), so the limits are \(0\) and \(\tfrac{\pi}{3}\), not \(\tfrac{\pi}{2}\).</li>
   </ul>
+  <p>Subtract the <b>squares</b>, not the radii: \(r_2^2-r_1^2\ne(r_2-r_1)^2\).</p>
   <div class="note"><b>Half-angle identities, coming up in module 5.</b> Every one of these integrals ends in \(\int\cos^2\) or \(\int\sin^2\), so keep these two on the tip of your tongue: \(\cos^2\theta=\dfrac{1+\cos 2\theta}{2}\) and \(\sin^2\theta=\dfrac{1-\cos 2\theta}{2}\). Over a full period both average to \(\tfrac12\), so \(\int_0^{2\pi}\cos^2\theta\,d\theta=\pi\). Module 5 drills these properly.</div>
 
   <div class="card">
@@ -531,6 +543,52 @@ Q.innerLoopRange={name:'theta-interval of the inner loop',
       `Between them ${M('r<0')} (at the midpoint ${M(R`r=${fmtDec(q.rf((q.a+q.b)/2),3)}`)}), which is exactly the inner loop: the point is plotted on the opposite side of the origin.`;}
 };
 
+/* reading r = c + s*b*trig(n theta), c > b > 0, the way you pick its graph out of a lineup (practice final 14a) */
+const trigArgT=n=>n===1?R`\theta`:`(${n}\\theta)`;
+Q.readPolar={name:'read a polar graph from r(theta)',
+  gen(){
+    const n=pick([1,2,3,3]),b=rint(1,2),c=b+rint(1,2),trig=pick(['sin','cos']),s=pick([1,-1]);
+    const T=trig==='sin'?Math.sin:Math.cos,rf=t=>c+s*b*T(n*t);
+    /* s*trig(n theta)=1 at n theta = m*pi/2 + 2*pi*k, so theta = (m+4k)pi/(2n) */
+    const m={'sin1':1,'sin-1':3,'cos1':0,'cos-1':2}[trig+s];
+    const ks=[];for(let k=0;k<n;k++)ks.push(m+4*k);
+    const vals=ks.map(p=>valPiF(p,2*n));
+    vals.forEach(t=>{if(Math.abs(rf(t)-(c+b))>1e-9)throw new Error('readPolar: stored angle is not a maximum');});
+    /* numeric scan: the maxima of r on [0,2pi) are exactly the stored angles */
+    const N=7200,h=TAU/N,found=[];
+    for(let i=0;i<N;i++){const t=i*h,v=rf(t);if(v>=rf(t-h)&&v>rf(t+h)&&v>c+b-1e-4)found.push(t);}
+    if(found.length!==n||!vals.every(t=>found.some(u=>Math.abs(u-t)<2*h)))throw new Error('readPolar: maxima scan disagrees');
+    if(c-b<=0)throw new Error('readPolar: the curve reaches the pole');
+    /* symmetry checks, reported in the solution */
+    const same=g=>[0.3,0.8,1.3,2.1,2.9].every(t=>Math.abs(g(t)-rf(t))<1e-9);
+    const sym=[];if(same(t=>rf(-t)))sym.push(R`the \(x\)-axis, since \(f(-\theta)=f(\theta)\)`);
+    if(same(t=>rf(PI-t)))sym.push(R`the \(y\)-axis, since \(f(\pi-\theta)=f(\theta)\)`);
+    if(same(t=>rf(t+PI)))sym.push(R`the pole, since \(f(\theta+\pi)=f(\theta)\)`);
+    const tex=`r=${c}${s===1?'+':'-'}${b===1?'':b}\\${trig}${trigArgT(n)}`;
+    return {n,b,c,trig,s,ks,vals,sym,tex,mx:c+b,mn:c-b,
+      ansStr:[String(c+b),ks.map(p=>strPiF(p,2*n)).join(', '),String(c-b)]};
+  },
+  render(q,el){
+    el.innerHTML=`<p class="prompt">Read the curve ${M(q.tex)} off its formula, the way you would to pick its graph out of a lineup. Give the largest value of ${M('r')}, every ${M('\\theta')} in ${M(R`[0,2\pi)`)} where ${M('r')} takes that value (the directions in which the curve reaches farthest out), and the smallest value of ${M('r')}. Angles exact, comma-separated, like <code>pi/2, 7pi/6</code>.</p>`;
+    numIn(el,'mx',M(R`\max r=`));
+    numIn(el,'ths','farthest at '+M('\\theta='),{xwide:true,placeholder:'e.g. pi/2, 7pi/6, 11pi/6'});
+    numIn(el,'mn',M(R`\min r=`));
+  },
+  check(q,el){return Gall(el,[
+    ['mx',checkNumber($('[data-k=mx]',el).value,q.mx)],
+    ['ths',checkNumberList($('[data-k=ths]',el).value,q.vals,{tol:1e-4})],
+    ['mn',checkNumber($('[data-k=mn]',el).value,q.mn)]]);},
+  hint(q,el){let h=$('.hintbox',el);if(!h){h=el.appendChild(document.createElement('div'));h.className='hintbox expr';}
+    h.innerHTML=`${M(`\\${q.trig}${trigArgT(q.n)}`)} runs between ${M('-1')} and ${M('1')}. ${M('r')} is largest when ${M(`\\${q.trig}${trigArgT(q.n)}=${q.s}`)}; solve that for ${M(`${q.n===1?'':q.n}\\theta`)} first, then divide by ${M(String(q.n))}.`;},
+  solution(q){
+    const nth=q.n===1?R`\theta`:`${q.n}\\theta`;
+    return `${M('r')} is largest when ${M(`\\${q.trig}${trigArgT(q.n)}=${q.s}`)}, giving ${M(R`\max r=${q.c}+${q.b}=${q.mx}`)}. On ${M(R`[0,2\pi)`)}:`+
+      D(`${nth}=`+q.ks.map(p=>texPiF(p,2)).join(',\\;')+R`\quad\Longrightarrow\quad\theta=`+q.ks.map(p=>texPiF(p,2*q.n)).join(',\\;'))+
+      `${q.n===1?'In the opposite direction':'Halfway between those directions'} ${M('r')} drops to ${M(R`${q.c}-${q.b}=${q.mn}`)}. Because the smallest radius is positive, the curve never reaches the pole: ${q.n===1?'a limaçon with no inner loop':`${q.n} rounded lobes, not a rose`}. `+
+      (q.sym.length?`Symmetry check: the curve is symmetric about ${q.sym.join(', and about ')}. `:'')+
+      `To match a picture, find the one whose farthest points lie on these rays at distance ${M(String(q.mx))}.`;}
+};
+
 /* ---------- chapter 3: tangents ---------- */
 const TANC=[
   ()=>{const a=rint(1,3);return {tex:`r=${a===1?'':a}(1+\\cos\\theta)`,rf:t=>a*(1+Math.cos(t)),dr:t=>-a*Math.sin(t),drT:R`-${a===1?'':a}\sin\theta`};},
@@ -874,6 +932,61 @@ Q.insideBoth={name:'area inside both curves',
       D(q.split+R`=${q.tex}\approx ${fmtDec(q.num,4)}`);}
 };
 
+/* inside the circle r=c and outside r = c - s*b*trig(n theta), in one quadrant (practice final 14b).
+   Zeros of trig(n theta) and the quadrant edges are all multiples of u = pi/(2n), so the region's angles
+   are a union of whole units. On each unit, |integral of trig| = 1/n and integral of trig^2 = pi/(4n). */
+function quadBetweenDraw(){
+  for(let tries=0;tries<100;tries++){
+    const n=pick([2,3,3,4]),trig=pick(['sin','cos']),s=pick([1,-1]),quad=pick([1,1,2]);
+    const T=trig==='sin'?Math.sin:Math.cos,g=t=>s*T(n*t);
+    const j0=quad===1?0:n,j1=quad===1?n:2*n;
+    const ivs=[];let st=null;
+    for(let j=j0;j<j1;j++){const p=g((j+0.5)*PI/(2*n))>0;if(p&&st===null)st=j;if(!p&&st!==null){ivs.push([st,j]);st=null;}}
+    if(st!==null)ivs.push([st,j1]);
+    if(ivs.length!==1)continue;
+    const [u0,u1]=ivs[0],U=u1-u0;
+    const b=pick([1,1,2]),c=b===1?pick([2,3]):pick([3,4]);
+    const rf=t=>c-s*b*T(n*t),lo=valPiF(u0,2*n),hi=valPiF(u1,2*n);
+    /* exact area: c*b*U/n - b^2*U*pi/(8n), checked against Simpson */
+    const [p1,q1]=fr(c*b*U,n),[p2,q2]=fr(b*b*U,8*n);
+    const ans=`${p1}/${q1}-${p2}*pi/${q2}`;
+    const num=0.5*simpson(t=>{const r=rf(t);return c*c-r*r;},lo,hi,2000);
+    must(ans,num,'quadBetween');
+    if(!(rf((lo+hi)/2)<c))throw new Error('quadBetween: the curve is not inside the circle on the interval');
+    const ansT=`${texFrac(p1,q1,{tf:true})}-${q2===1?(p2===1?'':p2)+'\\pi':`\\tfrac{${p2===1?'':p2}\\pi}{${q2}}`}`;
+    const argT=`(${n}\\theta)`,trigT=`\\${trig}`,[p3,q3]=fr(U,4*n);
+    return {n,trig,trigT,s,quad,c,b,U,u0,u1,lo,hi,num,ans,ansT,argT,
+      curveT:`r=${c}${s===1?'-':'+'}${b===1?'':b}${trigT}${argT}`,
+      condT:`${trigT}${argT}${s===1?'\\gt':'\\lt'} 0`,
+      qT:quad===1?[R`0`,R`\tfrac{\pi}{2}`]:[R`\tfrac{\pi}{2}`,R`\pi`],
+      loT:texPiF(u0,2*n),hiT:texPiF(u1,2*n),
+      I1T:texFrac(s*U,n,{tf:true}),I2T:`\\tfrac{${p3===1?'':p3}\\pi}{${q3}}`,
+      ansStr:[strPiF(u0,2*n),strPiF(u1,2*n),ans]};
+  }
+  throw new Error('quadBetween: no single-interval draw');
+}
+Q.quadrantBetween={name:'inside the circle, outside the bumpy curve, one quadrant',
+  gen(){return quadBetweenDraw();},
+  render(q,el){
+    el.innerHTML=`<p class="prompt">Find the area of the region in the <b>${q.quad===1?'first':'second'} quadrant</b> that lies inside the circle ${M(`r=${q.c}`)} and outside the curve ${M(q.curveT)}. Give the ${M('\\theta')}-limits of the integral, smaller first, then the exact area.</p>`;
+    numIn(el,'t1',M(R`\theta_1=`));
+    numIn(el,'t2',M(R`\theta_2=`));
+    numIn(el,'ar','Area =',{wide:true});
+  },
+  check(q,el){return Gall(el,[
+    ['t1',checkNumber($('[data-k=t1]',el).value,q.lo,{tol:1e-6})],
+    ['t2',checkNumber($('[data-k=t2]',el).value,q.hi,{tol:1e-6})],
+    ['ar',checkNumber($('[data-k=ar]',el).value,q.num,{rel:1e-6})]]);},
+  hint(q,el){let h=$('.hintbox',el);if(!h){h=el.appendChild(document.createElement('div'));h.className='hintbox expr';}
+    h.innerHTML=`Outside the bumpy curve but inside the circle means ${M(`${q.curveT.replace('r=','')}\\lt ${q.c}`)}, that is ${M(q.condT)}. Intersect that with the quadrant, ${M(`${q.qT[0]}\\le\\theta\\le${q.qT[1]}`)}.`;},
+  solution(q){
+    const two=2*q.c*q.b,bb=q.b*q.b;
+    return `On a ray, the region runs from the bumpy curve out to the circle, so it exists only where ${M(`${q.curveT.replace('r=','')}\\lt ${q.c}`)}, that is ${M(q.condT)}. In this quadrant ${M(`${q.qT[0]}\\le\\theta\\le${q.qT[1]}`)}, and that holds exactly for ${M(`${q.loT}\\lt\\theta\\lt${q.hiT}`)}. Subtract the squares:`+
+      D(R`A=\tfrac12\int_{${q.loT}}^{${q.hiT}}\Big[${q.c}^2-\big(${q.curveT.replace('r=','')}\big)^2\Big]d\theta=\tfrac12\int_{${q.loT}}^{${q.hiT}}\Big[${q.s===1?'':'-'}${two}${q.trigT}${q.argT}-${bb===1?'':bb}${q.trigT}^2${q.argT}\Big]d\theta`)+
+      `Over this interval ${M(R`\int${q.trigT}${q.argT}\,d\theta=${q.I1T}`)} and ${M(R`\int${q.trigT}^2${q.argT}\,d\theta=${q.I2T}`)} (half the interval's length), so`+
+      D(R`A=\tfrac12\left[${q.s===1?'':'-'}${two}\cdot\left(${q.I1T}\right)-${bb===1?'':bb+'\\cdot'}${q.I2T}\right]=${q.ansT}\approx ${fmtDec(q.num,4)}`);}
+};
+
 const ARCS=[
   ()=>{const a=rint(1,3);return {tex:`r=${a===1?'':a}(1+\\cos\\theta)`,
     ig:t=>a*Math.sqrt(2+2*Math.cos(t)),igT:R`${a===1?'':a}\sqrt{2+2\cos\theta}=2${a===1?'':a}\left|\cos\tfrac{\theta}{2}\right|`,igS:`${a}*sqrt(2+2cos(theta))`,
@@ -1028,7 +1141,7 @@ Q.arcLength={name:'arc length of a polar curve',
   }
   redrawOnShow('curves',draw);draw();
   new Drill({mount:'#drill-curves',section:'curves',goal:6,
-    ...mixDrill([Q.petals,Q.poleAngles,Q.poleAngles,Q.pointOnCurve,Q.pointOnCurve,Q.innerLoopRange])});
+    ...mixDrill([Q.petals,Q.poleAngles,Q.poleAngles,Q.pointOnCurve,Q.pointOnCurve,Q.innerLoopRange,Q.readPolar,Q.readPolar])});
 })();
 
 /* ============================================================ chapter 3 explore: tangent line */
@@ -1165,15 +1278,15 @@ Q.arcLength={name:'arc length of a polar curve',
   newW();
 
   new Drill({mount:'#drill-area',section:'area',goal:7,
-    ...mixDrill([Q.areaEnclosed,Q.areaEnclosed,Q.petalArea,Q.innerLoop,Q.outerLoop,Q.betweenCurves,Q.betweenCurves,Q.insideBoth,Q.arcLength,Q.arcLength])});
+    ...mixDrill([Q.areaEnclosed,Q.areaEnclosed,Q.petalArea,Q.innerLoop,Q.outerLoop,Q.betweenCurves,Q.betweenCurves,Q.insideBoth,Q.quadrantBetween,Q.quadrantBetween,Q.arcLength,Q.arcLength])});
 })();
 
 /* ============================================================ quiz */
 makeQuiz('#quizBox',{n:12,pass:10,section:'quiz',types:[
   Q.polarToCart,Q.cartToPolar,Q.polarEqToCart,Q.cartEqToPolar,
-  Q.petals,Q.poleAngles,Q.pointOnCurve,Q.innerLoopRange,
+  Q.petals,Q.poleAngles,Q.pointOnCurve,Q.innerLoopRange,Q.readPolar,
   Q.slopeAt,Q.horizontalTangents,Q.tangentAtPole,
-  Q.areaEnclosed,Q.petalArea,Q.innerLoop,Q.outerLoop,Q.betweenCurves,Q.insideBoth,Q.arcLength]});
+  Q.areaEnclosed,Q.petalArea,Q.innerLoop,Q.outerLoop,Q.betweenCurves,Q.insideBoth,Q.quadrantBetween,Q.arcLength]});
 
 /* ============================================================ test hook */
 window.__solvers={
@@ -1186,6 +1299,8 @@ window.__solvers={
   'angles where the curve passes through the pole':q=>({ths:q.ansStr}),
   'point on a polar curve':q=>({p:q.ansStr}),
   'theta-interval of the inner loop':q=>({t1:q.ansStr[0],t2:q.ansStr[1]}),
+  'read a polar graph from r(theta)':q=>({mx:q.ansStr[0],ths:q.ansStr[1],mn:q.ansStr[2]}),
+  'inside the circle, outside the bumpy curve, one quadrant':q=>({t1:q.ansStr[0],t2:q.ansStr[1],ar:q.ansStr[2]}),
   'slope of the tangent at a given angle':q=>({m:q.ansStr}),
   'points with horizontal tangents':q=>q.ansStr,
   'tangent directions at the pole':q=>({ths:q.ansStr}),
