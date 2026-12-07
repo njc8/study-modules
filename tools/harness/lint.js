@@ -22,10 +22,12 @@ const canv=[...src.matchAll(/new (?:Plot2D|Scene3D)\('#([^']+)'\s*[,)]/g)].map(m
 canv.forEach(c=>{if(!new RegExp(`id="${c}"`).test(src))problems.push(`canvas #${c} not in HTML`);});
 /* module-engine rules apply only to pages built on assets/study.js (matrix-foundations.html has its own engine) */
 const usesEngine=/assets\/study\.js/.test(src);
+/* gauntlet pages (assets/gauntlet.js) have no drills or quiz, and hubs have no sections: hx.sh gauntlet checks the former */
+const isGauntlet=/assets\/gauntlet\.js/.test(src);
 if(usesEngine&&!/initModule\(\{[^\n]*\}\);\s*<\/script>/.test(src))problems.push('initModule is not the last statement before </script>');
-if(usesEngine&&!/window\.__solvers/.test(src))problems.push('no window.__solvers');
+if(usesEngine&&!isGauntlet&&!/window\.__solvers/.test(src))problems.push('no window.__solvers');
 const last=secs[secs.length-1]&&secs[secs.length-1].id;
-if(last!=='quiz')problems.push('last section is not quiz');
+if(secs.length&&!isGauntlet&&last!=='quiz')problems.push('last section is not quiz');
 console.log(`lint ${path.basename(file)}: ${secs.length} sections, ${drills.length} drills, ${canv.length} canvases`);
 problems.forEach(p=>console.log('  ',p));
 console.log(problems.length?`LINT FAILED (${problems.length})`:'LINT OK');
