@@ -197,6 +197,14 @@
 
   <h3>The exponential form and what it buys you</h3>
   <div class="formula">\(z=re^{i\theta}\qquad z_1z_2=r_1r_2e^{i(\theta_1+\theta_2)}\qquad \dfrac{z_1}{z_2}=\dfrac{r_1}{r_2}e^{i(\theta_1-\theta_2)}\qquad z^n=r^ne^{in\theta}\)<span class="cap">Every rule from chapter 2 is now just the exponent law \(e^{A}e^{B}=e^{A+B}\). De Moivre's theorem becomes one line: \((e^{i\theta})^n=e^{in\theta}\).</span></div>
+
+  <div class="card">
+    <h4>Worked example: practice final (Fall 2025 final), problem 2</h4>
+    <p><b>(a) Write the complex number \(z=1+i\) in complex exponential polar form \(r\cdot e^{i\theta}\).</b> \(r=\sqrt{1^2+1^2}=\sqrt2\). The point is in quadrant I (\(a\gt 0,\ b\gt 0\)), so \(\theta=\arctan\frac11=\frac{\pi}{4}\), and \(1+i=\sqrt2\,e^{i\pi/4}\).</p>
+    <p><b>(b) Write \((1+i)^{48}\) in rectangular form \(a+bi\). You may leave your answer in exact form (powers, fractions), without simplification.</b> Raise the modulus to the 48th power and multiply the angle by 48:</p>
+    <div class="formula">\((1+i)^{48}=\left(\sqrt2\right)^{48}e^{i\cdot 48\pi/4}=2^{24}e^{12\pi i}=2^{24}\left(\cos 12\pi+i\sin 12\pi\right)=2^{24}+0i\)<span class="cap">\(12\pi\) is six full turns, so the angle reduces to 0 and the answer is the real number \(2^{24}\). Leaving it as \(2^{24}\) is exactly what the problem allows. Never expand \((1+i)^{48}\) with the binomial theorem.</span></div>
+    <p>The Dec 2 worksheet does the same with \(z=5-5i=5\sqrt2\,e^{i7\pi/4}\): \(z^{10}=(5\sqrt2)^{10}e^{i70\pi/4}\), and \(\frac{70\pi}{4}=\frac{35\pi}{2}\) reduces by \(16\pi\) to \(\frac{3\pi}{2}\), so \(z^{10}=-i\,(5\sqrt2)^{10}\).</p>
+  </div>
   <p>For a general complex exponent, split it into real and imaginary parts:</p>
   <div class="formula">\(e^{a+bi}=e^ae^{bi}=e^a(\cos b+i\sin b)\)<span class="cap">The real part of the exponent sets the modulus \(e^a\); the imaginary part sets the angle \(b\). So \(e^{\ln 2+i\pi/3}=2\left(\tfrac12+\tfrac{\sqrt3}{2}i\right)=1+\sqrt3\,i\).</span></div>
   <p>Adding and subtracting \(e^{i\theta}=\cos\theta+i\sin\theta\) and \(e^{-i\theta}=\cos\theta-i\sin\theta\) solves for the two trigonometric functions:</p>
@@ -840,6 +848,44 @@ Q.expForm={name:'write in exponential form',
   }
 };
 
+Q.bigPower={name:'exponential form, then a large power',
+  gen(){
+    let r2,deg,n,pdeg,mod,re,im,bre,bim,ok=false;
+    while(!ok){
+      if(Math.random()<0.5){const a=pick([1,1,2,3,5]);r2=2*a*a;deg=pick([45,135,225,315]);}
+      else{const a=pick([1,2]);r2=4*a*a;deg=pick([30,60,120,150,210,240,300,330]);}
+      const r=Math.sqrt(r2);
+      bre=r*cosExact(deg)[1];bim=r*sinExact(deg)[1];
+      n=rint(9,60);pdeg=pos360(deg*n);
+      mod=Math.pow(r,n);re=mod*cosExact(pdeg)[1];im=mod*sinExact(pdeg)[1];
+      /* verify against the power computed directly from a + bi by repeated squaring */
+      const d=Cx.pow(CX(bre,bim),CX(n,0));
+      ok=Math.abs(d.re-re)<=1e-9*mod&&Math.abs(d.im-im)<=1e-9*mod;
+    }
+    return {r2,r:Math.sqrt(r2),deg,theta:degRad(deg),n,pdeg,mod,re,im,tex:exactCxTex(bre,bim),av:bre,bv:bim};
+  },
+  render(q,el){
+    el.innerHTML=`<p class="prompt">Let ${M('z='+q.tex)}. (a) Write ${M('z')} in exponential form ${M(R`re^{i\theta}`)} with ${M(POS)}. (b) Write ${M(R`z^{${q.n}}`)} in rectangular form ${M('a+bi')}. Leave powers unsimplified, like <code>2^24</code> or <code>-i(5sqrt(2))^10</code>.</p>`;
+    numIn(el,'r',M('r='));
+    numIn(el,'th',M(R`\theta=`));
+    numIn(el,'z',M(R`z^{${q.n}}=`),{xwide:true,placeholder:'a + bi'});
+  },
+  check(q,el){return Gall(el,[['r',checkNumber($('[data-k=r]',el).value,q.r)],['th',checkNumber($('[data-k=th]',el).value,q.theta)],['z',checkComplex($('[data-k=z]',el).value,[q.re,q.im])]]);},
+  hint(q,el){
+    let h=$('.hintbox',el);if(!h){h=el.appendChild(document.createElement('div'));h.className='hintbox expr';}
+    h.innerHTML=`${M(R`z^{${q.n}}=r^{${q.n}}e^{i\cdot ${q.n}\theta}`)}. Reduce ${M(R`${q.n}\theta`)} by whole turns of ${M(R`2\pi`)} before evaluating the cosine and sine.`;
+  },
+  solution(q){
+    const rt=exactNum(q.r),raw=q.deg*q.n;
+    const intR=Number.isInteger(q.r);
+    const pw=intR?R`${rt}^{${q.n}}`:q.n%2===0?R`${q.r2}^{${q.n/2}}`:R`\left(${rt}\right)^{${q.n}}`;
+    const pwStep=intR?pw:q.n%2===0?R`\left(${rt}\right)^{${q.n}}=${pw}`:pw;
+    const c=cosExact(q.pdeg)[1],s=sinExact(q.pdeg)[1];
+    const fin=Math.abs(s)<1e-12?(c>0?pw:'-'+pw):Math.abs(c)<1e-12?(s>0?pw+R`\,i`:'-'+pw+R`\,i`):R`${pw}\left(${combTex(c,s)}\right)`;
+    return `(a) ${M(R`r=\sqrt{(${exactNum(q.av)})^2+(${exactNum(q.bv)})^2}=${rt}`)}, and the point is in quadrant ${quadOf(q.av,q.bv)}, so ${M(R`\theta=${piTex(q.deg)}`)} and ${M(R`z=${expTexF(q.r,q.deg)}`)}. (b) ${M(R`z^{${q.n}}=${pwStep}\cdot e^{i\cdot ${q.n}\cdot ${piTex(q.deg)}}`)}, and ${M(R`${q.n}\cdot ${piTex(q.deg)}=${piTex(raw)}`)}.${reduceTxt(raw,q.pdeg)} So ${M(R`z^{${q.n}}=${pw}\left(\cos ${piTex(q.pdeg)}+i\sin ${piTex(q.pdeg)}\right)=${fin}`)}.`;
+  }
+};
+
 const IDS=[
   {targ:R`\cos 2\theta`,ref:t=>Math.cos(2*t),ans:'cos(theta)^2-sin(theta)^2',texAns:R`\cos^2\theta-\sin^2\theta`,
    why:R`Square \(e^{i\theta}\): \((\cos\theta+i\sin\theta)^2=(\cos^2\theta-\sin^2\theta)+i(2\sin\theta\cos\theta)\), and this must equal \(e^{2i\theta}=\cos2\theta+i\sin2\theta\). Matching real parts gives the answer.`},
@@ -1139,12 +1185,12 @@ Q.logAndPower={name:'complex logarithm and powers',
   $('#euReset').onclick=()=>{estep=0;drawEu();};
   drawEu();
 
-  new Drill({mount:'#drill-euler',section:'euler',goal:6,...mixDrill([Q.eulerEval,Q.eulerEval,Q.expForm,Q.eulerIdentity,Q.eulerIdentity,Q.cosSinExp,Q.logAndPower])});
+  new Drill({mount:'#drill-euler',section:'euler',goal:6,...mixDrill([Q.eulerEval,Q.eulerEval,Q.expForm,Q.bigPower,Q.bigPower,Q.eulerIdentity,Q.eulerIdentity,Q.cosSinExp,Q.logAndPower])});
 })();
 
 /* ============================================================ quiz */
 makeQuiz('#quizBox',{n:12,pass:10,section:'quiz',types:[Q.addMult,Q.divide,Q.modulusConj,Q.conjProduct,Q.quadratic,Q.powersOfI,
-  Q.toPolar,Q.arctanArg,Q.fromPolar,Q.productPolar,Q.polarOps,Q.deMoivre,Q.nthRoots,Q.rootsPolar,Q.argument,Q.eulerEval,Q.expForm,Q.eulerIdentity,Q.cosSinExp,Q.logAndPower]});
+  Q.toPolar,Q.arctanArg,Q.fromPolar,Q.productPolar,Q.polarOps,Q.deMoivre,Q.nthRoots,Q.rootsPolar,Q.argument,Q.eulerEval,Q.expForm,Q.bigPower,Q.eulerIdentity,Q.cosSinExp,Q.logAndPower]});
 
 /* ============================================================ memory card */
 $('#memcard').replaceWith(memoryCard('c2-complex',[
@@ -1179,6 +1225,7 @@ window.__solvers=(()=>{const S=String;return {
   'argument of a product, quotient, or power':q=>({th:S(q.theta)}),
   'evaluate':q=>({z:cxStr(q.re,q.im)}),
   'write in exponential form':q=>({r:S(q.r),th:S(q.atheta)}),
+  'exponential form, then a large power':q=>({r:`sqrt(${q.r2})`,th:S(q.theta),z:`(sqrt(${q.r2}))^${q.n}*((${cosExact(q.pdeg)[2]})+(${sinExact(q.pdeg)[2]})*i)`}),
   'derive with Euler':q=>({e:q.it.ans}),
   'cos and sin as exponentials':q=>({c:S(q.cv),s:S(q.sv)}),
   'complex logarithm and powers':q=>({z:cxStr(q.re,q.im)}),
