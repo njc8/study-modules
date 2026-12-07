@@ -164,7 +164,7 @@
   <div class="formula">\(e^{i\theta}=\cos\theta+i\sin\theta\)<span class="cap"><b>Euler's formula.</b> The right side is the point at angle \(\theta\) on the unit circle, so \(e^{i\theta}\) is exactly "walk \(\theta\) radians counterclockwise around the unit circle starting at 1".</span></div>
 
   <h3>Where it comes from</h3>
-  <p>Module 11 gave you three Maclaurin series that converge for every \(x\). Put \(x=i\theta\) into the first one and use the cycle \(i^2=-1\), \(i^3=-i\), \(i^4=1\):</p>
+  <p>Your review sheet <b>defines</b> the complex exponential by the same series as the real one: \(e^z=\sum_{n=0}^{\infty}\frac{z^n}{n!}\) for every complex \(z\). Module 11 gave you that series and the ones for \(\cos\) and \(\sin\), all with radius of convergence \(\infty\). Put \(z=i\theta\) into the first and use the cycle \(i^2=-1\), \(i^3=-i\), \(i^4=1\):</p>
   <div class="card">
     <h4>Step-by-step: plug \(i\theta\) into the series for \(e^x\)</h4>
     <div class="expr" id="euExpr"></div>
@@ -174,11 +174,19 @@
       <button class="btn" id="euReset">Start over</button>
       <span class="status" id="euStatus"></span>
     </div>
-    <p class="hint">The whole derivation is one regrouping. The even powers of \(i\theta\) are real and reassemble the cosine series; the odd powers each carry exactly one factor of \(i\) and reassemble \(i\) times the sine series.</p>
+    <p class="hint">The whole derivation is one regrouping. The even powers of \(i\theta\) are real and reassemble the cosine series; the odd powers each carry exactly one factor of \(i\) and reassemble \(i\) times the sine series. Regrouping infinitely many terms needs a reason, and step 2 supplies it: the series converges absolutely.</p>
   </div>
 
   <p>Set \(\theta=\pi\). Then \(\cos\pi=-1\) and \(\sin\pi=0\), so \(e^{i\pi}=-1\), which is usually written</p>
   <div class="formula">\(e^{i\pi}+1=0\)<span class="cap">One equation containing \(e\), \(i\), \(\pi\), \(1\), and \(0\). It says nothing mysterious: walking \(\pi\) radians counterclockwise from 1 around the unit circle lands you at \(-1\).</span></div>
+  <div class="note"><b>Writing "explain why \(e^{i\pi}+1=0\)" on the exam.</b> Your syllabus lists this explanation as a course goal, and your review sheet wants every justification to name the theorem, check its conditions, show the calculation, and state the conclusion. Here that is four short steps:
+    <ol>
+      <li><b>Series.</b> \(e^z=\sum\frac{z^n}{n!}\) for every complex \(z\); \(\cos\theta=\sum\frac{(-1)^k\theta^{2k}}{(2k)!}\) and \(\sin\theta=\sum\frac{(-1)^k\theta^{2k+1}}{(2k+1)!}\) for every real \(\theta\).</li>
+      <li><b>Condition.</b> \(\sum\left|\frac{(i\theta)^n}{n!}\right|=\sum\frac{|\theta|^n}{n!}=e^{|\theta|}\) converges, so the series for \(e^{i\theta}\) converges absolutely, and absolute convergence permits rearranging its terms. That is what lets you split the even and odd terms.</li>
+      <li><b>Calculation.</b> Reduce the powers of \(i\) and group: the even terms are the cosine series, the odd terms are \(i\) times the sine series.</li>
+      <li><b>Conclusion.</b> \(e^{i\theta}=\cos\theta+i\sin\theta\) for every real \(\theta\). At \(\theta=\pi\), \(e^{i\pi}=-1+0i\), so \(e^{i\pi}+1=0\).</li>
+    </ol>
+  </div>
   <p>Other immediate consequences: \(e^{2\pi i}=1\), \(e^{i\pi/2}=i\), and \(|e^{i\theta}|=\sqrt{\cos^2\theta+\sin^2\theta}=1\) for every real \(\theta\). The exponential of a purely imaginary number always has modulus 1.</p>
 
   <div class="card">
@@ -886,6 +894,46 @@ Q.bigPower={name:'exponential form, then a large power',
   }
 };
 
+const factorial=n=>n<2?1:n*factorial(n-1);
+Q.eulerSeries={name:'Euler from the series',
+  gen(){
+    let k,N,re,im,ok=false;
+    while(!ok){
+      k=pick([1,1,-1,2]);N=rint(4,7);
+      /* (k i theta)^n/n! = k^n i^n theta^n/n!: real for even n, i times real for odd n; i^n has sign + + - - by n mod 4 */
+      re=[];im=[];
+      for(let n=0;n<=N;n++){const c=Math.pow(k,n)/factorial(n)*(n%4<2?1:-1);(n%2?im:re).push([n,c]);}
+      /* verify against the complex partial sum at a few thetas */
+      ok=[0.3,0.9,-1.2].every(th=>{let S=CX(0,0);for(let n=0;n<=N;n++)S=Cx.add(S,Cx.div(Cx.pow(CX(0,k*th),CX(n,0)),CX(factorial(n),0)));
+        return cxOk(S,re.reduce((s,[n,c])=>s+c*th**n,0),im.reduce((s,[n,c])=>s+c*th**n,0),1e-12);});
+    }
+    return {k,N,re,im};
+  },
+  render(q,el){
+    q.zt=q.k===1?R`i\theta`:q.k===-1?R`-i\theta`:R`2i\theta`;
+    el.innerHTML=`<p class="prompt">Substitute ${M('z='+q.zt)} into ${M(R`e^z=\sum\frac{z^n}{n!}`)} and keep the terms through ${M('n='+q.N)}. Reduce the powers of ${M('i')} and group the terms. Give the real part and the imaginary part of this partial sum, each as a polynomial in ${M(R`\theta`)} with no ${M('i')} in it (type <code>theta</code>; factorials like <code>4!</code> are fine).</p>`;
+    numIn(el,'re',M(R`\text{Re}=`),{xwide:true});
+    numIn(el,'im',M(R`\text{Im}=`),{xwide:true});
+  },
+  check(q,el){
+    const f=list=>e=>list.reduce((s,[n,c])=>s+c*Math.pow(e.theta,n),0);
+    const o={domain:{theta:[-1.5,1.5]}};
+    return Gall(el,[['re',checkExpr($('[data-k=re]',el).value,f(q.re),['theta'],o)],['im',checkExpr($('[data-k=im]',el).value,f(q.im),['theta'],o)]]);
+  },
+  hint(q,el){
+    let h=$('.hintbox',el);if(!h){h=el.appendChild(document.createElement('div'));h.className='hintbox expr';}
+    h.innerHTML=`${M(R`i^2=-1,\ i^3=-i,\ i^4=1`)}. Every even power of ${M('i')} is ${M(R`\pm1`)}, so even ${M('n')} gives a real term; every odd power is ${M(R`\pm i`)}, so odd ${M('n')} gives an imaginary term.`;
+  },
+  solution(q){
+    const a=Math.abs(q.k),u=a===1?R`\theta`:R`(2\theta)`;
+    const term=([n,c],first)=>{const s=c<0?'-':(first?'':'+');const body=n===0?'1':n===1?(a===1?R`\theta`:R`2\theta`):R`\frac{${u}^{${n}}}{${n}!}`;return s+body;};
+    const poly=list=>list.map((t,j)=>term(t,j===0)).join('');
+    const kt=a===1?R`\theta`:R`2\theta`;
+    const fun=q.k===-1?R`\cos\theta-i\sin\theta`:R`\cos ${kt}+i\sin ${kt}`;
+    return `The ${M('n')}th term is ${M(R`\frac{(${q.zt})^n}{n!}`)}. Even powers of ${M('i')} are real and odd powers each keep one ${M('i')}, so the real part is ${M(poly(q.re))} and the imaginary part is ${M(poly(q.im))}. These are partial sums of the series for ${q.k===-1?`${M(R`\cos\theta`)} and ${M(R`-\sin\theta`)}`:`${M(R`\cos ${kt}`)} and ${M(R`\sin ${kt}`)}`}, so letting ${M(R`N\to\infty`)} gives ${M(R`e^{${q.zt}}=${fun}`)}. The regrouping is allowed because ${M(R`\sum\frac{|${a===1?'':'2'}\theta|^n}{n!}`)} converges, so the series converges absolutely.`;
+  }
+};
+
 const IDS=[
   {targ:R`\cos 2\theta`,ref:t=>Math.cos(2*t),ans:'cos(theta)^2-sin(theta)^2',texAns:R`\cos^2\theta-\sin^2\theta`,
    why:R`Square \(e^{i\theta}\): \((\cos\theta+i\sin\theta)^2=(\cos^2\theta-\sin^2\theta)+i(2\sin\theta\cos\theta)\), and this must equal \(e^{2i\theta}=\cos2\theta+i\sin2\theta\). Matching real parts gives the answer.`},
@@ -1162,16 +1210,16 @@ Q.logAndPower={name:'complex logarithm and powers',
 
   /* the derivation, one line at a time */
   const EU=[
-    D(R`e^{x}=1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+\frac{x^4}{4!}+\frac{x^5}{5!}+\cdots`),
+    D(R`e^{z}=\sum_{n=0}^{\infty}\frac{z^n}{n!}=1+z+\frac{z^2}{2!}+\frac{z^3}{3!}+\frac{z^4}{4!}+\frac{z^5}{5!}+\cdots`),
     D(R`e^{i\theta}=1+i\theta+\frac{(i\theta)^2}{2!}+\frac{(i\theta)^3}{3!}+\frac{(i\theta)^4}{4!}+\frac{(i\theta)^5}{5!}+\cdots`),
     D(R`=1+i\theta-\frac{\theta^2}{2!}-i\frac{\theta^3}{3!}+\frac{\theta^4}{4!}+i\frac{\theta^5}{5!}-\cdots`),
     D(R`=\left(1-\frac{\theta^2}{2!}+\frac{\theta^4}{4!}-\cdots\right)+i\left(\theta-\frac{\theta^3}{3!}+\frac{\theta^5}{5!}-\cdots\right)`),
     D(R`=\cos\theta+i\sin\theta\qquad\Longrightarrow\qquad e^{i\pi}=\cos\pi+i\sin\pi=-1`)
   ];
-  const EUS=['The Maclaurin series for the exponential, valid for every x.',
-    'Substitute x = iθ. The series still converges, for every θ.',
+  const EUS=['The series that defines e^z for every complex z, the same one as for real x.',
+    'Substitute z = iθ. The absolute values of the terms are |θ|ⁿ/n!, whose sum is e^|θ|, so this series converges absolutely.',
     'Use i² = −1, i³ = −i, i⁴ = 1, i⁵ = i. The signs now run + + − − + + in pairs.',
-    'Group the real terms and the imaginary terms. Nothing has been thrown away.',
+    'Group the real terms and the imaginary terms. This is legal because absolute convergence permits rearranging the terms.',
     'Those two series are exactly cos θ and sin θ from module 11. Put θ = π to get e^{iπ} + 1 = 0.'];
   let estep=0;
   function drawEu(){
@@ -1185,12 +1233,12 @@ Q.logAndPower={name:'complex logarithm and powers',
   $('#euReset').onclick=()=>{estep=0;drawEu();};
   drawEu();
 
-  new Drill({mount:'#drill-euler',section:'euler',goal:6,...mixDrill([Q.eulerEval,Q.eulerEval,Q.expForm,Q.bigPower,Q.bigPower,Q.eulerIdentity,Q.eulerIdentity,Q.cosSinExp,Q.logAndPower])});
+  new Drill({mount:'#drill-euler',section:'euler',goal:6,...mixDrill([Q.eulerEval,Q.eulerEval,Q.expForm,Q.eulerSeries,Q.eulerSeries,Q.bigPower,Q.bigPower,Q.eulerIdentity,Q.eulerIdentity,Q.cosSinExp,Q.logAndPower])});
 })();
 
 /* ============================================================ quiz */
 makeQuiz('#quizBox',{n:12,pass:10,section:'quiz',types:[Q.addMult,Q.divide,Q.modulusConj,Q.conjProduct,Q.quadratic,Q.powersOfI,
-  Q.toPolar,Q.arctanArg,Q.fromPolar,Q.productPolar,Q.polarOps,Q.deMoivre,Q.nthRoots,Q.rootsPolar,Q.argument,Q.eulerEval,Q.expForm,Q.bigPower,Q.eulerIdentity,Q.cosSinExp,Q.logAndPower]});
+  Q.toPolar,Q.arctanArg,Q.fromPolar,Q.productPolar,Q.polarOps,Q.deMoivre,Q.nthRoots,Q.rootsPolar,Q.argument,Q.eulerEval,Q.expForm,Q.eulerSeries,Q.bigPower,Q.eulerIdentity,Q.cosSinExp,Q.logAndPower]});
 
 /* ============================================================ memory card */
 $('#memcard').replaceWith(memoryCard('c2-complex',[
@@ -1227,6 +1275,7 @@ window.__solvers=(()=>{const S=String;return {
   'write in exponential form':q=>({r:S(q.r),th:S(q.atheta)}),
   'exponential form, then a large power':q=>({r:`sqrt(${q.r2})`,th:S(q.theta),z:`(sqrt(${q.r2}))^${q.n}*((${cosExact(q.pdeg)[2]})+(${sinExact(q.pdeg)[2]})*i)`}),
   'derive with Euler':q=>({e:q.it.ans}),
+  'Euler from the series':q=>{const p=l=>'0'+l.map(([n,c])=>`+(${c})*theta^${n}`).join('');return {re:p(q.re),im:p(q.im)};},
   'cos and sin as exponentials':q=>({c:S(q.cv),s:S(q.sv)}),
   'complex logarithm and powers':q=>({z:cxStr(q.re,q.im)}),
 };})();
