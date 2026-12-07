@@ -769,7 +769,32 @@ MEM_CARDS.push(
  why:R_`The rearrangement is legitimate because the exponential series converges absolutely everywhere. It is why complex exponentials replace trigonometry in so much of applied mathematics.`},
 {id:'complex-cos-sin-exp',mod:'c2-complex',kind:'recall',prompt:R_`Express \(\cos\theta\) and \(\sin\theta\) in terms of \(e^{i\theta}\) and \(e^{-i\theta}\).`,
  show:R_`\(\cos\theta=\dfrac{e^{i\theta}+e^{-i\theta}}{2}\) and \(\sin\theta=\dfrac{e^{i\theta}-e^{-i\theta}}{2i}\).`,
- why:R_`Add and subtract \(e^{\pm i\theta}=\cos\theta\pm i\sin\theta\). Compare \(\cosh x=\frac{e^x+e^{-x}}{2}\): the hyperbolic functions are the same formulas without the \(i\), which is why \(\cos(ix)=\cosh x\).`}
+ why:R_`Add and subtract \(e^{\pm i\theta}=\cos\theta\pm i\sin\theta\). Compare \(\cosh x=\frac{e^x+e^{-x}}{2}\): the hyperbolic functions are the same formulas without the \(i\), which is why \(\cos(ix)=\cosh x\).`},
+/* ---- Final review, sections 25 and 26: the facts the cards above did not yet cover. ---- */
+{id:'complex-re-im',mod:'c2-complex',kind:'recall',prompt:R_`For \(z=3-4i\), what are \(\operatorname{Re}(z)\) and \(\operatorname{Im}(z)\)?`,
+ show:R_`\(\operatorname{Re}(z)=3\) and \(\operatorname{Im}(z)=-4\), not \(-4i\).`,
+ why:R_`For \(z=a+bi\) with \(a,b\) real, the imaginary part is the real number \(b\). In the complex plane \(z\) is the point \((a,b)=(3,-4)\).`},
+{id:'complex-fta',mod:'c2-complex',kind:'recall',prompt:R_`State the Fundamental Theorem of Algebra.`,
+ show:R_`Every nonconstant polynomial of degree \(n\) has \(n\) complex roots, counted with multiplicity. Real roots are included among the complex roots.`,
+ why:R_`So \(z^4=16\) has four roots, \(\pm2\) and \(\pm2i\). A real cubic always has a real root, because non-real roots of a real polynomial come in conjugate pairs.`},
+{id:'complex-divide',mod:'c2-complex',kind:'recall',prompt:R_`How do you divide \(\dfrac{a+bi}{c+di}\) in rectangular form?`,
+ show:R_`Multiply top and bottom by the conjugate of the denominator:<br>\(\dfrac{(a+bi)(c-di)}{c^2+d^2}=\dfrac{ac+bd}{c^2+d^2}+\dfrac{bc-ad}{c^2+d^2}\,i\), for \(c+di\neq 0\).`,
+ why:R_`The denominator becomes \((c+di)(c-di)=c^2+d^2\), a positive real number, so the quotient splits into its real and imaginary parts.`},
+{id:'complex-quadrant',mod:'c2-complex',kind:'recall',prompt:R_`How do you choose \(\theta=\arg(a+bi)\) in \([0,2\pi)\) when \(a\neq 0\)?`,
+ show:R_`Find the quadrant first, then:<br>\(\theta=\arctan(b/a)\) if \(a>0,\ b\ge 0\);<br>\(\theta=\arctan(b/a)+2\pi\) if \(a>0,\ b\lt 0\);<br>\(\theta=\arctan(b/a)+\pi\) if \(a\lt 0\).`,
+ why:R_`On the imaginary axis, \(\theta=\frac{\pi}{2}\) for \(b>0\) and \(\frac{3\pi}{2}\) for \(b\lt 0\). The argument of 0 is undefined. If the problem names another interval, such as \((-\pi,\pi]\), give the representative in that interval.`},
+{id:'complex-conj-arg',mod:'c2-complex',kind:'recall',prompt:R_`If \(z=re^{i\theta}\), what are \(|\bar z|\) and \(\arg\bar z\)?`,
+ show:R_`\(|\bar z|=r\) and \(\arg\bar z=-\theta\) (modulo \(2\pi\)): \(\overline{re^{i\theta}}=re^{-i\theta}\).`,
+ why:R_`Conjugation reflects across the real axis, which keeps the distance and flips the angle. In \([0,2\pi)\) form, \(-\theta\) is written \(2\pi-\theta\).`},
+{id:'complex-reciprocal',mod:'c2-complex',kind:'recall',prompt:R_`For \(z=re^{i\theta}\neq 0\), what is \(z^{-1}\), in polar form and in terms of \(\bar z\)?`,
+ show:R_`\(z^{-1}=\dfrac1r\,e^{-i\theta}=\dfrac{\bar z}{|z|^2}\)`,
+ why:R_`Moduli divide and arguments subtract: \(\frac{1}{re^{i\theta}}=\frac1r e^{i(0-\theta)}\). Example: \(\frac{1}{1+i}=\frac{1-i}{2}\).`},
+{id:'complex-roots-unity',mod:'c2-complex',kind:'recall',prompt:R_`What are the solutions of \(w^n=1\) (the \(n\)th roots of unity), and where do they lie?`,
+ show:R_`\(w_k=e^{2\pi ik/n}\), \(k=0,1,\dots,n-1\). They have modulus 1 and consecutive angle separation \(\frac{2\pi}{n}\): equally spaced on the unit circle, starting at \(w_0=1\).`,
+ why:R_`The roots formula with \(z=1=1\cdot e^{i0}\). For \(n=4\) they are \(1,\ i,\ -1,\ -i\).`},
+{id:'complex-unit-circle',mod:'c2-complex',kind:'recall',prompt:R_`What is \(|e^{i\theta}|\), and so what is \(|re^{i\theta}|\) for \(r\ge 0\)?`,
+ show:R_`\(|e^{i\theta}|=\sqrt{\cos^2\theta+\sin^2\theta}=1\), so \(e^{i\theta}\) lies on the unit circle and \(|re^{i\theta}|=r\).`,
+ why:R_`A consequence of Euler's formula. It is why the modulus in polar form must stay nonnegative: \(-2e^{i\pi/3}\) is not in polar form; it equals \(2e^{i4\pi/3}\).`}
 );
 
 
