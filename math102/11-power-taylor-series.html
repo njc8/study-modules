@@ -107,7 +107,15 @@
   <div class="formula">\(\displaystyle\ln(1+x)=\int\frac{dx}{1+x}=\sum_{n=0}^{\infty}\frac{(-1)^n x^{n+1}}{n+1}=\sum_{n=1}^{\infty}\frac{(-1)^{n+1}x^n}{n},\qquad -1&lt;x\le 1\)<span class="cap">Integrate \(\sum(-1)^nx^n\) term by term and fix the constant by plugging in \(x=0\): \(\ln 1 = 0\), so \(C=0\). The radius is still 1, but now the right endpoint \(x=1\) is included: that is the alternating harmonic series, and its sum is \(\ln 2\).</span></div>
   <div class="formula">\(\displaystyle\arctan x=\int\frac{dx}{1+x^2}=\sum_{n=0}^{\infty}\frac{(-1)^n x^{2n+1}}{2n+1},\qquad |x|\le 1\)<span class="cap">Same move on \(1/(1+x^2)\). At \(x=1\) it gives \(1-\tfrac13+\tfrac15-\cdots=\tfrac{\pi}{4}\), one of the oldest formulas for \(\pi\) and a famously slow one.</span></div>
   <div class="formula">\(\displaystyle F(x)=\sum_{n=1}^{\infty}\frac{x^n}{n^2}\ \text{on }[-1,1],\qquad F'(x)=\sum_{n=1}^{\infty}\frac{x^{n-1}}{n}\ \text{on }[-1,1),\qquad F''(x)=\sum_{n=2}^{\infty}\frac{(n-1)x^{n-2}}{n}\ \text{on }(-1,1)\)<span class="cap">Week 13 HW. All three have \(R=1\). Each derivative multiplies the \(n\)th term by about \(n\), which can turn a convergent endpoint into a divergent one; integrating divides by about \(n\) and can bring an endpoint in. So after either operation, substitute both endpoints into the <b>new</b> series and test again.</span></div>
-  <div class="note"><b>Always find the constant.</b> Term-by-term integration produces \(f(x)=C+\sum\cdots\). Plug in \(x=0\), where every term of the series vanishes, and \(C=f(0)\) falls out. For \(\ln(1+x)\) and \(\arctan x\) that constant is 0, which is why it is easy to forget it exists.</div>
+  <div class="note"><b>Always find the constant.</b> Term-by-term integration produces \(f(x)=C+\sum\cdots\). Plug in \(x=0\), where every term of the series vanishes, and \(C=f(0)\) falls out. For \(\ln(1+x)\) and \(\arctan x\) that constant is 0, which is why it is easy to forget it exists. For \(\ln(11-x)\) it is \(\ln 11\).</div>
+  <div class="card tint">
+    <h4>Worked examples from the Week 15 quiz, Week 13 HW and WebAssign</h4>
+    <ol class="steps">
+      <li><b>Week 15 quiz (Dec 2).</b> Use term by term differentiation to find the Maclaurin series of \(\frac{1}{(4+x)^2}\), and its radius. Start from \(\frac{1}{4+x}=\frac14\cdot\frac{1}{1-(-x/4)}=\sum_{n\ge0}\frac{(-1)^nx^n}{4^{n+1}}\), radius 4. Differentiate: \(-\frac{1}{(4+x)^2}=\sum_{n\ge1}\frac{(-1)^nn\,x^{n-1}}{4^{n+1}}\), so \(\frac{1}{(4+x)^2}=\sum_{n\ge0}\frac{(-1)^n(n+1)x^n}{4^{n+2}}\). Differentiating keeps the radius: \(R=4\) (not \(\tfrac14\), and not 16).</li>
+      <li><b>Week 13 HW.</b> For \(\frac{4x}{1+2x-3x^2}\), do partial fractions first: \(1+2x-3x^2=(1-x)(1+3x)\) and \(\frac{4x}{(1-x)(1+3x)}=\frac{1}{1-x}-\frac{1}{1+3x}=\sum_{n\ge0}\left(1-(-3)^n\right)x^n\). Both pieces must converge, so the series holds for \(|x|&lt;\tfrac13\).</li>
+      <li><b>WebAssign.</b> \(\ln(11-x)\): differentiate to \(-\frac{1}{11-x}=-\sum_{n\ge0}\frac{x^n}{11^{n+1}}\), integrate back to \(C-\sum_{n\ge1}\frac{x^n}{n\,11^n}\), and \(x=0\) gives \(C=\ln 11\). So \(\ln(11-x)=\ln 11-\sum_{n\ge1}\frac{x^n}{n\,11^n}\) with \(R=11\).</li>
+    </ol>
+  </div>
 
   <div class="card">
     <h4>Explore: a function and the series built from it</h4>
@@ -521,8 +529,15 @@ const GEO_POOL=[
   ()=>{const b=pick([2,3,5]);return {ftex:`\\frac{${b}}{1-x^4}`,f:x=>b/(1-Math.pow(x,4)),t:`${b}x^(4n)`,tTex:`${b}x^{4n}`,R:1,
     how:`Substitute ${M('x^4')} for ${M('x')} in the geometric series and multiply by ${M(String(b))}.`};},
 ];
+/* more rewrites (WebAssign General Power Series, Week 13 HW): partial fractions first, and x^k/(1+x^m) */
+GEO_POOL.push(
+  ()=>{const b=pick([2,3]);return {ftex:`\\frac{${b+1}x}{1+${b-1===1?'':b-1}x-${b}x^2}`,f:x=>(b+1)*x/(1+(b-1)*x-b*x*x),t:`(1-(-${b})^n)x^n`,tTex:`\\left(1-(-${b})^n\\right)x^n`,R:1/b,
+    how:`Partial fractions first: the denominator is \\((1-x)(1+${b}x)\\), and \\(\\frac{${b+1}x}{(1-x)(1+${b}x)}=\\frac{1}{1-x}-\\frac{1}{1+${b}x}=\\sum x^n-\\sum(-${b})^nx^n\\). Both pieces must converge, so \\(R\\) is the smaller radius, \\(\\tfrac{1}{${b}}\\).`};},
+  ()=>{const k=pick([1,2,3]),m=pick([4,6]);return {ftex:`\\frac{${k===1?'x':'x^{'+k+'}'}}{1+x^{${m}}}`,f:x=>Math.pow(x,k)/(1+Math.pow(x,m)),t:`(-1)^n x^(${m}n+${k})`,tTex:`(-1)^nx^{${m}n+${k}}`,R:1,
+    how:`\\(\\frac{1}{1+x^{${m}}}=\\sum(-x^{${m}})^n=\\sum(-1)^nx^{${m}n}\\) for \\(|x|\\lt 1\\); multiply every term by \\(${k===1?'x':'x^{'+k+'}'}\\).`};},
+);
 Q.geometricRewrite={name:'rewrite as a power series',
-  gen(){let q;for(let i=0;i<30;i++){q=pick(GEO_POOL)();if(verifyTerm(q.t,q.f,{start:0,xs:[0.3,-0.25]}))break;q=null;}return q;},
+  gen(){let q;for(let i=0;i<30;i++){q=pick(GEO_POOL)();const sc=Math.min(1,q.R);if(verifyTerm(q.t,q.f,{start:0,xs:[0.3*sc,-0.25*sc]}))break;q=null;}return q;},
   render(q,el){el.innerHTML=`<p class="prompt">Write ${M('f(x)='+q.ftex)} as a power series ${M(texSum('a_n(x)','n=0'))}. Give the general term ${M('a_n(x)')} (a formula in ${M('n')} and ${M('x')}) and the radius of convergence.</p>`;
     numIn(el,'t',M('a_n(x)='),{wide:true,placeholder:'in terms of n and x'});numIn(el,'R',M('R='));},
   check(q,el){return Gall(el,[['t',checkExprInt($('[data-k=t]',el).value,q.t,['n','x'],{domain:{n:[0,6],x:[-0.4,0.4]}})],
@@ -546,15 +561,32 @@ const DI_POOL=[
   {ftex:'\\frac{2}{(1-x)^3}',f:x=>2/Math.pow(1-x,3),t:'(n+1)(n+2)x^n',tTex:'(n+1)(n+2)x^n',start:0,R:1,
    how:'Differentiate \\(\\frac{1}{(1-x)^2}=\\sum(n+1)x^n\\) once more.'},
 ];
+/* families with a parameter, and constants of integration that are not 0
+   (Week 15 quiz: 1/(4+x)^2 with R=4; WebAssign Properties of Power Series: 1/(8+x)^2, 1/(8+x)^3, x/(1+6x)^2, ln(11-x)) */
+DI_POOL.push(
+  ()=>{const a=pick([2,3,4,8]);return {ftex:`\\frac{1}{(${a}+x)^2}`,f:x=>1/((a+x)*(a+x)),t:`(-1)^n (n+1) x^n/${a}^(n+2)`,tTex:`\\frac{(-1)^n(n+1)x^n}{${a}^{n+2}}`,start:0,R:a,
+    how:`Differentiate \\(\\frac{1}{${a}+x}=\\sum_{n\\ge0}\\frac{(-1)^nx^n}{${a}^{n+1}}\\) (radius ${a}) term by term: \\(-\\frac{1}{(${a}+x)^2}=\\sum_{n\\ge1}\\frac{(-1)^nn\\,x^{n-1}}{${a}^{n+1}}\\). Multiply by \\(-1\\) and shift the index down by one so the sum starts at \\(n=0\\).`};},
+  ()=>{const a=pick([2,3]);return {ftex:`\\frac{1}{(${a}+x)^3}`,f:x=>1/Math.pow(a+x,3),t:`(-1)^n (n+1)(n+2) x^n/(2*${a}^(n+3))`,tTex:`\\frac{(-1)^n(n+1)(n+2)x^n}{2\\cdot ${a}^{n+3}}`,start:0,R:a,
+    how:`Differentiate \\(\\frac{1}{(${a}+x)^2}=\\sum_{n\\ge0}\\frac{(-1)^n(n+1)x^n}{${a}^{n+2}}\\) once more: the left side becomes \\(\\frac{-2}{(${a}+x)^3}\\), so divide by \\(-2\\) and re-index.`};},
+  ()=>{const b=pick([2,3,6]);return {ftex:`\\frac{x}{(1+${b}x)^2}`,f:x=>x/Math.pow(1+b*x,2),t:`(-1)^n (n+1) ${b}^n x^(n+1)`,tTex:`(-1)^n(n+1)${b}^nx^{n+1}`,start:0,R:1/b,
+    how:`\\(\\frac{1}{(1-u)^2}=\\sum(n+1)u^n\\) with \\(u=-${b}x\\) gives \\(\\frac{1}{(1+${b}x)^2}=\\sum(-1)^n(n+1)${b}^nx^n\\) for \\(|${b}x|\\lt 1\\); multiply by \\(x\\).`};},
+  ()=>{const a=pick([2,3,5,11]);return {ftex:`\\ln(${a}-x)`,f:x=>Math.log(a-x)-Math.log(a),C:Math.log(a),Cs:`ln(${a})`,Ctex:`\\ln ${a}`,t:`-x^n/(n*${a}^n)`,tTex:`\\left(-\\frac{x^n}{n\\,${a}^n}\\right)`,start:1,R:a,
+    how:`\\(\\frac{d}{dx}\\ln(${a}-x)=-\\frac{1}{${a}-x}=-\\sum_{n\\ge0}\\frac{x^n}{${a}^{n+1}}\\). Integrate: \\(\\ln(${a}-x)=C-\\sum_{n\\ge1}\\frac{x^n}{n\\,${a}^n}\\), and \\(x=0\\) gives \\(C=\\ln ${a}\\), not 0.`};},
+  ()=>{const a=pick([2,3,4]);return {ftex:`\\ln(${a}+x)`,f:x=>Math.log(a+x)-Math.log(a),C:Math.log(a),Cs:`ln(${a})`,Ctex:`\\ln ${a}`,t:`(-1)^(n+1) x^n/(n*${a}^n)`,tTex:`\\frac{(-1)^{n+1}x^n}{n\\,${a}^n}`,start:1,R:a,
+    how:`\\(\\frac{d}{dx}\\ln(${a}+x)=\\frac{1}{${a}+x}=\\sum_{n\\ge0}\\frac{(-1)^nx^n}{${a}^{n+1}}\\). Integrate: \\(\\ln(${a}+x)=C+\\sum_{n\\ge1}\\frac{(-1)^{n+1}x^n}{n\\,${a}^n}\\), and \\(x=0\\) gives \\(C=\\ln ${a}\\).`};},
+);
 Q.differentiateIntegrate={name:'differentiate or integrate a known series',
-  gen(){let q;for(let i=0;i<30;i++){q=pick(DI_POOL);if(verifyTerm(q.t,q.f,{start:q.start,xs:[0.3,-0.25]}))break;q=null;}return q;},
-  render(q,el){el.innerHTML=`<p class="prompt">Starting from the geometric series, find the Maclaurin series for ${M('f(x)='+q.ftex)}. Write it as ${M(texSum('a_n(x)','n='+q.start))} and give the general term ${M('a_n(x)')} together with the radius of convergence.</p>
-    <p class="small muted">The sum starts at ${M('n='+q.start)}.</p>`;
+  gen(){let q;for(let i=0;i<30;i++){const e=pick(DI_POOL);q=typeof e==='function'?e():e;const sc=Math.min(1,q.R);if(verifyTerm(q.t,q.f,{start:q.start,xs:[0.3*sc,-0.25*sc]}))break;q=null;}return q;},
+  render(q,el){el.innerHTML=`<p class="prompt">Starting from the geometric series, find the Maclaurin series for ${M('f(x)='+q.ftex)}. Write it as ${M((q.C!=null?'C+':'')+texSum('a_n(x)','n='+q.start))} and give ${q.C!=null?'the constant '+M('C')+', ':''}the general term ${M('a_n(x)')} and the radius of convergence.</p>
+    <p class="small muted">The sum starts at ${M('n='+q.start)}.${q.C!=null?' The constant may involve <code>ln</code>.':''}</p>`;
+    if(q.C!=null)numIn(el,'C',M('C='));
     numIn(el,'t',M('a_n(x)='),{wide:true,placeholder:'in terms of n and x'});numIn(el,'R',M('R='));},
-  check(q,el){return Gall(el,[['t',checkExprInt($('[data-k=t]',el).value,q.t,['n','x'],{domain:{n:[q.start,q.start+6],x:[-0.4,0.4]}})],
-    ['R',checkNumber($('[data-k=R]',el).value,q.R)]]);},
+  check(q,el){const pairs=[['t',checkExprInt($('[data-k=t]',el).value,q.t,['n','x'],{domain:{n:[q.start,q.start+6],x:[-0.4,0.4]}})],
+    ['R',checkNumber($('[data-k=R]',el).value,q.R)]];
+    if(q.C!=null)pairs.unshift(['C',checkNumber($('[data-k=C]',el).value,q.C)]);
+    return Gall(el,pairs);},
   hint(q,el){let h=$('.hintbox',el);if(!h){h=document.createElement('div');h.className='hintbox note';el.appendChild(h);}h.innerHTML=q.how;},
-  solution(q){return `${q.how} The result is ${M(q.ftex+'='+texSum(q.tTex,'n='+q.start))}, and termwise differentiation and integration keep the radius: ${M('R=1')}.`;}
+  solution(q){return `${q.how} The result is ${M(q.ftex+'='+(q.C!=null?q.Ctex+'+':'')+texSum(q.tTex,'n='+q.start))}, and termwise differentiation and integration keep the radius: ${M('R='+texNum(q.R))}.`;}
 };
 const COEF_POOL=[
   ()=>{const a=pick([2,3,4]);return {ftex:`\\frac{1}{${a}-x}`,f:x=>1/(a-x),c:k=>1/Math.pow(a,k+1),
@@ -695,6 +727,9 @@ const MT_POOL=[
   {ftex:'\\sin^2 x',f:x=>Math.sin(x)*Math.sin(x),t:'(-1)^(n+1) 2^(2n-1) x^(2n)/(2n)!',tTex:'\\frac{(-1)^{n+1}2^{2n-1}x^{2n}}{(2n)!}',start:1,
    how:'Use \\(\\sin^2x=\\tfrac12(1-\\cos 2x)\\), expand \\(\\cos 2x\\), and the constant terms cancel.'},
 ];
+/* WebAssign: x^6 arctan(x^3) and x^8 arctan(x^3) */
+[2,6,8].forEach(k=>MT_POOL.push({ftex:`x^{${k}}\\arctan(x^3)`,f:x=>Math.pow(x,k)*Math.atan(x*x*x),t:`(-1)^n x^(6n+${3+k})/(2n+1)`,tTex:`\\frac{(-1)^nx^{6n+${3+k}}}{2n+1}`,start:0,
+  how:`Put \\(x^3\\) into \\(\\arctan u=\\sum\\frac{(-1)^nu^{2n+1}}{2n+1}\\): \\((x^3)^{2n+1}=x^{6n+3}\\). Then multiply by \\(x^{${k}}\\).`}));
 Q.maclaurinFromTable={name:'Maclaurin series by substitution',
   gen(){let q;for(let i=0;i<30;i++){q=pick(MT_POOL);if(verifyTerm(q.t,q.f,{start:q.start,xs:[0.3,-0.25]}))break;q=null;}return q;},
   render(q,el){el.innerHTML=`<p class="prompt">Use the table of Maclaurin series to write ${M('f(x)='+q.ftex)} as ${M(texSum('a_n(x)','n='+q.start))}. Give the general term ${M('a_n(x)')}.</p>
@@ -1603,7 +1638,7 @@ window.__solvers=(()=>{const S=v=>String(v);return {
   'interval of convergence':q=>({iv:q.ans}),
   'test one endpoint':q=>({t:q.tStr,_btn:q.conv?0:1}),
   'rewrite as a power series':q=>({t:q.t,R:S(q.R)}),
-  'differentiate or integrate a known series':q=>({t:q.t,R:S(q.R)}),
+  'differentiate or integrate a known series':q=>q.C!=null?{C:q.Cs,t:q.t,R:S(q.R)}:{t:q.t,R:S(q.R)},
   'a particular coefficient':q=>({c:S(q.val)}),
   'approximate an integral with a series':q=>({t:q.t,v:S(q.val)}),
   'identify the sum':q=>({v:S(q.val)}),
